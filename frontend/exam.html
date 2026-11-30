@@ -58,11 +58,46 @@
       justify-content: flex-end;
       gap: 8px;
     }
-    .language-row {
+    .exam-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 12px 18px 0;
+    }
+    .language-row,
+    .exam-institute-links {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 12px 18px 0;
+    }
+    .exam-institute-links {
+      min-width: 0;
+      align-items: stretch;
+    }
+    .exam-institute-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 5px 8px;
+      border: 1px solid rgba(186, 230, 253, 0.26);
+      border-radius: 6px;
+      background: rgba(14, 116, 144, 0.16);
+      color: #dff7ff;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+    .exam-institute-links a:hover {
+      background: rgba(14, 116, 144, 0.4);
+      text-decoration: underline;
+    }
+    .exam-institute-links a:focus-visible {
+      outline: 2px solid #7dd3fc;
+      outline-offset: 2px;
     }
     .language-btn {
       min-height: 34px;
@@ -460,10 +495,19 @@
       .subtext {
         font-size: 13px;
       }
-      .language-row {
+      .exam-tools {
         gap: 7px;
         padding: 10px 12px 0;
       }
+      .language-row,
+      .exam-institute-links {
+        width: 100%;
+      }
+      .exam-institute-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .exam-institute-links a { min-height: 44px; }
       .language-btn {
         flex: 1 1 auto;
         min-height: 38px;
@@ -589,7 +633,15 @@
         <h1 id="examTitle">Loading mock exam...</h1>
         <p class="subtext" id="examMeta">Please wait while questions are loaded.</p>
       </div>
-      <div class="language-row" id="languageRow" aria-label="Question language"></div>
+      <div class="exam-tools">
+        <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
+        <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
+          <a href="https://sarvaindia.com/verifycentre.aspx?UID=4501" target="_blank" rel="noopener">SARVA Centre Courses</a>
+          <a href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Web Cloud</a>
+          <a href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener">WhatsApp Channel</a>
+          <a href="tel:+919494705353">KCDhanunjay Infosys · 9494705353</a>
+        </nav>
+      </div>
       <div class="message" id="message">Loading questions and options...</div>
       <div class="question-list" id="questionList"></div>
     </section>
