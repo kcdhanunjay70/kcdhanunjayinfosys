@@ -58,10 +58,13 @@
       justify-content: flex-end;
       gap: 8px;
     }
-    .exam-tools {
+    .exam-paper-header {
       position: sticky;
       top: var(--exam-topbar-height, 0px);
       z-index: 10;
+      background: #071526;
+    }
+    .exam-tools {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -69,7 +72,6 @@
       gap: 8px 12px;
       padding: 10px 18px;
       border-bottom: 1px solid rgba(125, 211, 252, 0.24);
-      background: #071526;
     }
     .language-row,
     .exam-institute-links {
@@ -188,14 +190,15 @@
     .paper-head {
       display: grid;
       gap: 6px;
-      padding: 18px;
+      padding: 12px 18px;
       border-bottom: 1px solid rgba(125, 211, 252, 0.2);
       background: rgba(8, 47, 73, 0.4);
     }
     h1 {
       margin: 0;
-      font-size: clamp(22px, 3vw, 34px);
+      font-size: clamp(22px, 2.4vw, 30px);
       line-height: 1.1;
+      overflow-wrap: anywhere;
     }
     .subtext {
       margin: 0;
@@ -225,7 +228,7 @@
       padding: 18px;
     }
     .question-card {
-      scroll-margin-top: calc(var(--exam-topbar-height, 0px) + var(--exam-tools-height, 0px) + 12px);
+      scroll-margin-top: calc(var(--exam-topbar-height, 0px) + var(--exam-paper-header-height, 0px) + 12px);
       border: 1px solid rgba(186, 230, 253, 0.22);
       border-radius: 8px;
       padding: 14px;
@@ -511,12 +514,14 @@
         border-radius: 7px;
       }
       .paper-head {
-        padding: 14px;
+        gap: 4px;
+        padding: 8px 12px;
       }
       h1 {
-        font-size: 22px;
+        font-size: 18px;
         line-height: 1.18;
       }
+      #examMeta { font-size: 12px; }
       .subtext {
         font-size: 13px;
       }
@@ -653,19 +658,21 @@
 
   <main class="layout">
     <section class="paper">
-      <div class="paper-head">
-        <h1 id="examTitle">Loading mock exam...</h1>
-        <p class="subtext" id="examMeta">Please wait while questions are loaded.</p>
-      </div>
-      <div class="exam-tools">
-        <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
-        <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
-          <a class="sarva-link" href="https://sarvaindia.com/verifycentre.aspx?UID=4501" target="_blank" rel="noopener">SARVA Centre Courses</a>
-          <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Web Cloud</a>
-          <a class="whatsapp-link" href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener">WhatsApp Channel</a>
-          <a class="contact-link" href="tel:+919494705353">KCDhanunjay Infosys · 9494705353</a>
-        </nav>
-      </div>
+      <header class="exam-paper-header">
+        <div class="paper-head">
+          <h1 id="examTitle">Loading mock exam...</h1>
+          <p class="subtext" id="examMeta">Please wait while questions are loaded.</p>
+        </div>
+        <div class="exam-tools">
+          <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
+          <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
+            <a class="sarva-link" href="https://sarvaindia.com/verifycentre.aspx?UID=4501" target="_blank" rel="noopener">SARVA Centre Courses</a>
+            <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Web Cloud</a>
+            <a class="whatsapp-link" href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener">WhatsApp Channel</a>
+            <a class="contact-link" href="tel:+919494705353">KCDhanunjay Infosys · 9494705353</a>
+          </nav>
+        </div>
+      </header>
       <div class="message" id="message">Loading questions and options...</div>
       <div class="question-list" id="questionList"></div>
     </section>
@@ -700,16 +707,16 @@
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const examTopbar = document.querySelector(".topbar");
-    const examTools = document.querySelector(".exam-tools");
+    const examPaperHeader = document.querySelector(".exam-paper-header");
     function updateExamStickyOffsets() {
       const style = document.documentElement.style;
       style.setProperty("--exam-topbar-height", `${examTopbar.offsetHeight}px`);
-      style.setProperty("--exam-tools-height", `${examTools.offsetHeight}px`);
+      style.setProperty("--exam-paper-header-height", `${examPaperHeader.offsetHeight}px`);
     }
     updateExamStickyOffsets();
     const examHeaderResize = new ResizeObserver(updateExamStickyOffsets);
     examHeaderResize.observe(examTopbar);
-    examHeaderResize.observe(examTools);
+    examHeaderResize.observe(examPaperHeader);
 
     function confirmExamExit() {
       return submitted || !examUnlocked || window.confirm("Your exam is still active. Leaving may interrupt your attempt. Continue?");
@@ -1374,14 +1381,18 @@
       if (!questions.length) throw new Error("No questions found for this mock exam");
 
       el("examTitle").textContent = data.title || "Mock Exam";
+      const examType = data.actualType || requestedType;
+      const examTypeLabel = /^dsc mathematics school (?:assistants|assistatnts)$/i.test(examType)
+        ? "DSC Mathematics School Assistants"
+        : examType;
+      examDurationMinutes = Math.max(1, Number(data.duration) || 60);
       el("examMeta").textContent = [
-        data.actualType || requestedType,
+        examTypeLabel,
         data.mock ? `Mock ${data.mock}` : "",
         data.shift || "",
-        `${questions.length} questions`,
-        `${data.duration || 60} minutes`,
+        `Duration: ${examDurationMinutes} mins`,
+        `Questions: ${questions.length}`,
       ].filter(Boolean).join(" | ");
-      examDurationMinutes = Math.max(1, Number(data.duration || 60));
       remainingSeconds = examDurationMinutes * 60;
       el("timer").textContent = formatTime(remainingSeconds);
       await restoreExamSession();
