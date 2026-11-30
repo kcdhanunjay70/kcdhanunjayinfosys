@@ -59,12 +59,17 @@
       gap: 8px;
     }
     .exam-tools {
+      position: sticky;
+      top: var(--exam-topbar-height, 0px);
+      z-index: 10;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px 12px;
-      padding: 12px 18px 0;
+      padding: 10px 18px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.24);
+      background: #071526;
     }
     .language-row,
     .exam-institute-links {
@@ -179,7 +184,7 @@
       background: rgba(2, 6, 23, 0.76);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
     }
-    .paper { overflow: hidden; }
+    .paper { overflow: clip; }
     .paper-head {
       display: grid;
       gap: 6px;
@@ -220,7 +225,7 @@
       padding: 18px;
     }
     .question-card {
-      scroll-margin-top: 88px;
+      scroll-margin-top: calc(var(--exam-topbar-height, 0px) + var(--exam-tools-height, 0px) + 12px);
       border: 1px solid rgba(186, 230, 253, 0.22);
       border-radius: 8px;
       padding: 14px;
@@ -342,7 +347,7 @@
     }
     .sidebar {
       position: sticky;
-      top: 74px;
+      top: calc(var(--exam-topbar-height, 0px) + 8px);
       align-self: start;
       padding: 14px;
     }
@@ -517,7 +522,7 @@
       }
       .exam-tools {
         gap: 7px;
-        padding: 10px 12px 0;
+        padding: 8px 12px;
       }
       .language-row,
       .exam-institute-links {
@@ -543,7 +548,6 @@
       }
       .question-card {
         padding: 11px;
-        scroll-margin-top: 126px;
       }
       .question-top {
         gap: 9px;
@@ -695,6 +699,18 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
+    const examTopbar = document.querySelector(".topbar");
+    const examTools = document.querySelector(".exam-tools");
+    function updateExamStickyOffsets() {
+      const style = document.documentElement.style;
+      style.setProperty("--exam-topbar-height", `${examTopbar.offsetHeight}px`);
+      style.setProperty("--exam-tools-height", `${examTools.offsetHeight}px`);
+    }
+    updateExamStickyOffsets();
+    const examHeaderResize = new ResizeObserver(updateExamStickyOffsets);
+    examHeaderResize.observe(examTopbar);
+    examHeaderResize.observe(examTools);
+
     function confirmExamExit() {
       return submitted || !examUnlocked || window.confirm("Your exam is still active. Leaving may interrupt your attempt. Continue?");
     }
