@@ -657,6 +657,25 @@ app.patch('/api/admin/gate-da-q6-image', auth, admin, asyncRoute(async (req, res
 }));
 const paidKey=(type,mock)=>({exam_type:clean(type).toLowerCase(),mock:clean(mock)});
 async function paid(u,type,mock){return Boolean(u&&await c('payments').findOne({user_id:uid(u),...paidKey(type,mock),status:'paid'}));}
+const previousRrbPaper=(examId,session)=>c('rrb_ntpc_previous_papers').findOne({_id:examId},{session});
+const usesPreviousRrbPaper=(exam,attempt)=>Boolean(exam?.ntpc_cbt1_published_at&&attempt?.created_at
+  &&attempt.created_at<exam.ntpc_cbt1_published_at);
+async function readExamPaper(exam,attempt,projection){
+  if(usesPreviousRrbPaper(exam,attempt)){
+    const snapshot=await previousRrbPaper(exam.id);
+    if(!snapshot)throw new Error('Previous exam paper unavailable');
+    return snapshot;
+  }
+  const beforeCutover=/^RRB NTPC \(CEN 08\/2026\) [–-] CBT Mock Test (?:0?[1-9]|10)$/.test(exam.title);
+  const filter={exam_id:exam.id,...(beforeCutover?{paper_format:{$ne:'ntpc-cbt1'}}:{})};
+  const questions=await c('questions').find(filter,{projection}).sort({created_at:1,_id:1}).limit(1000).toArray();
+  // A reader may have loaded the old exam just before publication committed.
+  if(beforeCutover&&!questions.length){
+    const snapshot=await previousRrbPaper(exam.id);
+    if(snapshot)return snapshot;
+  }
+  return {exam,questions};
+}
 app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  const {type='',mock='',access='sample'}=req.query;
  const examId=clean(req.query.exam_id);
@@ -666,7 +685,12 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  // Every published exam follows its database setting, regardless of URL access=free/sample/paid.
  if(!req.user)return err(res,401,'Registered student login required');
  if(req.user.role!=='admin'&&!isFreeRegisteredExam(exam)&&!await paid(req.user,exam.type,exam.mock))return err(res,403,'Payment approval required',{paymentRequired:true,exam:examPublic(exam)});
- const questions=await c('questions').find({exam_id:exam.id}).sort({created_at:1,_id:1}).limit(1000).toArray();
+ const attempt=exam.ntpc_cbt1_published_at?await c('sessions').findOne({
+   user_id:uid(req.user),exam_id:exam.id,status:'active',expires_at:{$gt:new Date()},
+ }):null;
+ const paper=await readExamPaper(exam,attempt);
+ exam=paper.exam;
+ const questions=paper.questions;
  if(!questions.length)return err(res,404,'This exam has no questions');
  res.json({
   success: true,
@@ -702,7 +726,6 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
   if(req.user.role!=='admin'&&!isFreeRegisteredExam(exam)&&!await paid(req.user,exam.type,exam.mock)) return err(res,403,'Payment approval required',{paymentRequired:true});
 
   const revision=req.body.questionRevision ?? 0;
-  if(revision!==(exam.question_revision ?? 0)) return err(res,409,'Questions changed. Refresh the exam and try again.');
 
   const session=mongo.startSession();
   let attempt;
@@ -710,14 +733,17 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
     await session.withTransaction(async()=>{
       // Serialize attempt creation with question replacement on the exam document.
       const filter={id:examId, ...(req.user.role!=='admin' && {is_archived:{$ne:true}})};
-      if(revision===0) filter.$or=[{question_revision:0},{question_revision:{$exists:false}}];
-      else filter.question_revision=revision;
-      const locked=await c('exams').updateOne(filter,{$inc:{attempt_start_revision:1}},{session});
-      if(!locked.matchedCount) throw Object.assign(new Error('Exam changed. Refresh and try again.'),{status:409});
+      const current=await c('exams').findOneAndUpdate(filter,{$inc:{attempt_start_revision:1}},
+        {session,returnDocument:'after'});
+      if(!current) throw Object.assign(new Error('Exam changed. Refresh and try again.'),{status:409});
       const now=new Date();
       attempt=await c('sessions').findOne({user_id:uid(req.user),exam_id:examId,status:'active',expires_at:{$gt:now}},{session});
+      const snapshot=usesPreviousRrbPaper(current,attempt)?await previousRrbPaper(examId,session):null;
+      const activePaper=snapshot?.exam||current;
+      if(revision!==(activePaper.question_revision??0))
+        throw Object.assign(new Error('Questions changed. Refresh the exam and try again.'),{status:409});
       if(!attempt){
-        attempt={id:id(),user_id:uid(req.user),exam_id:examId,answers:{},answer_revision:0,status:'active',created_at:now,expires_at:new Date(now.getTime()+exam.duration*60000)};
+        attempt={id:id(),user_id:uid(req.user),exam_id:examId,answers:{},answer_revision:0,status:'active',created_at:now,expires_at:new Date(now.getTime()+current.duration*60000)};
         await c('sessions').insertOne(attempt,{session});
       }
     });
@@ -731,7 +757,10 @@ app.put('/api/exam/session/:id/answers',auth,asyncRoute(async(req,res)=>{
  if(!s||s.expires_at<=new Date())return err(res,409,'Session expired or unavailable');
  const revision=Number(req.body?.revision);
  if(!Number.isSafeInteger(revision)||revision<1)return err(res,400,'Valid answer revision required');
- const validIds=new Set((await c('questions').find({exam_id:s.exam_id}).project({id:1}).toArray()).map(q=>q.id));
+ const exam=await c('exams').findOne({id:s.exam_id});
+ if(!exam)return err(res,404,'Exam not found');
+ const paper=await readExamPaper(exam,s,{id:1});
+ const validIds=new Set(paper.questions.map(q=>q.id));
  const answers={};for(const [k,v] of Object.entries(req.body.answers||{})){if(validIds.has(k)&&/^[A-D]$/.test(v))answers[k]=v;}
  // An older in-flight request must never replace a newer answer snapshot.
  const updated=await c('sessions').updateOne({id:s.id,user_id:uid(req.user),status:'active',expires_at:{$gt:new Date()},$or:[{answer_revision:{$lt:revision}},{answer_revision:{$exists:false}}]},{$set:{answers,answer_revision:revision}});
@@ -782,12 +811,15 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
     return err(res, 409, 'Active exam session required');
   }
 
-  const qs = await c('questions').find({ exam_id: exam.id }).sort({created_at:1,_id:1}).toArray();
+  const paper = await readExamPaper(exam,s);
+  const qs = paper.questions;
 
   if (!qs.length) return err(res, 409, 'Exam has no questions');
 
   const answers = s.answers;
-  let score = 0;
+  const wrongAnswerPenalty = paper.exam.wrong_answer_penalty === 'one-third' ? 1 / 3 : 0;
+  let correctMarks = 0;
+  let wrong = 0;
   let answered = 0;
 
   for (const q of qs) {
@@ -795,11 +827,14 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
     answered++;
 
     if (answers[q.id] === q.correct_answer) {
-      score += Number(q.marks) > 0 ? Number(q.marks) : 1;
+      correctMarks += Number(q.marks) > 0 ? Number(q.marks) : 1;
+    } else {
+      wrong++;
     }
   }
 }
 
+const score = wrongAnswerPenalty ? Number((correctMarks - wrong * wrongAnswerPenalty).toFixed(2)) : correctMarks;
 const maximumMarks = qs.reduce(
   (sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 1),
   0
@@ -807,7 +842,7 @@ const maximumMarks = qs.reduce(
 
   const review = buildExamReview(qs.map(q => exam.id === LEGACY_FREE_EXAM_ID
     ? {...q,...(ARE_TRANSLATIONS[q.question]||{})}
-    : q), answers);
+    : q), answers, wrongAnswerPenalty);
   const result = {
     id: id(),
     attempt_id: s.id,
@@ -817,7 +852,7 @@ const maximumMarks = qs.reduce(
     email: req.user.email,
     phone: req.user.phone,
     exam_id: exam.id,
-    exam: exam.title,
+    exam: paper.exam.title,
     exam_key: clean(b.exam_key) || exam.id,
     reviewAvailable: Boolean(review),
     ...(review ? { review } : {}),
@@ -1036,7 +1071,7 @@ app.post('/api/admin/students/:id/release-session',auth,admin,asyncRoute(async(r
 }));
 app.delete('/api/admin/dashboard-data',auth,admin,asyncRoute(async(req,res)=>{for(const name of ['login_logs','alerts','completions'])await c(name).deleteMany({});res.json({success:true});}));
 app.post('/api/admin/test-response-mail',auth,admin,(req,res)=>err(res,501,'Email provider is not configured'));
-secure('/api/admin/full-analytics',async(req,res)=>{const filter={};if(req.query.exam_id)filter.exam_id=clean(req.query.exam_id);if(/^\d{4}-\d{2}-\d{2}$/.test(req.query.date||'')){const d=new Date(req.query.date+'T00:00:00Z');filter.created_at={$gte:d,$lt:new Date(d.getTime()+86400000)};}const rows=await c('results').find(filter,{projection:{review:0}}).sort({created_at:-1}).limit(5000).toArray();const bins=[0,0,0,0,0],counts=new Map();for(const r of rows){bins[Math.min(4,Math.floor(r.percentage/20))]++;counts.set(r.exam,(counts.get(r.exam)||0)+1);}res.json({analytics:{totalAttempts:rows.length},scoreDistribution:bins.map((value,i)=>({range:`${i*20}-${i===4?100:i*20+19}%`,value})),attemptsPerExam:[...counts].map(([exam_name,attempts])=>({exam_name,attempts})),topStudents:[...rows].sort((a,b)=>b.score-a.score).slice(0,10).map(r=>({name:r.name,score:r.score,exam:r.exam})),recentSubmissions:rows.slice(0,20).map(r=>({name:r.name,exam:r.exam,score:r.score,created_at:r.created_at}))});});
+secure('/api/admin/full-analytics',async(req,res)=>{const filter={};if(req.query.exam_id)filter.exam_id=clean(req.query.exam_id);if(/^\d{4}-\d{2}-\d{2}$/.test(req.query.date||'')){const d=new Date(req.query.date+'T00:00:00Z');filter.created_at={$gte:d,$lt:new Date(d.getTime()+86400000)};}const rows=await c('results').find(filter,{projection:{review:0}}).sort({created_at:-1}).limit(5000).toArray();const bins=[0,0,0,0,0],counts=new Map();for(const r of rows){bins[Math.max(0,Math.min(4,Math.floor(r.percentage/20)))]++;counts.set(r.exam,(counts.get(r.exam)||0)+1);}res.json({analytics:{totalAttempts:rows.length},scoreDistribution:bins.map((value,i)=>({range:`${i*20}-${i===4?100:i*20+19}%`,value})),attemptsPerExam:[...counts].map(([exam_name,attempts])=>({exam_name,attempts})),topStudents:[...rows].sort((a,b)=>b.score-a.score).slice(0,10).map(r=>({name:r.name,score:r.score,exam:r.exam})),recentSubmissions:rows.slice(0,20).map(r=>({name:r.name,exam:r.exam,score:r.score,created_at:r.created_at}))});});
 io.use(async(socket,next)=>{
   try{
     const u=await getUser(socket.handshake.auth?.token||'');

@@ -1096,7 +1096,7 @@
     }
 
     function renderTopicHeading(topic, examTitle) {
-      if (/^RRB NTPC \(CEN 08\/2026\) [–-] CBT Mock Test (?:0?[1-9]|10)$/i.test(examTitle)) {
+      if (/^RRB NTPC (?:\(CEN 08\/2026\) [–-] CBT|2026 [–-] CBT-1) Mock Test (?:0?[1-9]|10)$/i.test(examTitle)) {
         const [label, graduate, undergraduate, ...extra] = topic.split(" | ");
         if (label?.startsWith("RRB NTPC ") && graduate && undergraduate && !extra.length) {
           const groups = [graduate, undergraduate].map(group => group.split(" — "));
@@ -1453,7 +1453,9 @@
 
       el("examTitle").textContent = data.title || "Mock Exam";
       const examType = data.actualType || requestedType;
-      const examTypeLabel = /^dsc mathematics school (?:assistants|assistatnts)$/i.test(examType)
+      const examTypeLabel = data.title?.startsWith("RRB NTPC 2026 – CBT-1 Mock Test ")
+        ? data.subject
+        : /^dsc mathematics school (?:assistants|assistatnts)$/i.test(examType)
         ? "DSC Mathematics School Assistants"
         : examType;
       examDurationMinutes = Math.max(1, Number(data.duration) || 60);

@@ -13,7 +13,7 @@ const imagePaths = values => Array.isArray(values) ? values.filter(value =>
   !value.includes('..')
 ) : [];
 
-export function buildExamReview(questions, answers) {
+export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
   const counts = { correct: 0, wrong: 0, skipped: 0 };
   const rows = questions.map((q, index) => {
     const selected = labels.includes(answers?.[q.id]) ? answers[q.id] : null;
@@ -33,7 +33,8 @@ export function buildExamReview(questions, answers) {
       correctAnswer: labels.includes(correctAnswer) ? correctAnswer : null,
       status,
       marks,
-      awarded: status === 'correct' ? marks : 0,
+      awarded: status === 'correct' ? marks : status === 'wrong' && wrongAnswerPenalty
+        ? -Number(wrongAnswerPenalty.toFixed(2)) : 0,
       explanation: text(q.explanation),
     };
   });
