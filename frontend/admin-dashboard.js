@@ -422,6 +422,7 @@ async function loadStudents() {
             <div class="row-actions">
                 <button class="mini-btn" onclick="saveStudent(decodeURIComponent('${safeId(s.id)}'))">Save</button>
                 <button class="mini-btn" onclick="resetStudentPassword(decodeURIComponent('${safeId(s.id)}'))">Reset Password</button>
+                <button class="mini-btn" onclick="releaseStudentSession(decodeURIComponent('${safeId(s.id)}'))">Release Login</button>
                 <button class="mini-btn" onclick="toggleStudent(decodeURIComponent('${safeId(s.id)}'), ${s.is_active === false ? "true" : "false"})">${s.is_active === false ? "Enable" : "Disable"}</button>
                 <button class="mini-danger" onclick="deleteStudent(decodeURIComponent('${safeId(s.id)}'))">Delete</button>
             </div>
@@ -486,6 +487,16 @@ async function resetStudentPassword(studentId) {
         });
         await loadStudents();
         alert("Password reset successfully");
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function releaseStudentSession(studentId) {
+    if (!confirm("Release this student's login? Confirm their identity first. They will need to sign in again.")) return;
+    try {
+        await api(`/api/admin/students/${encodeURIComponent(studentId)}/release-session`, { method: "POST" });
+        alert("Student login released.");
     } catch (err) {
         alert(err.message);
     }

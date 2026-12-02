@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {Server} from 'socket.io';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {MongoClient,ObjectId} from 'mongodb';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -132,8 +132,29 @@ const id=()=>randomUUID();
 const iso=v=>v instanceof Date?v.toISOString():v;
 const uid=u=>String(u._id);
 const pub=u=>({id:uid(u),name:u.name,email:u.email,phone:u.phone||'',username:u.username,role:u.role});
-const tokenFor=u=>jwt.sign({sub:uid(u),tv:u.tokenVersion||0},JWT_SECRET,{expiresIn:'12h'});
-const getUser=async token=>{try{const p=jwt.verify(token,JWT_SECRET);if(!ObjectId.isValid(p.sub))return null;const u=await c('users').findOne({_id:new ObjectId(p.sub)});return u&&u.is_active!==false&&(Number.isInteger(p.tv)?p.tv:0)===(u.tokenVersion||0)?u:null;}catch{return null;}};
+const loginLifetimeSeconds=12*60*60;
+const versionFilter=u=>({tokenVersion:u.tokenVersion??{$exists:false}});
+const tokenFor=(u,sessionId)=>jwt.sign({sub:uid(u),tv:u.tokenVersion||0,...(sessionId?{sid:sessionId}:{})},JWT_SECRET,{expiresIn:loginLifetimeSeconds});
+const getUser=async token=>{
+  let p;
+  try{p=jwt.verify(token,JWT_SECRET);}catch{return null;}
+  if(!ObjectId.isValid(p.sub))return null;
+  let u=await c('users').findOne({_id:new ObjectId(p.sub)});
+  if(!u||u.is_active===false||(Number.isInteger(p.tv)?p.tv:0)!==(u.tokenVersion||0))return null;
+  if(u.role==='student'){
+    // On its first authenticated request, a pre-deploy token can claim its remaining lifetime.
+    const sessionId=p.sid||createHash('sha256').update(token).digest('hex');
+    if(!p.sid&&u.loginSession===undefined&&Number.isFinite(p.exp)){
+      const filter={_id:u._id,role:'student',is_active:{$ne:false},...versionFilter(u)};
+      const loginSession={id:sessionId,version:u.tokenVersion||0,expiresAt:new Date(p.exp*1000)};
+      u=await c('users').findOneAndUpdate({...filter,loginSession:{$exists:false}},
+        {$set:{loginSession}},{returnDocument:'after'})
+        ||await c('users').findOne({...filter,'loginSession.id':sessionId});
+    }
+    if(u?.loginSession?.id!==sessionId||u.loginSession.expiresAt<=new Date())return null;
+  }
+  return u;
+};
 const bearer=req=>/^Bearer (.+)$/i.exec(req.headers.authorization||'')?.[1]||'';
 const optionalAuth=asyncRoute(async(req,res,next)=>{req.user=await getUser(bearer(req));next()});
 const auth=asyncRoute(async(req,res,next)=>{req.user=await getUser(bearer(req));if(!req.user)return err(res,401,'Login required');next()});
@@ -164,7 +185,41 @@ const cleanUser=u=>({id:uid(u),name:u.name,email:u.email,phone:u.phone||'',usern
 async function createUser(body){const {name,email,phone,password}=body||{};if(clean(name).length<2||!validEmail(clean(email))||!validPhone(clean(phone))||typeof password!=='string'||password.length<8||password.length>128)throw Object.assign(new Error('Valid name, email, 10-digit mobile and password (8-128 characters) required'),{status:400});const u={name:clean(name),email:clean(email).toLowerCase(),phone:clean(phone),username:`student_${id().slice(0,12)}`,passwordHash:await bcrypt.hash(password,12),role:'student',is_active:true,created_at:new Date()};try{const r=await c('users').insertOne(u);u._id=r.insertedId;return u;}catch(e){if(e.code===11000)throw Object.assign(new Error('Email or mobile already registered'),{status:409});throw e;}}
 app.get('/api/health',asyncRoute(async(req,res)=>{await db.command({ping:1});res.json({success:true,database:'connected'});}));
 app.post('/api/auth/register',rate,asyncRoute(async(req,res)=>{const u=await createUser(req.body);res.status(201).json({success:true,username:u.username});}));
-app.post('/api/auth/login',rate,asyncRoute(async(req,res)=>{const {email,password,role}=req.body||{};if(typeof email!=='string'||typeof password!=='string')return err(res,400,'Credentials required');const key=clean(email);const u=await c('users').findOne({$or:[{email:key.toLowerCase()},{phone:key},{username:key}]});if(!u||u.is_active===false||!await bcrypt.compare(password,u.passwordHash)||(role&&role!==u.role))return err(res,401,'Invalid credentials');await c('login_logs').insertOne({id:id(),user_id:uid(u),name:u.name,email:u.email,ip_address:req.ip,login_time:new Date()});res.json({success:true,token:tokenFor(u),user:pub(u)});}));
+app.post('/api/auth/login',rate,asyncRoute(async(req,res)=>{
+  const {email,password,role}=req.body||{};
+  if(typeof email!=='string'||typeof password!=='string')return err(res,400,'Credentials required');
+  const key=clean(email);
+  const u=await c('users').findOne({$or:[{email:key.toLowerCase()},{phone:key},{username:key}]});
+  if(!u||u.is_active===false||!await bcrypt.compare(password,u.passwordHash)||(role&&role!==u.role))return err(res,401,'Invalid credentials');
+
+  const now=new Date();
+  const version=u.tokenVersion||0;
+  const sessionId=u.role==='student'?id():null;
+  if(sessionId){
+    const claim=await c('users').updateOne({
+      _id:u._id,role:'student',is_active:{$ne:false},passwordHash:u.passwordHash,...versionFilter(u),
+      $or:[{'loginSession.expiresAt':{$exists:false}},{'loginSession.expiresAt':{$lte:now}},
+        {'loginSession.version':{$ne:version}}],
+    },{$set:{loginSession:{id:sessionId,version,expiresAt:new Date(now.getTime()+loginLifetimeSeconds*1000)}}});
+    if(!claim.matchedCount)return err(res,409,'Your account is already active on another device or browser. Log out there or contact support.',{code:'STUDENT_SESSION_ACTIVE'});
+  }
+
+  try{
+    await c('login_logs').insertOne({id:id(),user_id:uid(u),name:u.name,email:u.email,ip_address:req.ip,login_time:now});
+  }catch(error){
+    if(sessionId)await c('users').updateOne({_id:u._id,'loginSession.id':sessionId},{$set:{loginSession:null}});
+    throw error;
+  }
+  res.json({success:true,token:tokenFor(u,sessionId),user:pub(u)});
+}));
+app.post('/api/auth/logout',asyncRoute(async(req,res)=>{
+  const u=await getUser(bearer(req));
+  if(u?.role==='student'){
+    await c('users').updateOne({_id:u._id,...versionFilter(u),'loginSession.id':u.loginSession.id},
+      {$set:{loginSession:null}});
+  }
+  res.json({success:true});
+}));
 app.get('/api/auth/verify',auth,(req,res)=>res.json({success:true,user:pub(req.user)}));
 app.patch('/api/profile',auth,rate,asyncRoute(async(req,res)=>{
   if(req.user.role!=='student' && req.user.role!=='admin')
@@ -970,11 +1025,39 @@ app.patch('/api/admin/students/bulk-status',auth,admin,asyncRoute(async(req,res)
 app.patch('/api/admin/students/:id',auth,admin,asyncRoute(async(req,res)=>{if(!ObjectId.isValid(req.params.id))return err(res,400,'Invalid ID');const updates={};for(const field of ['name','email','phone'])if(req.body[field]!==undefined)updates[field]=clean(req.body[field]);if(updates.email)updates.email=updates.email.toLowerCase();if(updates.email&&!validEmail(updates.email)||updates.phone&&!validPhone(updates.phone))return err(res,400,'Invalid email or phone');if(typeof req.body.is_active==='boolean')updates.is_active=req.body.is_active;if(req.body.password){if(String(req.body.password).length<8)return err(res,400,'Password must be at least 8 characters');updates.passwordHash=await bcrypt.hash(req.body.password,12);}if(!Object.keys(updates).length)return err(res,400,'No changes');const result=await c('users').updateOne({_id:new ObjectId(req.params.id),role:'student'},{$set:updates,...(updates.passwordHash?{$inc:{tokenVersion:1}}:{})});if(!result.matchedCount)return err(res,404,'Student not found');res.json({success:true});}));
 app.delete('/api/admin/students/:id',auth,admin,asyncRoute(async(req,res)=>{if(!ObjectId.isValid(req.params.id))return err(res,400,'Invalid ID');const result=await c('users').deleteOne({_id:new ObjectId(req.params.id),role:'student'});res.json({success:true,deleted:result.deletedCount});}));
 for(const [route,collection,key] of [['sample-leads','sample_leads','leads'],['login-logs','login_logs','logs'],['cheating-alerts','alerts','alerts'],['exam-completions','completions','completions']]){secure(`/api/admin/${route}`,async(req,res)=>res.json({[key]:await c(collection).find().sort({created_at:-1}).limit(200).toArray()}));app.delete(`/api/admin/${route}`,auth,admin,asyncRoute(async(req,res)=>{await c(collection).deleteMany({});res.json({success:true});}));app.delete(`/api/admin/${route}/:id`,auth,admin,asyncRoute(async(req,res)=>{await c(collection).deleteOne({id:req.params.id});res.json({success:true});}));}
+app.post('/api/admin/students/:id/release-session',auth,admin,asyncRoute(async(req,res)=>{
+  if(!ObjectId.isValid(req.params.id))return err(res,400,'Invalid ID');
+  const result=await c('users').updateOne({_id:new ObjectId(req.params.id),role:'student'},{
+    $set:{loginSession:null,login_session_released_at:new Date(),login_session_released_by:uid(req.user)},
+    $inc:{tokenVersion:1},
+  });
+  if(!result.matchedCount)return err(res,404,'Student not found');
+  res.json({success:true});
+}));
 app.delete('/api/admin/dashboard-data',auth,admin,asyncRoute(async(req,res)=>{for(const name of ['login_logs','alerts','completions'])await c(name).deleteMany({});res.json({success:true});}));
 app.post('/api/admin/test-response-mail',auth,admin,(req,res)=>err(res,501,'Email provider is not configured'));
 secure('/api/admin/full-analytics',async(req,res)=>{const filter={};if(req.query.exam_id)filter.exam_id=clean(req.query.exam_id);if(/^\d{4}-\d{2}-\d{2}$/.test(req.query.date||'')){const d=new Date(req.query.date+'T00:00:00Z');filter.created_at={$gte:d,$lt:new Date(d.getTime()+86400000)};}const rows=await c('results').find(filter,{projection:{review:0}}).sort({created_at:-1}).limit(5000).toArray();const bins=[0,0,0,0,0],counts=new Map();for(const r of rows){bins[Math.min(4,Math.floor(r.percentage/20))]++;counts.set(r.exam,(counts.get(r.exam)||0)+1);}res.json({analytics:{totalAttempts:rows.length},scoreDistribution:bins.map((value,i)=>({range:`${i*20}-${i===4?100:i*20+19}%`,value})),attemptsPerExam:[...counts].map(([exam_name,attempts])=>({exam_name,attempts})),topStudents:[...rows].sort((a,b)=>b.score-a.score).slice(0,10).map(r=>({name:r.name,score:r.score,exam:r.exam})),recentSubmissions:rows.slice(0,20).map(r=>({name:r.name,exam:r.exam,score:r.score,created_at:r.created_at}))});});
-io.use(async(socket,next)=>{const u=await getUser(socket.handshake.auth?.token||'');if(!u)return next(new Error('Unauthorized'));socket.user=u;next();});
-io.on('connection',socket=>{if(socket.user.role==='admin')socket.join('admins');socket.on('cheating-alert',async payload=>{if(socket.user.role!=='student')return;const alert={id:id(),user_id:uid(socket.user),name:socket.user.name,event_type:clean(payload?.type).slice(0,40),details:{type:clean(payload?.type).slice(0,40)},created_at:new Date()};await c('alerts').insertOne(alert);io.to('admins').emit('cheating-alert',{type:alert.event_type});});});
+io.use(async(socket,next)=>{
+  try{
+    const u=await getUser(socket.handshake.auth?.token||'');
+    if(!u)return next(new Error('Unauthorized'));
+    socket.user=u;
+    next();
+  }catch{next(new Error('Session verification unavailable'));}
+});
+io.on('connection',socket=>{
+  if(socket.user.role==='admin')socket.join('admins');
+  socket.on('cheating-alert',async payload=>{
+    if(socket.user.role!=='student')return;
+    try{
+      const user=await getUser(socket.handshake.auth?.token||'');
+      if(!user)return socket.disconnect(true);
+      const type=clean(payload?.type).slice(0,40);
+      await c('alerts').insertOne({id:id(),user_id:uid(user),name:user.name,event_type:type,details:{type},created_at:new Date()});
+      io.to('admins').emit('cheating-alert',{type});
+    }catch(error){console.error('Could not record proctoring alert',error.message);}
+  });
+});
 app.use('/api',(req,res)=>err(res,404,'API endpoint not found'));
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../frontend');app.use(staticWithWebp(root,{index:'index.html',dotfiles:'deny'}));
 app.get('*',(req,res)=>res.sendFile(path.join(root,'index.html')));
