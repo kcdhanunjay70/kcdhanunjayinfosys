@@ -446,7 +446,7 @@ function normalizeQuestion(b, examId) {
     created_at: new Date()
   };
 }
-async function insertQuestions(examId,items){const e=await c('exams').findOne({id:examId});if(!e)throw Object.assign(new Error('Exam not found'),{status:404});if(!Array.isArray(items)||!items.length||items.length>1000)throw Object.assign(new Error('Provide 1-1000 questions'),{status:400});const examLanguages=e.required_languages||['en'];
+async function insertQuestions(examId,items,{replaceExisting=false}={}){const e=await c('exams').findOne({id:examId});if(!e)throw Object.assign(new Error('Exam not found'),{status:404});if(!Array.isArray(items)||!items.length||items.length>1000)throw Object.assign(new Error('Provide 1-1000 questions'),{status:400});const examLanguages=e.required_languages||['en'];
 const requiredBatchLanguages=['te','hi'].filter(lang=>
   examLanguages.includes(lang) ||
   items.some(q=>
@@ -496,6 +496,19 @@ try{
   await session.withTransaction(async()=>{
     const questionsCollection=c('questions');
 
+    if (replaceExisting) {
+      const updated = await c('exams').updateOne({id:examId}, {
+        $set:{question_count:qs.length},
+        $inc:{question_revision:1}
+      }, {session});
+      if (!updated.matchedCount) throw Object.assign(new Error('Exam not found'), {status:404});
+      const active = await c('sessions').findOne({
+        exam_id:examId, status:'active', expires_at:{$gte:new Date(Date.now()-60000)}
+      }, {session, projection:{_id:1}});
+      if (active) throw Object.assign(new Error('An exam attempt is still active. Wait for it to finish before replacing questions.'), {status:409});
+      await questionsCollection.deleteMany({exam_id:examId}, {session});
+    }
+
     const inserted=await questionsCollection.insertMany(qs,{
       session
     });
@@ -534,14 +547,15 @@ try{
       }
     }
 
-    const updated=await c('exams').updateOne(
-      {id:examId},
-      {$inc:{question_count:qs.length}},
-      {session}
-    );
-
-    if(updated.matchedCount!==1){
-      throw new Error('Post-upload verification failed: exam not found');
+    if (!replaceExisting) {
+      const updated=await c('exams').updateOne(
+        {id:examId},
+        {$inc:{question_count:qs.length}},
+        {session}
+      );
+      if(updated.matchedCount!==1){
+        throw new Error('Post-upload verification failed: exam not found');
+      }
     }
   });
 
@@ -552,7 +566,7 @@ try{
 app.post('/api/admin/add-questions',auth,admin,asyncRoute(async(req,res)=>{const count=await insertQuestions(clean(req.body.exam_id),[req.body]);res.json({success:true,count});}));
 app.post('/api/admin/bulk-questions',auth,admin,asyncRoute(async(req,res)=>{let items;try{items=JSON.parse(req.body.bulk_text||'');}catch{return err(res,400,'Bulk questions must be a JSON array');}const count=await insertQuestions(clean(req.body.exam_id),items);res.json({success:true,message:`${count} questions added`,count});}));
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:2*1024*1024},fileFilter:(req,file,cb)=>cb(null,file.mimetype==='application/json'||file.originalname.toLowerCase().endsWith('.json'))});
-app.post('/api/admin/upload-questions',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{if(!req.file)return err(res,400,'JSON file required');let items;try{items=JSON.parse(req.file.buffer.toString('utf8'));}catch{return err(res,400,'Invalid JSON file');}const count=await insertQuestions(clean(req.body.exam_id),items);res.json({success:true,message:`${count} questions uploaded`,count});}));
+app.post('/api/admin/upload-questions',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{if(!req.file)return err(res,400,'JSON file required');let items;try{items=JSON.parse(req.file.buffer.toString('utf8'));}catch{return err(res,400,'Invalid JSON file');}const replaceExisting=req.body.mode==='replace';const examId=clean(req.body.exam_id);if(replaceExisting&&examId===LEGACY_FREE_EXAM_ID)return err(res,409,'Legacy free exam is protected');const count=await insertQuestions(examId,items,{replaceExisting});res.json({success:true,message:count+(replaceExisting?' questions replaced':' questions uploaded'),count});}));
 app.get('/api/admin/questions-template',auth,admin,(req,res)=>{res.attachment('question-upload-template.json').json([{question:'Sample question?',option_a:'First',option_b:'Second',option_c:'Third',option_d:'Fourth',correct_answer:'A'}]);});
 app.patch('/api/admin/gate-da-q6-image', auth, admin, asyncRoute(async (req, res) => {
   const examId = '3c23d492-cfdf-4bd8-8cd7-c3d25928ef85';
@@ -603,6 +617,7 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
   success: true,
   ...examPublic(exam),
   actualType: exam.type,
+  questionRevision: exam.question_revision ?? 0,
   questions: questions.map(({
     id, question, options, questionTranslations, optionTranslations, questionImages, optionImages, topicHeading, sectionHeading, topicHeadingTranslations, sectionHeadingTranslations, marks
   }) => ({
@@ -625,7 +640,37 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
   }))
 });
 }));
-app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{const examId=clean(req.body.examId);const exam=await c('exams').findOne({id:examId});if(!exam)return err(res,404,'Exam not found');if(exam.is_archived===true && req.user.role!=='admin')return err(res,404,'Exam not found');if(req.user.role!=='admin'&&!isFreeRegisteredExam(exam)&&!await paid(req.user,exam.type,exam.mock))return err(res,403,'Payment approval required',{paymentRequired:true});let s=await c('sessions').findOne({user_id:uid(req.user),exam_id:examId,status:'active',expires_at:{$gt:new Date()}});if(!s){s={id:id(),user_id:uid(req.user),exam_id:examId,answers:{},answer_revision:0,status:'active',created_at:new Date(),expires_at:new Date(Date.now()+exam.duration*60000)};await c('sessions').insertOne(s);}res.json({success:true,attemptId:s.id,expiresAt:iso(s.expires_at),answers:s.answers,answerRevision:s.answer_revision||0});}));
+app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
+  const examId=clean(req.body.examId);
+  const exam=await c('exams').findOne({id:examId});
+  if(!exam || (exam.is_archived===true && req.user.role!=='admin')) return err(res,404,'Exam not found');
+  if(req.user.role!=='admin'&&!isFreeRegisteredExam(exam)&&!await paid(req.user,exam.type,exam.mock)) return err(res,403,'Payment approval required',{paymentRequired:true});
+
+  const revision=req.body.questionRevision ?? 0;
+  if(revision!==(exam.question_revision ?? 0)) return err(res,409,'Questions changed. Refresh the exam and try again.');
+
+  const session=mongo.startSession();
+  let attempt;
+  try {
+    await session.withTransaction(async()=>{
+      // Serialize attempt creation with question replacement on the exam document.
+      const filter={id:examId, ...(req.user.role!=='admin' && {is_archived:{$ne:true}})};
+      if(revision===0) filter.$or=[{question_revision:0},{question_revision:{$exists:false}}];
+      else filter.question_revision=revision;
+      const locked=await c('exams').updateOne(filter,{$inc:{attempt_start_revision:1}},{session});
+      if(!locked.matchedCount) throw Object.assign(new Error('Exam changed. Refresh and try again.'),{status:409});
+      const now=new Date();
+      attempt=await c('sessions').findOne({user_id:uid(req.user),exam_id:examId,status:'active',expires_at:{$gt:now}},{session});
+      if(!attempt){
+        attempt={id:id(),user_id:uid(req.user),exam_id:examId,answers:{},answer_revision:0,status:'active',created_at:now,expires_at:new Date(now.getTime()+exam.duration*60000)};
+        await c('sessions').insertOne(attempt,{session});
+      }
+    });
+  } finally {
+    await session.endSession();
+  }
+  res.json({success:true,attemptId:attempt.id,expiresAt:iso(attempt.expires_at),answers:attempt.answers,answerRevision:attempt.answer_revision||0});
+}));
 app.put('/api/exam/session/:id/answers',auth,asyncRoute(async(req,res)=>{
  const s=await c('sessions').findOne({id:req.params.id,user_id:uid(req.user),status:'active'});
  if(!s||s.expires_at<=new Date())return err(res,409,'Session expired or unavailable');

@@ -814,9 +814,9 @@
     }
     async function restoreExamSession() {
       if (!examAuthToken() || !exam?.id) return;
-      const response = await fetch("/api/exam/session", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${examAuthToken()}` }, body: JSON.stringify({ examId: exam.id, examType: requestedType, mock: requestedMock }) });
-      if (!response.ok) throw new Error("Could not start or resume server exam session");
-      const data = await response.json();
+      const response = await fetch("/api/exam/session", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${examAuthToken()}` }, body: JSON.stringify({ examId: exam.id, examType: requestedType, mock: requestedMock, questionRevision: exam.questionRevision ?? 0 }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Could not start or resume server exam session");
       serverAttemptId = data.attemptId;
       serverExpiresAt = Date.parse(data.expiresAt);
       if (!Number.isFinite(serverExpiresAt)) throw new Error("Invalid server deadline");

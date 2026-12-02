@@ -97,28 +97,40 @@ async function addQuestion() {
     }
 }
 
-async function uploadQuestions() {
-    const examId = document.getElementById("uploadExam").value;
-    const file = document.getElementById("jsonFile").files[0];
-
+async function uploadQuestions(replaceExisting = false) {
+    const examSelect = document.getElementById("uploadExam");
+    const examId = examSelect.value;
+    const fileInput = document.getElementById("jsonFile");
+    const file = fileInput.files[0];
     if (!examId || !file) {
         alert("Select exam and JSON file");
+        return;
+    }
+
+    if (replaceExisting && !confirm("Replace all questions for " + examSelect.selectedOptions[0].textContent + " using " + file.name + "?")) {
         return;
     }
 
     const formData = new FormData();
     formData.append("exam_id", examId);
     formData.append("file", file);
+    if (replaceExisting) formData.append("mode", "replace");
 
+    const buttons = ["uploadQuestionsButton", "replaceQuestionsButton"].map(id => document.getElementById(id));
+    buttons.forEach(button => { button.disabled = true; });
     try {
         const data = await api("/api/admin/upload-questions", {
             method: "POST",
             body: formData
         });
         alert(data.message);
-        loadExams();
+        fileInput.value = "";
+        await loadExams();
+        examSelect.value = examId;
     } catch (err) {
         alert(err.message);
+    } finally {
+        buttons.forEach(button => { button.disabled = false; });
     }
 }
 
