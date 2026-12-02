@@ -622,6 +622,43 @@
       }
     }
 
+    .rrb-jobs-heading {
+      margin: 0 0 10px;
+      font-size: 1.125rem;
+    }
+    .rrb-jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+      gap: 12px;
+    }
+    .rrb-jobs-card {
+      padding: 14px 16px;
+      border: 1px solid var(--jobs-accent);
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--jobs-tint), #0b1426);
+      color: #f1f5f9;
+    }
+    .rrb-jobs-card--graduate {
+      --jobs-accent: #5eead4;
+      --jobs-tint: #123c42;
+    }
+    .rrb-jobs-card--undergraduate {
+      --jobs-accent: #c4b5fd;
+      --jobs-tint: #332557;
+    }
+    .rrb-jobs-card h3 {
+      margin: 0 0 8px;
+      color: var(--jobs-accent);
+      font-size: 1rem;
+    }
+    .rrb-jobs-card ul {
+      margin: 0;
+      padding-inline-start: 20px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .rrb-jobs-card li + li { margin-top: 4px; }
+    .rrb-jobs-card li::marker { color: var(--jobs-accent); }
     .exam-topic-heading {
       margin: 1.25rem 0 .55rem;
       font-size: clamp(1.25rem, 3vw, 1.7rem);
@@ -1045,6 +1082,27 @@
       ].map((part) => String(part || "").trim().toLowerCase()).join(":");
     }
 
+    function renderTopicHeading(topic, examTitle) {
+      if (/^RRB NTPC \(CEN 08\/2026\) [–-] CBT Mock Test (?:0?[1-9]|10)$/i.test(examTitle)) {
+        const [label, graduate, undergraduate, ...extra] = topic.split(" | ");
+        if (label?.startsWith("RRB NTPC ") && graduate && undergraduate && !extra.length) {
+          const groups = [graduate, undergraduate].map(group => group.split(" — "));
+          if (groups.every(parts => parts.length === 2 && parts.every(Boolean))) {
+            const cards = groups.map(([level, jobs], index) => `
+              <div class="rrb-jobs-card rrb-jobs-card--${index === 0 ? "graduate" : "undergraduate"}">
+                <h3>${escapeHtml(level)}</h3>
+                <ul>${jobs.split(", ").map(job => `<li>${escapeHtml(job)}</li>`).join("")}</ul>
+              </div>`).join("");
+            return `<section class="rrb-jobs">
+              <h2 class="rrb-jobs-heading">${escapeHtml(label)}</h2>
+              <div class="rrb-jobs-grid">${cards}</div>
+            </section>`;
+          }
+        }
+      }
+      return `<h2 class="exam-topic-heading">${escapeHtml(topic)}</h2>`;
+    }
+
     function escapeHtml(value) {
       return String(value ?? "")
         .replaceAll("&", "&amp;")
@@ -1214,7 +1272,7 @@
         const section = question.sectionHeadingTranslations?.[activeLanguage] || question.sectionHeading;
         const topicChanged = topic !== previousTopic;
         const headings = [
-          topicChanged && topic ? `<h2 class="exam-topic-heading">${escapeHtml(topic)}</h2>` : "",
+          topicChanged && topic ? renderTopicHeading(topic, exam?.title) : "",
           (topicChanged || section !== previousSection) && section
             ? `<h3 class="exam-section-heading">${escapeHtml(section)}</h3>` : "",
         ].join("");
