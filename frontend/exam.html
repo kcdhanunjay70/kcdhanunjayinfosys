@@ -1536,7 +1536,9 @@
       const result = calculateResult();
       const percentage = result.total ? ((result.correctCount / result.total) * 100).toFixed(2) : "0.00";
       el("resultBox").style.display = "block";
-      el("resultBox").innerHTML = `
+      el("resultBox").innerHTML = questions.some(question => question.marks === 0.5)
+        ? '<span class="result-line">Calculating your score…</span>'
+        : `
         <span class="result-line">Score: ${result.correctCount}/${result.total} (${percentage}%)</span>
         <span class="result-line">Rank: calculating...</span>
         <span class="result-line">Proctor marks: ${riskScore}/100</span>

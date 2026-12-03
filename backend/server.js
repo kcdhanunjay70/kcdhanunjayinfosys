@@ -335,7 +335,11 @@ function validateRequiredLanguages(value){
   return value;
 }
 
-const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),is_archived:e.is_archived===true,created_at:e.created_at});
+function isDscSocialGrandMock(exam){
+  const title=clean(exam.title).replace(/[–—-]/g,' ').replace(/\s+/g,' ');
+  return /^(?:AP )?DSC(?: 2026)? (?:SA|School Assistants?) Social(?: Studies)? (?:Grand )?Mock(?: Tests?| Exams?)? (?:0?[1-9]|10)$/i.test(title);
+}
+const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),is_archived:e.is_archived===true,created_at:e.created_at});
 app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
 secure('/api/admin/exams',async(req,res)=>res.json({exams:(await c('exams').find().sort({created_at:-1}).limit(500).toArray()).map(examPublic)}));
 app.patch('/api/admin/exams/:id/access',auth,admin,asyncRoute(async(req,res)=>{const access=clean(req.body?.access_type).toLowerCase();if(!['free','paid'].includes(access))return err(res,400,'access_type must be free or paid');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{access_type:access,access_updated_at:new Date(),access_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,exam:examPublic(result)});}));
@@ -435,7 +439,7 @@ function normalizeHeadingTranslations(value) {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
-function normalizeQuestion(b, examId) {
+function normalizeQuestion(b, examId, halfMark = false) {
   const opts = Array.isArray(b.options)
     ? b.options
     : [b.option_a, b.option_b, b.option_c, b.option_d];
@@ -483,9 +487,10 @@ function normalizeQuestion(b, examId) {
     );
   }
 
-  if (!Number.isInteger(marks) || marks < 1 || marks > 100) {
+  const validWholeMarks = Number.isInteger(marks) && marks >= 1 && marks <= 100;
+  if (!validWholeMarks && !(halfMark && marks === 0.5)) {
     throw Object.assign(
-      new Error('Question marks must be a whole number from 1 to 100'),
+      new Error(halfMark ? 'Question marks must be 0.5 or a whole number from 1 to 100' : 'Question marks must be a whole number from 1 to 100'),
       { status: 400 }
     );
   }
@@ -519,7 +524,7 @@ function normalizeQuestion(b, examId) {
     optionTranslations: Object.fromEntries(['en','te','hi'].map(k => [k, b.optionTranslations?.[k] ?? (k === 'en' ? options : ['a','b','c','d'].map(letter => b['option_' + letter + '_' + k]))]).filter(([k,v]) => Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'string' && x.trim())).map(([k,v]) => [k, v.map(clean)])),
     correct_answer: answer,
     explanation: typeof b.explanation === 'string' ? b.explanation.trim() : '',
-    marks,
+    marks: halfMark ? 0.5 : marks,
     questionImages,
     optionImages,
     created_at: new Date()
@@ -536,8 +541,9 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
     )
   )
 );
+const halfMark=isDscSocialGrandMock(e);
 const qs=items.map((q,index)=>{
-  const normalized=normalizeQuestion(q,examId);
+  const normalized=normalizeQuestion(q,examId,halfMark);
 
   for(const lang of ['te','hi']){
     const questionText=q.questionTranslations?.[lang] ?? q['question_'+lang];
@@ -698,6 +704,7 @@ async function readExamPaper(exam,attempt,projection){
     const snapshot=await previousRrbPaper(exam.id);
     if(snapshot)return snapshot;
   }
+  if(isDscSocialGrandMock(exam))return {exam,questions:questions.map(q=>({...q,marks:0.5}))};
   return {exam,questions};
 }
 app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
