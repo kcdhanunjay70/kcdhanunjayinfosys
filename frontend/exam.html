@@ -1471,7 +1471,7 @@
 
       el("examTitle").textContent = data.title || "Mock Exam";
       const examType = data.actualType || requestedType;
-      const examTypeLabel = data.title?.startsWith("RRB NTPC 2026 – CBT-1 Mock Test ")
+      const examTypeLabel = /^RRB NTPC 2026 [–-] CBT-[12] Mock Test /i.test(data.title)
         ? data.subject
         : /^dsc mathematics school (?:assistants|assistatnts)$/i.test(examType)
         ? "DSC Mathematics School Assistants"

@@ -962,9 +962,17 @@ app.get('/api/results/:id/review',auth,asyncRoute(async(req,res)=>{
   res.json({success:true,result});
 }));
 const fee=()=>{const n=Number(process.env.EXAM_FEE_INR||10);return Number.isFinite(n)&&n>=0?n:10;};
-const rrbPaymentType='rrb ntpc cbt-1';
+const rrbPaymentTypes=new Set(['rrb ntpc cbt-1','rrb ntpc cbt-2']);
+const legacyCbt2PaymentType='general awareness 50, maths 35, reasoning 35';
 async function paymentTerms(key){
-  if(key.exam_type!==rrbPaymentType)return {amount:fee(),title:key.exam_type};
+  if(!rrbPaymentTypes.has(key.exam_type)){
+    if(key.exam_type===legacyCbt2PaymentType&&!await c('exams').findOne({
+      type:key.exam_type,mock:key.mock,access_type:'paid',is_archived:{$ne:true},
+    },{projection:{_id:1}})){
+      throw Object.assign(new Error('Reopen the exam to get the updated payment details'),{status:404});
+    }
+    return {amount:fee(),title:key.exam_type};
+  }
   const exam=await c('exams').findOne({type:key.exam_type,mock:key.mock,access_type:'paid',is_archived:{$ne:true}});
   if(!exam||!Number.isFinite(exam.fee_inr)||exam.fee_inr<=0){
     throw Object.assign(new Error('Paid exam unavailable'),{status:404});
