@@ -1095,8 +1095,24 @@
       ].map((part) => String(part || "").trim().toLowerCase()).join(":");
     }
 
+    const rrbCbt2Mock = /^RRB NTPC 2026 [–-] CBT-2 Mock Test (?:0?[1-9]|10)$/i;
+
+    function rrbCbt2JobsHeading(language) {
+      const labels = {
+        en: ["RRB NTPC Jobs", "Graduate Level", "Undergraduate Level"],
+        te: ["RRB NTPC ఉద్యోగాలు", "డిగ్రీ స్థాయి", "ఇంటర్మీడియట్ స్థాయి"],
+        hi: ["RRB NTPC पद", "स्नातक स्तर", "12वीं स्तर"],
+      };
+      const [heading, graduate, undergraduate] = labels[language] || labels.en;
+      return [
+        heading,
+        `${graduate} — Goods Train Manager, Chief Commercial cum Ticket Supervisor, Junior Accounts Assistant cum Typist, Senior Clerk cum Typist`,
+        `${undergraduate} — Commercial cum Ticket Clerk, Junior Clerk cum Typist, Accounts Clerk cum Typist, Trains Clerk`,
+      ].join(" | ");
+    }
+
     function renderTopicHeading(topic, examTitle) {
-      if (/^RRB NTPC (?:\(CEN 08\/2026\) [–-] CBT|2026 [–-] CBT-1) Mock Test (?:0?[1-9]|10)$/i.test(examTitle)) {
+      if (rrbCbt2Mock.test(examTitle) || /^RRB NTPC (?:\(CEN 08\/2026\) [–-] CBT|2026 [–-] CBT-1) Mock Test (?:0?[1-9]|10)$/i.test(examTitle)) {
         const [label, graduate, undergraduate, ...extra] = topic.split(" | ");
         if (label?.startsWith("RRB NTPC ") && graduate && undergraduate && !extra.length) {
           const groups = [graduate, undergraduate].map(group => group.split(" — "));
@@ -1285,6 +1301,8 @@
         const section = question.sectionHeadingTranslations?.[activeLanguage] || question.sectionHeading;
         const topicChanged = topic !== previousTopic;
         const headings = [
+          index === 0 && rrbCbt2Mock.test(exam?.title?.trim())
+            ? renderTopicHeading(rrbCbt2JobsHeading(activeLanguage), exam.title.trim()) : "",
           topicChanged && topic ? renderTopicHeading(topic, exam?.title) : "",
           (topicChanged || section !== previousSection) && section
             ? `<h3 class="exam-section-heading">${escapeHtml(section)}</h3>` : "",
