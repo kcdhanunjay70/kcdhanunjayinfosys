@@ -133,6 +133,8 @@ const iso=v=>v instanceof Date?v.toISOString():v;
 const uid=u=>String(u._id);
 const pub=u=>({id:uid(u),name:u.name,email:u.email,phone:u.phone||'',username:u.username,role:u.role});
 const loginLifetimeSeconds=12*60*60;
+const studentPresenceMs=150_000;
+const studentPageExitMs=10_000;
 const versionFilter=u=>({tokenVersion:u.tokenVersion??{$exists:false}});
 const tokenFor=(u,sessionId)=>jwt.sign({sub:uid(u),tv:u.tokenVersion||0,...(sessionId?{sid:sessionId}:{})},JWT_SECRET,{expiresIn:loginLifetimeSeconds});
 const getUser=async token=>{
@@ -151,7 +153,8 @@ const getUser=async token=>{
         {$set:{loginSession}},{returnDocument:'after'})
         ||await c('users').findOne({...filter,'loginSession.id':sessionId});
     }
-    if(u?.loginSession?.id!==sessionId||u.loginSession.expiresAt<=new Date())return null;
+    const now=new Date();
+    if(u?.loginSession?.id!==sessionId||u.loginSession.expiresAt<=now||u.loginSession.leaseUntil<=now)return null;
   }
   return u;
 };
@@ -199,9 +202,10 @@ app.post('/api/auth/login',rate,asyncRoute(async(req,res)=>{
     const claim=await c('users').updateOne({
       _id:u._id,role:'student',is_active:{$ne:false},passwordHash:u.passwordHash,...versionFilter(u),
       $or:[{'loginSession.expiresAt':{$exists:false}},{'loginSession.expiresAt':{$lte:now}},
-        {'loginSession.version':{$ne:version}}],
-    },{$set:{loginSession:{id:sessionId,version,expiresAt:new Date(now.getTime()+loginLifetimeSeconds*1000)}}});
-    if(!claim.matchedCount)return err(res,409,'Your account is already active on another device or browser. Log out there or contact support.',{code:'STUDENT_SESSION_ACTIVE'});
+        {'loginSession.version':{$ne:version}},{'loginSession.leaseUntil':{$exists:false}},
+        {'loginSession.leaseUntil':{$lte:now}}],
+    },{$set:{loginSession:{id:sessionId,version,expiresAt:new Date(now.getTime()+loginLifetimeSeconds*1000),leaseUntil:new Date(now.getTime()+studentPresenceMs)}}});
+    if(!claim.matchedCount)return err(res,409,'Your account is still active in another tab or device. Close it or log out there, then retry. If you just closed the tab, wait a few seconds.',{code:'STUDENT_SESSION_ACTIVE'});
   }
 
   try{
@@ -219,6 +223,26 @@ app.post('/api/auth/logout',asyncRoute(async(req,res)=>{
       {$set:{loginSession:null}});
   }
   res.json({success:true});
+}));
+app.post('/api/auth/session-presence',auth,asyncRoute(async(req,res)=>{
+  const u=req.user;
+  if(u.role!=='student')return err(res,403,'Student access required');
+  const {pageId,leaving}=req.body||{};
+  if(typeof pageId!=='string'||!/^[0-9a-f-]{36}$/.test(pageId)||typeof leaving!=='boolean')
+    return err(res,400,'Invalid session presence');
+  const now=new Date();
+  const filter={_id:u._id,role:'student',is_active:{$ne:false},...versionFilter(u),
+    'loginSession.id':u.loginSession.id,'loginSession.expiresAt':{$gt:now},
+    $or:[{'loginSession.leaseUntil':{$exists:false}},{'loginSession.leaseUntil':{$gt:now}}]};
+  if(leaving){
+    await c('users').updateOne({...filter,'loginSession.pageId':pageId},
+      {$min:{'loginSession.leaseUntil':new Date(now.getTime()+studentPageExitMs)}});
+    return res.sendStatus(204);
+  }
+  const renewed=await c('users').updateOne(filter,
+    {$set:{'loginSession.pageId':pageId,'loginSession.leaseUntil':new Date(now.getTime()+studentPresenceMs)}});
+  if(!renewed.matchedCount)return err(res,401,'Login required');
+  res.sendStatus(204);
 }));
 app.get('/api/auth/verify',auth,(req,res)=>res.json({success:true,user:pub(req.user)}));
 app.patch('/api/profile',auth,rate,asyncRoute(async(req,res)=>{
