@@ -337,7 +337,7 @@ function validateRequiredLanguages(value){
 
 function isDscSocialGrandMock(exam){
   const title=clean(exam.title).replace(/[–—-]/g,' ').replace(/\s+/g,' ');
-  return /^(?:AP )?DSC(?: 2026)? (?:SA|School Assistants?) Social(?: Studies)? (?:Grand )?Mock(?: Tests?| Exams?)? (?:0?[1-9]|10)$/i.test(title);
+  return /^(?:AP )?DSC(?: 2026)? (?:SA|School Assistants?) Social(?: Studies)? (?:Grand )?Mock(?: Tests?| Exams?)? (?:0?[1-9]|10)(?: Trilingual)?$/i.test(title);
 }
 const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),is_archived:e.is_archived===true,created_at:e.created_at});
 app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
