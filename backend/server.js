@@ -707,6 +707,63 @@ async function readExamPaper(exam,attempt,projection){
   if(isDscSocialGrandMock(exam))return {exam,questions:questions.map(q=>({...q,marks:0.5}))};
   return {exam,questions};
 }
+const syllabusLabels={
+  'GK & Current Affairs':{te:'సాధారణ జ్ఞానం & వర్తమాన వ్యవహారాలు',hi:'सामान्य ज्ञान और समसामयिकी'},
+  'Perspectives in Education':{te:'విద్యా దృక్పథాలు',hi:'शिक्षा के परिप्रेक्ष्य'},
+  'Educational Psychology':{te:'విద్యా మనోవిజ్ఞానశాస్త్రం',hi:'शैक्षिक मनोविज्ञान'},
+  'Telugu Content':{te:'తెలుగు విషయవస్తువు',hi:'तेलुगु विषयवस्तु'},
+  'Telugu Methodology':{te:'తెలుగు బోధనా పద్ధతులు',hi:'तेलुगु शिक्षण विधियाँ'},
+  'Mathematics':{te:'గణితం',hi:'गणित'},
+  'English':{te:'ఆంగ్లం',hi:'अंग्रेज़ी'},
+  'General Aptitude':{te:'సాధారణ సామర్థ్యం',hi:'सामान्य अभिक्षमता'},
+  'General Awareness':{te:'సాధారణ అవగాహన',hi:'सामान्य जागरूकता'},
+  'General Intelligence and Reasoning':{te:'సాధారణ మేధస్సు మరియు తార్కిక శక్తి',hi:'सामान्य बुद्धिमत्ता और तर्कशक्ति'},
+  'Exam content':{te:'పరీక్ష విషయవస్తువు',hi:'परीक्षा विषयवस्तु'},
+};
+
+function examSyllabus(exam,questions){
+  const title=clean(exam.title).replace(/[–—-]/g,' ').replace(/\s+/g,' ');
+  let fallback=clean(exam.subject)||'Exam content';
+  if(/^(?:AP )?DSC.*\b(?:SA|School Assistants?)\s+Mathematics\b/i.test(title))fallback='Mathematics';
+  if(/^(?:AP )?DSC.*\b(?:SA|School Assistants?)\s+English\b/i.test(title))fallback='English';
+  if(/\bGeneral Aptitude\b/i.test(title))fallback='General Aptitude';
+
+  const headingOf=q=>{
+    const heading=clean(q.sectionHeading||q.sectionHeadingTranslations?.en);
+    return /^exam specifications\b/i.test(heading)?'':heading;
+  };
+  const hasSections=questions.some(q=>clean(q.section)||headingOf(q));
+  const legacySgt=!hasSections&&questions.length===100&&/^SAMPLE AP DSC SGT 2026 Common Sections Practice Test 01$/i.test(title);
+  const legacyTelugu=!hasSections&&questions.length===160&&/^AP DSC 2026 SA Telugu Grand Mock Test 0[1-7]$/i.test(title);
+  const legacyCbt2=exam.type==='rrb ntpc cbt-2'&&questions.length===120&&
+    /^exam specifications\b/i.test(clean(questions[0]?.sectionHeading))&&
+    headingOf(questions[35])==='General Intelligence and Reasoning'&&headingOf(questions[70])==='General Awareness';
+
+  // These older imports omit section metadata. Their boundaries follow the stored papers.
+  const common=['GK & Current Affairs','Perspectives in Education','Educational Psychology'];
+  const boundaries=legacySgt?[[0,common[0]],[40,common[1]],[60,common[2]]]
+    :legacyTelugu?[[0,common[0]],[20,common[1]],[30,common[2]],[40,'Telugu Content'],[120,'Telugu Methodology']]
+    :legacyCbt2?[[0,'Mathematics'],[35,'General Intelligence and Reasoning'],[70,'General Awareness']]:[];
+  const starts=new Map(boundaries);
+  const rows=new Map();
+  let section=fallback;
+  for(const [index,q] of questions.entries()){
+    const heading=headingOf(q);
+    section=starts.get(index)||clean(q.section)||heading||section;
+    if(/^(?:general knowledge (?:and|&) current affairs|gk & current affairs)$/i.test(section))section=common[0];
+    if(!rows.has(section))rows.set(section,{title:section,translations:{...syllabusLabels[section]},questions:0,marks:0});
+    const row=rows.get(section);
+    if(heading&&q.sectionHeadingTranslations){
+      for(const lang of ['te','hi']){
+        const label=clean(q.sectionHeadingTranslations[lang]);
+        if(label)row.translations[lang]=label;
+      }
+    }
+    row.questions++;
+    row.marks+=Number(q.marks)>0?Number(q.marks):1;
+  }
+  return {sections:[...rows.values()],totalMarks:[...rows.values()].reduce((sum,row)=>sum+row.marks,0)};
+}
 app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  const {type='',mock='',access='sample'}=req.query;
  const examId=clean(req.query.exam_id);
@@ -728,6 +785,7 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
   ...examPublic(exam),
   actualType: exam.type,
   questionRevision: exam.question_revision ?? 0,
+  syllabus: examSyllabus(exam,questions),
   questions: questions.map(({
     id, question, options, questionTranslations, optionTranslations, questionImages, optionImages, topicHeading, sectionHeading, topicHeadingTranslations, sectionHeadingTranslations, marks
   }) => ({

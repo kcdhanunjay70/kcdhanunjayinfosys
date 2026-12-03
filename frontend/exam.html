@@ -659,6 +659,21 @@
     }
     .rrb-jobs-card li + li { margin-top: 4px; }
     .rrb-jobs-card li::marker { color: var(--jobs-accent); }
+    .exam-syllabus {
+      margin: 12px 0 16px;
+      padding: 12px 16px;
+      border: 1px solid rgba(37, 99, 235, .28);
+      border-inline-start: 4px solid #2563eb;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #172554;
+    }
+    .exam-syllabus h2 { margin: 0 0 8px; font-size: 1.03rem; }
+    .exam-syllabus p { margin: 0 0 8px; font-size: .86rem; }
+    .exam-syllabus table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .85rem; }
+    .exam-syllabus th, .exam-syllabus td { padding: 5px 0; border-bottom: 1px solid #dbeafe; text-align: start; overflow-wrap: anywhere; }
+    .exam-syllabus th:not(:first-child), .exam-syllabus td:not(:first-child) { width: 21%; text-align: end; padding-inline-start: 6px; }
+    .exam-syllabus tfoot th, .exam-syllabus tfoot td { border-bottom: 0; font-weight: 700; }
     .exam-topic-heading {
       margin: 1.25rem 0 .55rem;
       font-size: clamp(1.25rem, 3vw, 1.7rem);
@@ -712,6 +727,7 @@
         </div>
       </header>
       <div class="message" id="message">Loading questions and options...</div>
+      <section class="exam-syllabus" id="examSyllabus" aria-labelledby="examSyllabusTitle" hidden></section>
       <div class="question-list" id="questionList"></div>
     </section>
 
@@ -1294,17 +1310,42 @@
       return `<div class="media-list">${clean.map((src) => `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy"></img>`).join("")}</div>`;
     }
 
+    const syllabusCopy = {
+      en: { title: 'Syllabus & Marks', section: 'Section', questions: 'Questions', marks: 'Marks', total: 'Total', minutes: 'minutes' },
+      te: { title: 'పాఠ్యాంశాలు & మార్కులు', section: 'విభాగం', questions: 'ప్రశ్నలు', marks: 'మార్కులు', total: 'మొత్తం', minutes: 'నిమిషాలు' },
+      hi: { title: 'पाठ्यक्रम और अंक', section: 'खंड', questions: 'प्रश्न', marks: 'अंक', total: 'कुल', minutes: 'मिनट' },
+    };
+
+    function renderSyllabus() {
+      const panel = el('examSyllabus');
+      const syllabus = exam?.syllabus;
+      if (!syllabus?.sections?.length) return;
+      const copy = syllabusCopy[activeLanguage] || syllabusCopy.en;
+      const format = new Intl.NumberFormat(activeLanguage, { maximumFractionDigits: 2 });
+      const rows = syllabus.sections.map(row => '<tr><th scope="row">' +
+        escapeHtml(row.translations?.[activeLanguage] || row.title) + '</th><td>' +
+        format.format(row.questions) + '</td><td>' + format.format(row.marks) + '</td></tr>').join('');
+      panel.innerHTML = '<h2 id="examSyllabusTitle">' + copy.title + '</h2>' +
+        '<p>' + format.format(examDurationMinutes) + ' ' + copy.minutes + '</p>' +
+        '<table><thead><tr><th scope="col">' + copy.section + '</th><th scope="col">' +
+        copy.questions + '</th><th scope="col">' + copy.marks + '</th></tr></thead><tbody>' + rows +
+        '</tbody><tfoot><tr><th scope="row">' + copy.total + '</th><td>' +
+        format.format(questions.length) + '</td><td>' + format.format(syllabus.totalMarks) + '</td></tr></tfoot></table>';
+      panel.hidden = false;
+    }
     function renderQuestions() {
+      renderSyllabus();
       let previousTopic;
       let previousSection;
       el("questionList").innerHTML = questions.map((question, index) => {
         const topic = question.topicHeadingTranslations?.[activeLanguage] || question.topicHeading;
         const section = question.sectionHeadingTranslations?.[activeLanguage] || question.sectionHeading;
         const topicChanged = topic !== previousTopic;
+        const repeatsSyllabus = index === 0 && !!exam?.syllabus?.sections?.length && /^AP DSC School Assistant [–-] Social Studies \| Grand Mock Test \d+ \| 160 MCQs/.test(question.topicHeading || '');
         const headings = [
           index === 0 && rrbCbt2Mock.test(exam?.title?.trim())
             ? renderTopicHeading(rrbCbt2JobsHeading(activeLanguage), exam.title.trim()) : "",
-          topicChanged && topic ? renderTopicHeading(topic, exam?.title) : "",
+          topicChanged && topic && !repeatsSyllabus ? renderTopicHeading(topic, exam?.title) : "",
           (topicChanged || section !== previousSection) && section
             ? `<h3 class="exam-section-heading">${escapeHtml(section)}</h3>` : "",
         ].join("");
