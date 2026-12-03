@@ -103,6 +103,10 @@ button, .link-btn {
 }
 .inline-form input, .inline-form select { margin: 0; }
 #studentDateFilter, #bulkStudentControls .inline-form { align-items: end; }
+#studentDateFilter input[type="date"] {
+    color-scheme: dark;
+    cursor: pointer;
+}
 #bulkStudentControls label { align-self: center; }
 #bulkStudentControls input[type="checkbox"], #students input[type="checkbox"] {
     width: auto;
@@ -299,8 +303,8 @@ button, .link-btn {
 <button onclick="createStudent()">Create Student</button>
 </div>
 <form id="studentDateFilter" class="inline-form" style="margin:14px 0;" onsubmit="applyStudentDateFilter(event)">
-  <label>Registered from (IST) <input type="date" name="from"></label>
-  <label>Registered through (IST) <input type="date" name="to"></label>
+  <label>Registered from (IST) <input type="date" name="from" onclick="if (this.showPicker) { this.showPicker(); event.preventDefault(); }"></label>
+  <label>Registered through (IST) <input type="date" name="to" onclick="if (this.showPicker) { this.showPicker(); event.preventDefault(); }"></label>
   <button type="submit">Apply Date Filter</button>
   <button type="submit" value="clear">Clear Date Filter</button>
 </form>
