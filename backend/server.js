@@ -1023,6 +1023,32 @@ secure('/api/admin/students',async(req,res)=>{
   });
 });
 app.post('/api/admin/students',auth,admin,asyncRoute(async(req,res)=>{const u=await createUser(req.body);res.status(201).json({success:true,student:cleanUser(u)});}));
+app.post('/api/admin/students/bulk-delete',auth,admin,asyncRoute(async(req,res)=>{
+  const ids=req.body?.student_ids;
+  if(!Array.isArray(ids)||ids.length<1||ids.length>100)
+    return err(res,400,'Select 1 to 100 students');
+  if(!ids.every(id=>typeof id==='string'&&ObjectId.isValid(id)))
+    return err(res,400,'Invalid student ID');
+
+  const objectIds=ids.map(id=>new ObjectId(id));
+  const studentIds=objectIds.map(id=>id.toHexString());
+  if(new Set(studentIds).size!==ids.length)
+    return err(res,400,'Duplicate student IDs');
+
+  const result=await c('users').deleteMany({_id:{$in:objectIds},role:'student'});
+  try {
+    await c('audit').insertOne({
+      action:'students_bulk_deleted',
+      admin_id:uid(req.user),
+      student_ids:studentIds,
+      deleted_count:result.deletedCount,
+      created_at:new Date()
+    });
+  } catch (auditError) {
+    console.error('Bulk student delete audit logging failed:', auditError);
+  }
+  res.json({success:true,deleted:result.deletedCount});
+}));
 app.patch('/api/admin/students/bulk-status',auth,admin,asyncRoute(async(req,res)=>{
   const b=req.body||{};
   const ids=b.student_ids;

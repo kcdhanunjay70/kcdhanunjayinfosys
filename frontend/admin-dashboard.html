@@ -296,8 +296,9 @@ button, .link-btn {
   <div class="inline-form">
     <button type="button" onclick="selectAllStudents()">Select All</button>
     <button type="button" onclick="clearStudentSelection()">Clear Selection</button>
-    <button type="button" onclick="bulkUpdateStudents(false)">Bulk Disable</button>
-    <button type="button" onclick="bulkUpdateStudents(true)">Bulk Enable</button>
+    <button type="button" onclick="bulkUpdateStudents('disable')">Bulk Disable</button>
+    <button type="button" onclick="bulkUpdateStudents('enable')">Bulk Enable</button>
+    <button type="button" class="danger" onclick="bulkUpdateStudents('delete')">Bulk Delete</button>
   </div>
   <p class="muted" id="selectedStudentCount">0 students selected</p>
 </div>

@@ -352,7 +352,7 @@ function clearStudentSelection() {
 
 let studentBulkBusy = false;
 
-async function bulkUpdateStudents(isActive) {
+async function bulkUpdateStudents(action) {
     if (studentBulkBusy) return;
     const studentIds = selectedStudentIds();
 
@@ -366,9 +366,10 @@ async function bulkUpdateStudents(isActive) {
         return;
     }
 
-    const action = isActive ? "enable" : "disable";
+    const deleting = action === "delete";
+    const verb = deleting ? "permanently delete" : action;
 
-    if (!confirm(`Are you sure you want to ${action} ${studentIds.length} selected student(s)?`)) {
+    if (!confirm(`Are you sure you want to ${verb} ${studentIds.length} selected student account(s)?`)) {
         return;
     }
 
@@ -378,18 +379,20 @@ async function bulkUpdateStudents(isActive) {
     });
 
     try {
-        const result = await api("/api/admin/students/bulk-status", {
-            method: "PATCH",
+        const result = await api(deleting ? "/api/admin/students/bulk-delete" : "/api/admin/students/bulk-status", {
+            method: deleting ? "POST" : "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 student_ids: studentIds,
-                is_active: isActive
+                ...(deleting ? {} : { is_active: action === "enable" })
             })
         });
 
         await loadStudents();
 
-        alert(`${result.modified} student account(s) updated successfully`);
+        alert(deleting
+            ? `Deleted ${result.deleted} of ${studentIds.length} selected student account(s).`
+            : `${result.modified} student account(s) updated successfully`);
     } catch (err) {
         alert(err.message);
     } finally {
