@@ -962,8 +962,24 @@ app.get('/api/results/:id/review',auth,asyncRoute(async(req,res)=>{
   res.json({success:true,result});
 }));
 const fee=()=>{const n=Number(process.env.EXAM_FEE_INR||10);return Number.isFinite(n)&&n>=0?n:10;};
-app.get('/api/payment/config',(req,res)=>res.json({amount:fee(),paymentPhone:process.env.PAYMENT_PHONE||'',upiId:process.env.PAYMENT_UPI_ID||''}));
-app.post('/api/payment/notify',auth,upload.single('screenshot'),asyncRoute(async(req,res)=>{const reference=clean(req.body.reference).toUpperCase();if(!/^[A-Z0-9-]{8,40}$/.test(reference)||!req.file||!['image/png','image/jpeg','image/webp'].includes(req.file.mimetype))return err(res,400,'Valid UTR and image screenshot required');const key=paidKey(req.body.exam_type,req.body.mock);if(!key.exam_type)return err(res,400,'Exam type required');const p={id:id(),user_id:uid(req.user),name:req.user.name,email:req.user.email,exam_type:key.exam_type,mock:key.mock,exam_title:key.exam_type,amount:fee(),reference_id:reference,status:'created',screenshot:{data:req.file.buffer,contentType:req.file.mimetype},created_at:new Date()};try{await c('payments').insertOne(p);}catch(e){if(e.code===11000)return err(res,409,'This UTR has already been submitted');throw e;}res.status(201).json({success:true,message:'Submitted for manual verification. Exam remains locked until approval.'});}));
+const rrbPaymentType='rrb ntpc cbt-1';
+async function paymentTerms(key){
+  if(key.exam_type!==rrbPaymentType)return {amount:fee(),title:key.exam_type};
+  const exam=await c('exams').findOne({type:key.exam_type,mock:key.mock,access_type:'paid',is_archived:{$ne:true}});
+  if(!exam||!Number.isFinite(exam.fee_inr)||exam.fee_inr<=0){
+    throw Object.assign(new Error('Paid exam unavailable'),{status:404});
+  }
+  return {amount:exam.fee_inr,title:exam.title};
+}
+app.get('/api/payment/config',asyncRoute(async(req,res)=>{
+  const {amount}=await paymentTerms(paidKey(req.query.type,req.query.mock));
+  res.json({amount,paymentPhone:process.env.PAYMENT_PHONE||'',upiId:process.env.PAYMENT_UPI_ID||''});
+}));
+const paymentScreenshot = multer({
+  storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (req,file,cb) => cb(null,['image/png','image/jpeg','image/webp'].includes(file.mimetype)),
+});
+app.post('/api/payment/notify',auth,paymentScreenshot.single('screenshot'),asyncRoute(async(req,res)=>{const reference=clean(req.body.reference).toUpperCase();if(!/^[A-Z0-9-]{8,40}$/.test(reference)||!req.file||!['image/png','image/jpeg','image/webp'].includes(req.file.mimetype))return err(res,400,'Valid UTR and image screenshot required');const key=paidKey(req.body.exam_type,req.body.mock);if(!key.exam_type)return err(res,400,'Exam type required');const {amount,title}=await paymentTerms(key);const p={id:id(),user_id:uid(req.user),name:req.user.name,email:req.user.email,exam_type:key.exam_type,mock:key.mock,exam_title:title,amount,reference_id:reference,status:'created',screenshot:{data:req.file.buffer,contentType:req.file.mimetype},created_at:new Date()};try{await c('payments').insertOne(p);}catch(e){if(e.code===11000)return err(res,409,'This UTR has already been submitted');throw e;}res.status(201).json({success:true,message:'Submitted for manual verification. Exam remains locked until approval.'});}));
 app.get('/api/payment/status',auth,asyncRoute(async(req,res)=>{const p=await c('payments').findOne({user_id:uid(req.user),...paidKey(req.query.type,req.query.mock)},{sort:{created_at:-1},projection:{screenshot:0}});const isPaid=await paid(req.user,req.query.type,req.query.mock);res.json({isPaid,payment:p?{...p,id:p.id}:null});}));
 app.get('/api/payments/history',auth,asyncRoute(async(req,res)=>res.json({payments:await c('payments').find({user_id:uid(req.user)},{projection:{screenshot:0}}).sort({created_at:-1}).limit(100).toArray()})));
 secure('/api/admin/payment-requests',async(req,res)=>{const rows=await c('payments').find({},{projection:{screenshot:0}}).sort({created_at:-1}).limit(200).toArray();res.json({payments:rows.map(p=>({...p,screenshot_url:`/api/admin/payment-requests/${encodeURIComponent(p.id)}/screenshot`}))});});
