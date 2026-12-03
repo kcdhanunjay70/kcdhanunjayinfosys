@@ -997,7 +997,24 @@ secure('/api/admin/revenue-summary',async(req,res)=>{const rows=await c('payment
 secure('/api/admin/payment-audit',async(req,res)=>res.json({logs:await c('audit').find().sort({created_at:-1}).limit(100).toArray()}));
 secure('/api/admin/database-summary',async(req,res)=>{const names=['users','exams','questions','sessions','results','payments','sample_leads','login_logs','alerts','completions'];res.json({databaseName:db.databaseName,collections:await Promise.all(names.map(async name=>({key:name,label:name,count:await c(name).countDocuments(),note:'MongoDB Atlas collection'})))});});
 secure('/api/admin/students',async(req,res)=>{
-  const us=await c('users').find({role:'student'}).sort({created_at:-1}).limit(500).toArray();
+  const {from,to}=req.query;
+  const filter={role:'student'};
+  const dates={};
+  for(const [value,bound] of [[from,'$gte'],[to,'$lt']]){
+    if(value===undefined)continue;
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))
+      return err(res,400,'Use valid registration dates in YYYY-MM-DD format');
+    const utcDate=new Date(value+'T00:00:00Z');
+    if(!Number.isFinite(utcDate.getTime())||utcDate.toISOString().slice(0,10)!==value)
+      return err(res,400,'Use valid registration dates');
+    // Convert midnight in India to UTC. The end bound is the next midnight.
+    const midnight=new Date(value+'T00:00:00+05:30');
+    if(bound==='$lt')midnight.setUTCDate(midnight.getUTCDate()+1);
+    dates[bound]=midnight;
+  }
+  if(from&&to&&from>to)return err(res,400,'From date must be on or before To date');
+  if(from||to)filter.created_at=dates;
+  const us=await c('users').find(filter).sort({created_at:-1}).limit(500).toArray();
   const ids=us.map(uid);
   const payments=ids.length
     ? await c('payments').find(
@@ -1016,6 +1033,7 @@ secure('/api/admin/students',async(req,res)=>{
   }
   res.json({
     total:await c('users').countDocuments({role:'student'}),
+    filtered_total:from||to?await c('users').countDocuments(filter):undefined,
     students:us.map(u=>{
       const paid_exams=byUser.get(uid(u))||[];
       return {...cleanUser(u),is_paid:paid_exams.length>0,paid_exams};

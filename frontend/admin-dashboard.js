@@ -328,6 +328,11 @@ function selectedStudentIds() {
 
 function updateSelectedStudentCount() {
     const count = selectedStudentIds().length;
+    const shown = document.querySelectorAll(".bulk-student-checkbox").length;
+    const selectAll = document.getElementById("selectAllStudents");
+    selectAll.disabled = shown === 0;
+    selectAll.checked = count > 0 && count === Math.min(shown, 100);
+    selectAll.indeterminate = count > 0 && !selectAll.checked;
     document.getElementById("selectedStudentCount").textContent =
         `${count} student${count === 1 ? "" : "s"} selected`;
 }
@@ -402,9 +407,39 @@ async function bulkUpdateStudents(action) {
         });
     }
 }
-async function loadStudents() {
-    const data = await api("/api/admin/students");
+let studentDateQuery = "";
+let studentListRequest = 0;
+
+async function applyStudentDateFilter(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const clear = event.submitter?.value === "clear";
+    const { from, to } = form.elements;
+    if (!clear && from.value && to.value && from.value > to.value) {
+        alert("From date must be on or before To date.");
+        return;
+    }
+    const query = new URLSearchParams();
+    if (!clear && from.value) query.set("from", from.value);
+    if (!clear && to.value) query.set("to", to.value);
+    try {
+        if (await loadStudents(query.toString()) && clear) form.reset();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function loadStudents(query = studentDateQuery) {
+    const request = ++studentListRequest;
+    const data = await api(query ? `/api/admin/students?${query}` : "/api/admin/students");
+    if (request !== studentListRequest) return false;
+    studentDateQuery = query;
     document.getElementById("studentCount").innerText = data.total ?? data.students.length;
+    const count = data.filtered_total ?? data.total ?? data.students.length;
+    const registrationLabel = query ? "registered in the selected dates" : "registered";
+    const shown = data.students.length < count ? ` (showing latest ${data.students.length})` : "";
+    document.getElementById("registeredStudentCount").textContent =
+        `${count} student${count === 1 ? "" : "s"} ${registrationLabel}${shown}`;
     document.getElementById("students").innerHTML = data.students.map((s) => `
         <div class="row">
             <div class="row-top">
@@ -432,6 +467,7 @@ async function loadStudents() {
         </div>
     `).join("");
     updateSelectedStudentCount();
+    return true;
 }
 
 async function createStudent() {
