@@ -785,7 +785,6 @@ async function init() {
     await loadSection(loadDatabaseSummary, "Database summary");
     await loadSection(loadStudents, "Students");
     await loadSection(loadSampleLeads, "Exam student leads");
-    await loadSection(loadEmailStatus, "Email setup");
     await loadSection(loadLoginLogs, "Login logs");
     await loadSection(loadAlerts, "Cheating alerts");
     await loadSection(loadCompletions, "Exam completions");
