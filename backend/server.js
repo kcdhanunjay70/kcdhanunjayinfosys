@@ -1150,16 +1150,30 @@ io.use(async(socket,next)=>{
 });
 io.on('connection',socket=>{
   if(socket.user.role==='admin')socket.join('admins');
-  socket.on('cheating-alert',async payload=>{
+
+  async function recordAlert(payload){
     if(socket.user.role!=='student')return;
+    const type=clean(payload?.type).slice(0,40);
+    if(!type)return;
     try{
       const user=await getUser(socket.handshake.auth?.token||'');
-      if(!user)return socket.disconnect(true);
-      const type=clean(payload?.type).slice(0,40);
-      await c('alerts').insertOne({id:id(),user_id:uid(user),name:user.name,event_type:type,details:{type},created_at:new Date()});
+      if(user?.role!=='student')return socket.disconnect(true);
+      const examId=clean(payload?.exam_id).slice(0,100);
+      const exam=examId ? await c('exams').findOne({id:examId},{projection:{title:1}}) : null;
+      const details={
+        type,
+        message:typeof payload?.message==='string' ? payload.message.slice(0,120) : type,
+        exam_title:exam?.title,
+        risk:Math.min(100,Math.max(0,Number(payload?.risk)||0)),
+        total:Math.min(100,Math.max(0,Number(payload?.total)||0))
+      };
+      await c('alerts').insertOne({id:id(),user_id:uid(user),name:user.name,event_type:type,details,created_at:new Date()});
       io.to('admins').emit('cheating-alert',{type});
     }catch(error){console.error('Could not record proctoring alert',error.message);}
-  });
+  }
+
+  socket.on('cheating-detected',recordAlert);
+  socket.on('cheating-alert',recordAlert);
 });
 app.use('/api',(req,res)=>err(res,404,'API endpoint not found'));
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../frontend');app.use(staticWithWebp(root,{index:'index.html',dotfiles:'deny'}));

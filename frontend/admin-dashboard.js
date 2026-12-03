@@ -611,8 +611,11 @@ async function loadLoginLogs() {
     `).join("") || `<div class="muted">No login logs yet</div>`;
 }
 
+let alertLoadVersion = 0;
 async function loadAlerts() {
+    const version = ++alertLoadVersion;
     const data = await api("/api/admin/cheating-alerts");
+    if (version !== alertLoadVersion) return;
     document.getElementById("alertCount").innerText = data.alerts.length;
     document.getElementById("alerts").innerHTML = data.alerts.map(renderAlert).join("") || `<div class="muted">No alerts yet</div>`;
 }
@@ -717,15 +720,17 @@ async function sendTestResponseMail() {
     }
 }
 
-socket.on("cheating-alert", (data) => {
-    const container = document.getElementById("alerts");
-    container.insertAdjacentHTML("afterbegin", renderAlert({
-        event_type: data.type,
-        details: data,
-        created_at: new Date().toISOString()
-    }));
-    document.getElementById("alertCount").innerText = Number(document.getElementById("alertCount").innerText || 0) + 1;
-});
+let alertRefreshTimer;
+function refreshLiveAlerts() {
+    if (alertRefreshTimer) return;
+    alertRefreshTimer = setTimeout(() => {
+        alertRefreshTimer = undefined;
+        loadAlerts().catch((error) => console.error("Could not refresh live exam alerts:", error));
+    }, 250);
+}
+
+socket.on("connect", refreshLiveAlerts);
+socket.on("cheating-alert", refreshLiveAlerts);
 
 function logout() {
     localStorage.removeItem("adminToken");
