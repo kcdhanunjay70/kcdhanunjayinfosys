@@ -25,6 +25,7 @@
 .exam-categories button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #102038}
 .exam-category-panel{margin-top:18px}
 .exam-category-panel h3{margin:0 0 12px}
+.exam-subcategories{margin-bottom:16px}
 .portal .hero{background:linear-gradient(125deg,#113b70,#165a62)}
 .student-welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,22rem);align-items:center;gap:clamp(18px,3vw,36px)}
 .student-welcome-details{overflow-wrap:anywhere}
@@ -83,6 +84,8 @@
  <div class="exam-categories" id="examCategories" role="group" aria-label="Exam categories"></div>
  <div class="exam-category-panel hidden" id="examCategoryPanel" role="region" aria-labelledby="examCategoryTitle">
   <h3 id="examCategoryTitle"></h3>
+  <div class="exam-categories exam-subcategories hidden" id="govtExamGroups" role="group" aria-label="Government exam groups"></div>
+  <h4 class="hidden" id="govtExamGroupTitle"></h4>
   <div class="grid" id="availableExamList"></div>
  </div>
 </section>
@@ -331,7 +334,7 @@ const examCategories=[
  ['AP ICET',/\b(?:icet|i-cet)\b/],
  ['NEET/JEE',/\b(?:neet|jee)\b/],
  ['GATE Exams',/\bgate\b/],
- ['Govt Exams',/\b(?:dsc|tet|aptet|rrb|railway|police|appsc|tspsc|upsc|ssc|govt|government|school-assistants?|sgt)\b/],
+ ['Govt Exams',/\b(?:dsc|apdsc|tet|aptet|rrb|railway|police|appsc|tspsc|upsc|ssc|govt|government|school-assistants?|sgt|sa-math(?:s|ematics)?)\b/],
  ['Bank Exams',/\b(?:banks?|banking|ibps|sbi|rbi|nabard)\b/]
 ];
 function examCategoryFor(exam){
@@ -344,9 +347,62 @@ function examCategoryFor(exam){
  }
  return 'Other Exams';
 }
+function govtExamGroupFor(exam){
+ const key=[exam.title,exam.type,exam.subject].filter(Boolean).join(' ').toLowerCase().replace(/[^a-z0-9]+/g,' ');
+ if(/\b(?:sgt|secondary grade teacher)\b/.test(key)){
+  return /\bmath(?:s|ematics)?\b/.test(key)?'DSC SGT Maths':'DSC SGT';
+ }
+ if(/\b(?:sa|school assistants?)\b/.test(key)){
+  return /\bmath(?:s|ematics)?\b/.test(key)?'DSC SA Maths':'DSC SA';
+ }
+ if(/\bpolice\b.*\bconstable\b/.test(key))return 'AP Police Constable';
+ if(/\b(?:rrb|railway)\b.*\bntpc\b/.test(key))return 'RRB NTPC';
+
+ const title=String(exam.title||'').trim();
+ const family=title.split(/\s+(?:(?:19|20)\d{2}\b|mock(?:\s+test)?\b|practice(?:\s+test)?\b|test\s+\d+|paper\s+\d+)/i)[0];
+ return family.replace(/[\s–—:()-]+$/u,'')||'Other Govt Exams';
+}
 function showExamCategory(label,exams){
+ const groups=document.getElementById('govtExamGroups');
+ const groupTitle=document.getElementById('govtExamGroupTitle');
  const list=document.getElementById('availableExamList');
  document.getElementById('examCategoryTitle').textContent=label;
+ groups.replaceChildren();
+ groupTitle.classList.add('hidden');
+ const chooseGroup=label==='Govt Exams'&&exams.length>0;
+ groups.classList.toggle('hidden',!chooseGroup);
+ if(!chooseGroup){
+  renderAvailableExams(exams);
+  return;
+ }
+ list.replaceChildren();
+ const grouped=new Map();
+ for(const exam of exams){
+  const name=govtExamGroupFor(exam);
+  if(!grouped.has(name))grouped.set(name,[]);
+  grouped.get(name).push(exam);
+ }
+ for(const [name,groupExams] of [...grouped].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}))){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=name;
+  button.setAttribute('aria-controls','availableExamList');
+  button.setAttribute('aria-expanded','false');
+  button.addEventListener('click',()=>{
+   const opening=button.getAttribute('aria-expanded')==='false';
+   for(const group of groups.children){
+    group.setAttribute('aria-expanded',String(opening&&group===button));
+   }
+   groupTitle.textContent=name;
+   groupTitle.classList.toggle('hidden',!opening);
+   if(opening)renderAvailableExams(groupExams);
+   else list.replaceChildren();
+  });
+  groups.appendChild(button);
+ }
+}
+function renderAvailableExams(exams){
+ const list=document.getElementById('availableExamList');
   list.replaceChildren();
   for(const exam of exams){
    const link=document.createElement('a');link.className='tile';
