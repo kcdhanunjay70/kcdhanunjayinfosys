@@ -541,7 +541,7 @@ function normalizeQuestion(b, examId, halfMark = false) {
     created_at: new Date()
   };
 }
-async function insertQuestions(examId,items,{replaceExisting=false}={}){const e=await c('exams').findOne({id:examId});if(!e)throw Object.assign(new Error('Exam not found'),{status:404});if(!Array.isArray(items)||!items.length||items.length>1000)throw Object.assign(new Error('Provide 1-1000 questions'),{status:400});const examLanguages=e.required_languages||['en'];
+async function insertQuestions(examId,items,{replaceExisting=false,translationsOnly=false}={}){const e=await c('exams').findOne({id:examId});if(!e)throw Object.assign(new Error('Exam not found'),{status:404});if(!Array.isArray(items)||!items.length||items.length>1000)throw Object.assign(new Error('Provide 1-1000 questions'),{status:400});const examLanguages=e.required_languages||['en'];
 const requiredBatchLanguages=['te','hi'].filter(lang=>
   examLanguages.includes(lang) ||
   items.some(q=>
@@ -591,6 +591,42 @@ const session=mongo.startSession();
 try{
   await session.withTransaction(async()=>{
     const questionsCollection=c('questions');
+
+    if (translationsOnly) {
+      if (!requiredBatchLanguages.length) {
+        throw Object.assign(new Error('Provide Telugu or Hindi translations'), {status:400});
+      }
+      const updated = await c('exams').updateOne(
+        {id:examId}, {$set:{translations_updated_at:new Date()}}, {session}
+      );
+      if (!updated.matchedCount) throw Object.assign(new Error('Exam not found'), {status:404});
+
+      const existing = await questionsCollection.find({exam_id:examId}, {session}).toArray();
+      const byQuestion = new Map(existing.map(q=>[q.question,q]));
+      if (existing.length !== qs.length || byQuestion.size !== existing.length ||
+          new Set(qs.map(q=>q.question)).size !== qs.length) {
+        throw Object.assign(new Error('Translation update must match the entire existing paper'), {status:409});
+      }
+      const operations = qs.map(q=>{
+        const stored = byQuestion.get(q.question);
+        if (!stored || JSON.stringify(stored.options) !== JSON.stringify(q.options) ||
+            stored.correct_answer !== q.correct_answer || Number(stored.marks || 1) !== q.marks ||
+            clean(stored.sectionHeading) !== clean(q.sectionHeading)) {
+          throw Object.assign(new Error('Translation update cannot change the English questions, answers, marks, or sections'), {status:409});
+        }
+        const fields = {
+          questionTranslations:{...stored.questionTranslations,...q.questionTranslations},
+          optionTranslations:{...stored.optionTranslations,...q.optionTranslations},
+        };
+        if (q.sectionHeadingTranslations) {
+          fields.sectionHeadingTranslations = {...stored.sectionHeadingTranslations,...q.sectionHeadingTranslations};
+        }
+        return {updateOne:{filter:{_id:stored._id,exam_id:examId},update:{$set:fields}}};
+      });
+      const result = await questionsCollection.bulkWrite(operations, {session});
+      if (result.matchedCount !== qs.length) throw new Error('Translation update did not match every question');
+      return;
+    }
 
     if (replaceExisting) {
       const updated = await c('exams').updateOne({id:examId}, {
@@ -663,6 +699,14 @@ app.post('/api/admin/add-questions',auth,admin,asyncRoute(async(req,res)=>{const
 app.post('/api/admin/bulk-questions',auth,admin,asyncRoute(async(req,res)=>{let items;try{items=JSON.parse(req.body.bulk_text||'');}catch{return err(res,400,'Bulk questions must be a JSON array');}const count=await insertQuestions(clean(req.body.exam_id),items);res.json({success:true,message:`${count} questions added`,count});}));
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:2*1024*1024},fileFilter:(req,file,cb)=>cb(null,file.mimetype==='application/json'||file.originalname.toLowerCase().endsWith('.json'))});
 app.post('/api/admin/upload-questions',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{if(!req.file)return err(res,400,'JSON file required');let items;try{items=JSON.parse(req.file.buffer.toString('utf8'));}catch{return err(res,400,'Invalid JSON file');}const replaceExisting=req.body.mode==='replace';const examId=clean(req.body.exam_id);if(replaceExisting&&examId===LEGACY_FREE_EXAM_ID)return err(res,409,'Legacy free exam is protected');const count=await insertQuestions(examId,items,{replaceExisting});res.json({success:true,message:count+(replaceExisting?' questions replaced':' questions uploaded'),count});}));
+app.post('/api/admin/question-translations',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{
+  if(!req.file)return err(res,400,'JSON file required');
+  let items;
+  try{items=JSON.parse(req.file.buffer.toString('utf8'));}
+  catch{return err(res,400,'Invalid JSON file');}
+  const count=await insertQuestions(clean(req.body.exam_id),items,{translationsOnly:true});
+  res.json({success:true,count});
+}));
 app.get('/api/admin/questions-template',auth,admin,(req,res)=>{res.attachment('question-upload-template.json').json([{question:'Sample question?',option_a:'First',option_b:'Second',option_c:'Third',option_d:'Fourth',correct_answer:'A'}]);});
 app.patch('/api/admin/gate-da-q6-image', auth, admin, asyncRoute(async (req, res) => {
   const examId = '3c23d492-cfdf-4bd8-8cd7-c3d25928ef85';
