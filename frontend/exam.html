@@ -73,6 +73,7 @@
       padding: 10px 18px;
       border-bottom: 1px solid rgba(125, 211, 252, 0.24);
     }
+    .language-tools,
     .language-row,
     .exam-institute-links {
       display: flex;
@@ -98,10 +99,10 @@
       text-align: center;
       text-decoration: none;
     }
-    .exam-institute-links .sarva-link {
-      --link-fill: #fcd34d;
-      --link-border: #fbbf24;
-      --link-text: #422006;
+    .language-tools { align-items: center; }
+    #examDetailsToggle[aria-expanded="true"] {
+      border-color: #7dd3fc;
+      color: #bae6fd;
     }
     .exam-institute-links .website-link {
       --link-fill: #93c5fd;
@@ -112,11 +113,6 @@
       --link-fill: #86efac;
       --link-border: #4ade80;
       --link-text: #052e16;
-    }
-    .exam-institute-links .contact-link {
-      --link-fill: #ddd6fe;
-      --link-border: #c4b5fd;
-      --link-text: #2e1065;
     }
     .exam-institute-links a:hover {
       text-decoration: underline;
@@ -529,13 +525,8 @@
         gap: 7px;
         padding: 8px 12px;
       }
-      .language-row,
       .exam-institute-links {
         width: 100%;
-      }
-      .exam-institute-links {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .exam-institute-links a { min-height: 44px; }
       .language-btn {
@@ -660,7 +651,7 @@
     .rrb-jobs-card li + li { margin-top: 4px; }
     .rrb-jobs-card li::marker { color: var(--jobs-accent); }
     .exam-syllabus {
-      margin: 12px 0 16px;
+      margin: 18px;
       padding: 12px 16px;
       border: 1px solid rgba(37, 99, 235, .28);
       border-inline-start: 4px solid #2563eb;
@@ -670,6 +661,7 @@
     }
     .exam-syllabus h2 { margin: 0 0 8px; font-size: 1.03rem; }
     .exam-syllabus p { margin: 0 0 8px; font-size: .86rem; }
+    .exam-syllabus #examNotification { margin-bottom: 16px; }
     .exam-syllabus table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .85rem; }
     .exam-syllabus th, .exam-syllabus td { padding: 5px 0; border-bottom: 1px solid #dbeafe; text-align: start; overflow-wrap: anywhere; }
     .exam-syllabus th:not(:first-child), .exam-syllabus td:not(:first-child) { width: 21%; text-align: end; padding-inline-start: 6px; }
@@ -717,18 +709,23 @@
           <p class="subtext" id="examMeta">Please wait while questions are loaded.</p>
         </div>
         <div class="exam-tools">
-          <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
+          <div class="language-tools">
+            <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
+            <button class="language-btn" id="examDetailsToggle" type="button" aria-expanded="false" aria-controls="examDetails" disabled>Notification and Syllabus</button>
+          </div>
           <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
-            <a class="sarva-link" href="https://sarvaindia.com/verifycentre.aspx?UID=4501" target="_blank" rel="noopener">SARVA Centre Courses</a>
             <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Web Cloud</a>
-            <a class="whatsapp-link" href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener">WhatsApp Channel</a>
-            <a class="contact-link" href="tel:+919494705353">KCDhanunjay Infosys · 9494705353</a>
+            <a class="whatsapp-link" href="https://wa.me/919494705353?text=Hi" target="_blank" rel="noopener">Send “Hi” on WhatsApp to 9494705353 to learn about KCDhanunjay Infosys computer courses, mock exams and more</a>
           </nav>
         </div>
       </header>
       <section class="result" id="resultBox" aria-label="Exam result" aria-live="polite" tabindex="-1" hidden></section>
       <div class="message" id="message">Loading questions and options...</div>
-      <section class="exam-syllabus" id="examSyllabus" aria-labelledby="examSyllabusTitle" hidden></section>
+      <section class="exam-syllabus" id="examDetails" aria-label="Notification and Syllabus" hidden>
+        <h2>Exam Notification</h2>
+        <div id="examNotification"></div>
+        <div id="examSyllabus"></div>
+      </section>
       <div class="question-list" id="questionList"></div>
     </section>
 
@@ -1316,10 +1313,29 @@
       hi: { title: 'पाठ्यक्रम और अंक', section: 'खंड', questions: 'प्रश्न', marks: 'अंक', total: 'कुल', minutes: 'मिनट' },
     };
 
+    const isExamNotice = heading => /^(?:exam specifications|(?:official |recruitment |exam )?notification)\b/i.test(heading?.trim() || "");
+
+    function renderExamNotification() {
+      const notices = new Set();
+      for (const question of questions) {
+        for (const field of ['topicHeading', 'sectionHeading']) {
+          const translations = question[field + 'Translations'];
+          const heading = question[field] || translations?.en;
+          if (isExamNotice(heading)) notices.add(translations?.[activeLanguage] || heading);
+        }
+      }
+      el('examNotification').innerHTML = notices.size
+        ? [...notices].map(notice => '<p>' + escapeHtml(notice) + '</p>').join('')
+        : '<p>Notification details are unavailable for this exam.</p>';
+    }
+
     function renderSyllabus() {
       const panel = el('examSyllabus');
       const syllabus = exam?.syllabus;
-      if (!syllabus?.sections?.length) return;
+      if (!syllabus?.sections?.length) {
+        panel.innerHTML = '<h2>Syllabus</h2><p>Syllabus details are unavailable for this exam.</p>';
+        return;
+      }
       const copy = syllabusCopy[activeLanguage] || syllabusCopy.en;
       const format = new Intl.NumberFormat(activeLanguage, { maximumFractionDigits: 2 });
       const rows = syllabus.sections.map(row => '<tr><th scope="row">' +
@@ -1331,9 +1347,9 @@
         copy.questions + '</th><th scope="col">' + copy.marks + '</th></tr></thead><tbody>' + rows +
         '</tbody><tfoot><tr><th scope="row">' + copy.total + '</th><td>' +
         format.format(questions.length) + '</td><td>' + format.format(syllabus.totalMarks) + '</td></tr></tfoot></table>';
-      panel.hidden = false;
     }
     function renderQuestions() {
+      renderExamNotification();
       renderSyllabus();
       let previousTopic;
       let previousSection;
@@ -1345,8 +1361,9 @@
         const headings = [
           index === 0 && rrbCbt2Mock.test(exam?.title?.trim())
             ? renderTopicHeading(rrbCbt2JobsHeading(activeLanguage), exam.title.trim()) : "",
-          topicChanged && topic && !repeatsSyllabus ? renderTopicHeading(topic, exam?.title) : "",
-          (topicChanged || section !== previousSection) && section
+          topicChanged && topic && !repeatsSyllabus && !isExamNotice(question.topicHeading || question.topicHeadingTranslations?.en)
+            ? renderTopicHeading(topic, exam?.title) : "",
+          (topicChanged || section !== previousSection) && section && !isExamNotice(question.sectionHeading || question.sectionHeadingTranslations?.en)
             ? `<h3 class="exam-section-heading">${escapeHtml(section)}</h3>` : "",
         ].join("");
         previousTopic = topic;
@@ -1531,6 +1548,7 @@
       await restoreExamSession();
       renderLanguageControls();
       renderQuestions();
+      el("examDetailsToggle").disabled = false;
       updateProgress();
       updateExamGate();
     }
@@ -1684,6 +1702,12 @@
         }
       }
     }
+
+    el("examDetailsToggle").addEventListener("click", () => {
+      const panel = el("examDetails");
+      panel.hidden = !panel.hidden;
+      el("examDetailsToggle").setAttribute("aria-expanded", String(!panel.hidden));
+    });
 
     document.addEventListener("click", (event) => {
       const option = event.target.closest(".option");
