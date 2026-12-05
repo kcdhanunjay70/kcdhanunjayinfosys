@@ -320,8 +320,19 @@ app.patch('/api/auth/change-password',auth,rate,asyncRoute(async(req,res)=>{
 const LEGACY_FREE_EXAM_ID='1abd5f62-531d-4d29-9881-a28c92a515b3';
 const dscSgtPaymentType='ap dsc sgt';
 const dscSgtFeeInr=10;
-const accessType=e=>e?.access_type==='free'||(!e?.access_type&&e?.id===LEGACY_FREE_EXAM_ID)?'free':'paid';
-const isFreeRegisteredExam=e=>Boolean(e&&accessType(e)==='free');
+function mockAccessType(exam){
+  const title=String(exam?.title||'');
+  const marker=/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\b/i;
+  const match=title.match(/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\s*[-–—:#]?\s*(\d+)\b/i);
+  const mock=String(exam?.mock??'').trim();
+  if(!match&&!marker.test(title)&&!/^\d+$/.test(mock))return null;
+  const number=match?.[1]||mock;
+  return /^0*1$/.test(number)?'free':'paid';
+}
+const accessType=e=>mockAccessType(e)||
+  (e?.access_type==='free'||(!e?.access_type&&e?.id===LEGACY_FREE_EXAM_ID)?'free':'paid');
+const isFreeRegisteredExam=(exam,user)=>Boolean(exam&&
+  (accessType(exam)==='free'||(!mockAccessType(exam)&&hasComplimentaryAccess(user))));
 const COMPLIMENTARY_TEST_STUDENT_ID='6b113b0d068dd6b44b338b9e';
 const hasComplimentaryAccess=u=>u?.role==='student'&&uid(u)===COMPLIMENTARY_TEST_STUDENT_ID;
 
@@ -343,10 +354,10 @@ function isDscSocialGrandMock(exam){
   const title=clean(exam.title).replace(/[–—-]/g,' ').replace(/\s+/g,' ');
   return /^(?:AP )?DSC(?: 2026)? (?:SA|School Assistants?) Social(?: Studies)? (?:Grand )?Mock(?: Tests?| Exams?)? (?:0?[1-9]|10)(?: Trilingual)?$/i.test(title);
 }
-const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),...(accessType(e)==='paid'&&e.type===dscSgtPaymentType&&{fee_inr:dscSgtFeeInr}),is_archived:e.is_archived===true,created_at:e.created_at});
-app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
+const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),access_policy:mockAccessType(e) ? 'mock-01' : null,...(accessType(e)==='paid'&&e.type===dscSgtPaymentType&&{fee_inr:dscSgtFeeInr}),is_archived:e.is_archived===true,created_at:e.created_at});
+app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};e.access_type=accessType(e);await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
 secure('/api/admin/exams',async(req,res)=>res.json({exams:(await c('exams').find().sort({created_at:-1}).limit(500).toArray()).map(examPublic)}));
-app.patch('/api/admin/exams/:id/access',auth,admin,asyncRoute(async(req,res)=>{const access=clean(req.body?.access_type).toLowerCase();if(!['free','paid'].includes(access))return err(res,400,'access_type must be free or paid');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{access_type:access,access_updated_at:new Date(),access_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,exam:examPublic(result)});}));
+app.patch('/api/admin/exams/:id/access',auth,admin,asyncRoute(async(req,res)=>{const access=clean(req.body?.access_type).toLowerCase();if(!['free','paid'].includes(access))return err(res,400,'access_type must be free or paid');const exam=await c('exams').findOne({id:req.params.id});if(!exam)return err(res,404,'Exam not found');const policy=mockAccessType(exam);if(policy&&policy!==access)return err(res,409,'Mock Test 01 is free. Other mocks require payment.');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{access_type:access,access_updated_at:new Date(),access_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,exam:examPublic(result)});}));
 app.patch('/api/admin/exams/:id/edit',auth,admin,asyncRoute(async(req,res)=>{
   const b=req.body||{};
   const updates={};
@@ -446,7 +457,7 @@ app.get('/api/exams/catalog',auth,asyncRoute(async(req,res)=>{
   const complimentary=hasComplimentaryAccess(req.user);
   res.json({success:true,exams:exams.map(exam=>{
     const details=examPublic(exam);
-    if(complimentary)details.access_type='free';
+    if(complimentary&&!details.access_policy)details.access_type='free';
     return details;
   })});
 }));
@@ -757,7 +768,6 @@ app.patch('/api/admin/gate-da-q6-image', auth, admin, asyncRoute(async (req, res
 }));
 const paidKey=(type,mock)=>({exam_type:clean(type).toLowerCase(),mock:clean(mock)});
 async function paid(u,type,mock){
-  if(hasComplimentaryAccess(u))return true;
   return Boolean(u&&await c('payments').findOne({user_id:uid(u),...paidKey(type,mock),status:'paid'}));
 }
 const previousRrbPaper=(examId,session)=>c('rrb_ntpc_previous_papers').findOne({_id:examId},{session});
@@ -857,7 +867,7 @@ app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
   }
   const isDscSgtMock=paper.exam.type===dscSgtPaymentType&&
     /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(paper.exam.title);
-  const isFree=isDscSgtMock&&(accessType(paper.exam)==='free'||hasComplimentaryAccess(req.user));
+  const isFree=isDscSgtMock&&isFreeRegisteredExam(paper.exam,req.user);
   res.json({
     title:paper.exam.title,
     ...(isDscSgtMock&&{mockAccess:{free:isFree,feeInr:isFree?0:dscSgtFeeInr}}),
@@ -875,10 +885,11 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  if(!exam)return err(res,404,'Exam not found');if(exam.is_archived===true && req.user?.role!=='admin')return err(res,404,'Exam not found');
  // Every published exam follows its database setting, regardless of URL access=free/sample/paid.
  if(!req.user)return err(res,401,'Registered student login required');
- if(req.user.role!=='admin'&&!isFreeRegisteredExam(exam)&&!await paid(req.user,exam.type,exam.mock))return err(res,403,'Payment approval required',{paymentRequired:true,exam:examPublic(exam)});
- const attempt=exam.ntpc_cbt1_published_at?await c('sessions').findOne({
+ const attempt=await c('sessions').findOne({
    user_id:uid(req.user),exam_id:exam.id,status:'active',expires_at:{$gt:new Date()},
- }):null;
+ });
+ if(!attempt&&req.user.role!=='admin'&&!isFreeRegisteredExam(exam,req.user)&&!await paid(req.user,exam.type,exam.mock))
+   return err(res,403,'Payment approval required',{paymentRequired:true,exam:examPublic(exam)});
  const paper=await readExamPaper(exam,attempt);
  exam=paper.exam;
  const questions=paper.questions;
@@ -915,7 +926,7 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
   const examId=clean(req.body.examId);
   const exam=await c('exams').findOne({id:examId});
   if(!exam || (exam.is_archived===true && req.user.role!=='admin')) return err(res,404,'Exam not found');
-  if(req.user.role!=='admin'&&!isFreeRegisteredExam(exam)&&!await paid(req.user,exam.type,exam.mock)) return err(res,403,'Payment approval required',{paymentRequired:true});
+  const canStart=req.user.role==='admin'||isFreeRegisteredExam(exam,req.user)||await paid(req.user,exam.type,exam.mock);
 
   const revision=req.body.questionRevision ?? 0;
 
@@ -935,6 +946,7 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
       if(revision!==(activePaper.question_revision??0))
         throw Object.assign(new Error('Questions changed. Refresh the exam and try again.'),{status:409});
       if(!attempt){
+        if(!canStart)throw Object.assign(new Error('Payment approval required'),{status:403});
         attempt={id:id(),user_id:uid(req.user),exam_id:examId,answers:{},answer_revision:0,status:'active',created_at:now,expires_at:new Date(now.getTime()+current.duration*60000)};
         await c('sessions').insertOne(attempt,{session});
       }
@@ -971,14 +983,6 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   // All admin-managed exams require an authenticated server session.
 
   if (!req.user) return err(res, 401, 'Login required');
-
-  if (
-    req.user.role !== 'admin' &&
-    !isFreeRegisteredExam(exam) &&
-    !await paid(req.user, exam.type, exam.mock)
-  ) {
-    return err(res, 403, 'Payment required');
-  }
 
   const s = b.attempt_id
     ? await c('sessions').findOne({
