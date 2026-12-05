@@ -365,6 +365,18 @@ app.patch('/api/admin/exams/:id/edit',auth,admin,asyncRoute(async(req,res)=>{
     updates.required_languages=validateRequiredLanguages(b.required_languages);
   }
 
+  if(b.duration!==undefined){
+    if(!Number.isInteger(b.duration)||b.duration<1||b.duration>480)
+      return err(res,400,'Duration must be a whole number from 1 to 480 minutes');
+    updates.duration=b.duration;
+  }
+
+  if(b.total_marks!==undefined){
+    if(!Number.isFinite(b.total_marks)||b.total_marks<0)
+      return err(res,400,'Total marks must be a nonnegative number');
+    updates.total_marks=b.total_marks;
+  }
+
   if(!Object.keys(updates).length)
     return err(res,400,'No valid changes');
 
@@ -384,8 +396,8 @@ app.patch('/api/admin/exams/:id/edit',auth,admin,asyncRoute(async(req,res)=>{
     action:'exam_details_updated',
     exam_id:req.params.id,
     admin_id:uid(req.user),
-    before:{title:previous.title,subject:previous.subject},
-    after:{title:result.title,subject:result.subject},
+    before:{title:previous.title,subject:previous.subject,duration:previous.duration,total_marks:previous.total_marks},
+    after:{title:result.title,subject:result.subject,duration:result.duration,total_marks:result.total_marks},
     created_at:new Date()
   });
 
@@ -552,7 +564,8 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
     )
   )
 );
-const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1';
+const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
+  /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const qs=items.map((q,index)=>{
   const normalized=normalizeQuestion(q,examId,halfMark);
 
