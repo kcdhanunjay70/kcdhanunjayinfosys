@@ -229,6 +229,22 @@
       color: #bbf7d0;
       background: rgba(20, 83, 45, 0.28);
     }
+    #groupOneDetails {
+      border-color: rgba(125, 211, 252, 0.35);
+      color: inherit;
+      background: rgba(14, 53, 79, 0.38);
+    }
+    #groupOneDetails h2 { margin: 0 0 8px; font-size: 1rem; }
+    #groupOneDetails table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    #groupOneDetails th, #groupOneDetails td {
+      padding: 6px;
+      text-align: start;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.18);
+    }
+    #groupOneDetails th:not(:first-child), #groupOneDetails td { text-align: end; }
+    #groupOneDetails details { margin-top: 12px; }
+    #groupOneDetails summary { cursor: pointer; font-weight: 700; }
+    #groupOneDetails a { color: #bae6fd; }
     .question-list {
       display: grid;
       gap: 14px;
@@ -713,6 +729,7 @@
       </header>
       <section class="result" id="resultBox" aria-label="Exam result" aria-live="polite" tabindex="-1" hidden></section>
       <div class="message" id="message">Loading questions and options...</div>
+      <section id="groupOneDetails" class="message" hidden></section>
       <div class="question-list" id="questionList"></div>
     </section>
 
@@ -1244,6 +1261,52 @@
       return ["en", "te", "hi"].filter((language) => keys.has(language));
     }
 
+    const groupOneCopy = {
+      en: ['Subject-wise marks', 'Subject', 'Questions', 'Marks', 'Total', 'Group 1 jobs list', 'Vacancies', 'APPSC notification 07/2026'],
+      te: ['విషయాల వారీగా మార్కులు', 'విషయం', 'ప్రశ్నలు', 'మార్కులు', 'మొత్తం', 'గ్రూప్ 1 ఉద్యోగాల జాబితా', 'ఖాళీలు', 'ఏపీపీఎస్సీ నోటిఫికేషన్ 07/2026'],
+      hi: ['विषयवार अंक', 'विषय', 'प्रश्न', 'अंक', 'कुल', 'ग्रुप 1 पदों की सूची', 'रिक्तियाँ', 'एपीपीएससी अधिसूचना 07/2026'],
+    };
+    const groupOnePosts = [
+      ['Deputy Collector', 'డిప్యూటీ కలెక్టర్', 'उप कलेक्टर', 12],
+      ['Assistant Commissioner of State Tax', 'రాష్ట్ర పన్నుల సహాయ కమిషనర్', 'राज्य कर सहायक आयुक्त', 14],
+      ['DSP (Civil), Category II', 'డీఎస్పీ (సివిల్), కేటగిరీ II', 'डीएसपी (सिविल), श्रेणी II', 36],
+      ['DSP (Communications)', 'డీఎస్పీ (కమ్యూనికేషన్స్)', 'डीएसपी (संचार)', 3],
+      ['District Educational Officer', 'జిల్లా విద్యాశాఖ అధికారి', 'जिला शिक्षा अधिकारी', 14],
+      ['Regional Transport Officer', 'ప్రాంతీయ రవాణా అధికారి', 'क्षेत्रीय परिवहन अधिकारी', 3],
+      ['District Tribal Welfare Officer', 'జిల్లా గిరిజన సంక్షేమ అధికారి', 'जिला जनजातीय कल्याण अधिकारी', 1],
+      ['Deputy Registrar (Cooperative Service)', 'ఉప రిజిస్ట్రార్ (సహకార శాఖ)', 'उप पंजीयक (सहकारिता सेवा)', 16],
+      ['Municipal Commissioner, Grade II', 'మున్సిపల్ కమిషనర్, గ్రేడ్ II', 'नगर आयुक्त, ग्रेड II', 12],
+      ['Assistant Treasury Officer / Assistant Accounts Officer', 'సహాయ ఖజానా అధికారి / సహాయ లెక్కల అధికారి', 'सहायक कोषाधिकारी / सहायक लेखा अधिकारी', 2],
+      ['District Employment Officer', 'జిల్లా ఉపాధి అధికారి', 'जिला रोजगार अधिकारी', 3],
+      ['Assistant Audit Officer', 'సహాయ ఆడిట్ అధికారి', 'सहायक लेखापरीक्षा अधिकारी', 15],
+      ['Divisional Development Officer (Panchayat Raj)', 'డివిజనల్ అభివృద్ధి అధికారి (పంచాయతీ రాజ్)', 'संभागीय विकास अधिकारी (पंचायती राज)', 35],
+    ];
+
+    function renderGroupOneDetails() {
+      const panel = el("groupOneDetails");
+      const examIdentity = [exam?.title, exam?.subject, exam?.actualType].join(" ");
+      panel.hidden = !/\b(?:APPSC\s+)?Group[\s-]*[1I]\s+Prelims\b/i.test(examIdentity);
+      if (panel.hidden) return;
+
+      const [heading, subject, questionLabel, marks, total, jobs, vacancies, notice] =
+        groupOneCopy[activeLanguage] || groupOneCopy.en;
+      const languageIndex = ['en', 'te', 'hi'].indexOf(activeLanguage);
+      const sections = exam.syllabus?.sections || [];
+      const jobsOpen = panel.querySelector("details")?.open;
+      panel.innerHTML = `
+        <h2>${heading}</h2>
+        <table>
+          <thead><tr><th scope="col">${subject}</th><th scope="col">${questionLabel}</th><th scope="col">${marks}</th></tr></thead>
+          <tbody>${sections.map(row => `<tr><th scope="row">${escapeHtml(row.translations?.[activeLanguage] || row.title)}</th><td>${escapeHtml(row.questions)}</td><td>${escapeHtml(row.marks)}</td></tr>`).join("")}</tbody>
+          <tfoot><tr><th scope="row">${total}</th><td>${questions.length}</td><td>${escapeHtml(exam.syllabus?.totalMarks ?? exam.total_marks)}</td></tr></tfoot>
+        </table>
+        <details ${jobsOpen ? "open" : ""}>
+          <summary>${jobs} · 166 ${vacancies}</summary>
+          <ul>${groupOnePosts.map(post => `<li>${post[languageIndex] || post[0]} — ${post[3]}</li>`).join("")}</ul>
+          <a href="https://psc.ap.gov.in/Documents/NotificationDocuments/Group_I_07_2026.pdf" target="_blank" rel="noopener">${notice}</a>
+        </details>`;
+    }
+
     function renderLanguageControls() {
       const languages = ["en", "te", "hi"];
       if (!languages.includes(activeLanguage)) activeLanguage = "en";
@@ -1252,6 +1315,7 @@
           ${languageLabels[language] || language.toUpperCase()}
         </button>
       `).join("");
+      renderGroupOneDetails();
     }
 
     function translatedQuestionText(question) {
