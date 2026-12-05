@@ -110,9 +110,20 @@
       --link-text: #172554;
     }
     .exam-institute-links .whatsapp-link {
-      --link-fill: #86efac;
-      --link-border: #4ade80;
+      --link-fill: linear-gradient(110deg, #86efac 0%, #fef08a 38%, #6ee7b7 72%, #86efac 100%);
+      --link-border: #a7f3d0;
       --link-text: #052e16;
+      background-size: 220% 100%;
+      box-shadow: 0 0 12px rgba(74, 222, 128, .32);
+      font-size: 13px;
+      animation: whatsapp-highlight 3s ease-in-out infinite alternate;
+    }
+    @keyframes whatsapp-highlight {
+      from { background-position: 100% 50%; }
+      to { background-position: 0% 50%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .exam-institute-links .whatsapp-link { animation: none; }
     }
     .exam-institute-links a:hover {
       text-decoration: underline;
@@ -662,6 +673,18 @@
     .exam-syllabus h2 { margin: 0 0 8px; font-size: 1.03rem; }
     .exam-syllabus p { margin: 0 0 8px; font-size: .86rem; }
     .exam-syllabus #examNotification { margin-bottom: 16px; }
+    .notification-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 6px 12px;
+      margin: 8px 0 12px;
+      font-size: .86rem;
+    }
+    .notification-fields dt { font-weight: 700; }
+    .notification-fields dd { margin: 0; }
+    .notification-record + .notification-record { margin-top: 14px; }
+    .notification-record h3 { margin: 0; font-size: .92rem; }
+    .notification-record a { color: #1e40af; }
     .exam-syllabus table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .85rem; }
     .exam-syllabus th, .exam-syllabus td { padding: 5px 0; border-bottom: 1px solid #dbeafe; text-align: start; overflow-wrap: anywhere; }
     .exam-syllabus th:not(:first-child), .exam-syllabus td:not(:first-child) { width: 21%; text-align: end; padding-inline-start: 6px; }
@@ -1315,6 +1338,31 @@
 
     const isExamNotice = heading => /^(?:exam specifications|(?:official |recruitment |exam )?notification)\b/i.test(heading?.trim() || "");
 
+    const rrbNtpcFee = '₹500 standard. ₹250 for SC, ST, Ex-servicemen, PwBD, women, transgender, minority and EBC applicants.';
+    const rrbNtpcDocuments = 'Live photo capture and scanned signature. Keep education and applicable category or concession certificates ready. SC/ST applicants requesting free rail travel must upload their certificate.';
+    const rrbNtpc2026Notices = [
+      {
+        title: 'RRB NTPC Graduate · CEN 06/2026',
+        applicationStart: '8 October 2026',
+        applicationEnd: '8 November 2026, 11:59 PM (extended)',
+        cbt1Date: '23, 24, 28, 29, 30 and 31 December 2026 (tentative)',
+        fee: rrbNtpcFee,
+        documents: rrbNtpcDocuments,
+        source: 'https://docs.aglasem.com/view/ae494ffa-e44f-11f1-90ad-0aa932765c8b',
+        amendment: 'https://docs.aglasem.com/view/64a15ca2-e450-11f1-a25e-0aa932765c8b',
+      },
+      {
+        title: 'RRB NTPC Undergraduate · CEN 07/2026',
+        applicationStart: '15 October 2026',
+        applicationEnd: '15 November 2026, 11:59 PM (extended)',
+        cbt1Date: 'First week of January 2027 (tentative)',
+        fee: rrbNtpcFee,
+        documents: rrbNtpcDocuments,
+        source: 'https://docs.aglasem.com/view/e8158762-e44f-11f1-aca8-0aa932765c8b',
+        amendment: 'https://docs.aglasem.com/view/8f2bb54e-e450-11f1-b068-0aa932765c8b',
+      },
+    ];
+
     function renderExamNotification() {
       const notices = new Set();
       for (const question of questions) {
@@ -1324,9 +1372,31 @@
           if (isExamNotice(heading)) notices.add(translations?.[activeLanguage] || heading);
         }
       }
-      el('examNotification').innerHTML = notices.size
-        ? [...notices].map(notice => '<p>' + escapeHtml(notice) + '</p>').join('')
-        : '<p>Notification details are unavailable for this exam.</p>';
+      const title = exam?.title?.trim() || '';
+      const isCbt2 = rrbCbt2Mock.test(title);
+      const isNtpc2026 = isCbt2 || /^RRB NTPC 2026 [–-] CBT-1 Mock Test \d+$/i.test(title);
+      const records = isNtpc2026 ? rrbNtpc2026Notices : [{}];
+      const fieldsHtml = records.map(record => {
+        const fields = [
+          ['Online application opens', record.applicationStart],
+          ['Application last date', record.applicationEnd],
+          ['Actual or expected exam date', isCbt2 ? 'CBT-2 date not verified' : record.cbt1Date],
+          ['Exam fee', record.fee],
+          ['Required documents', record.documents],
+        ];
+        if (isCbt2) fields.splice(3, 0, ['CBT-1 schedule', record.cbt1Date]);
+        const rows = fields.map(([label, value]) =>
+          '<dt>' + label + '</dt><dd>' + escapeHtml(value || 'Not verified for this exam') + '</dd>'
+        ).join('');
+        const titleHtml = record.title ? '<h3>' + escapeHtml(record.title) + '</h3>' : '';
+        const sources = record.source
+          ? '<p><a target="_blank" rel="noopener" href="' + record.source + '">Recruitment notice</a> · ' +
+            '<a target="_blank" rel="noopener" href="' + record.amendment + '">Deadline extension</a></p>'
+          : '';
+        return '<div class="notification-record">' + titleHtml + '<dl class="notification-fields">' + rows + '</dl>' + sources + '</div>';
+      }).join('');
+      el('examNotification').innerHTML = fieldsHtml +
+        [...notices].map(notice => '<p>' + escapeHtml(notice) + '</p>').join('');
     }
 
     function renderSyllabus() {
