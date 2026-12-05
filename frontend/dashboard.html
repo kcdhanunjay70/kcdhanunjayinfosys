@@ -404,7 +404,7 @@ function examCategoryFor(exam){
   const category=examCategories.find(([,pattern])=>pattern.test(key));
   if(category)return category[0];
  }
- return 'Other Exams';
+ return 'Free Aptitude Exams';
 }
     const rrbNtpcFee = '₹500 standard. ₹250 for SC, ST, Ex-servicemen, PwBD, women, transgender, minority and EBC applicants.';
     const rrbNtpcDocuments = 'Live photo capture and scanned signature. Keep education and applicable category or concession certificates ready. SC/ST applicants requesting free rail travel must upload their certificate.';
@@ -549,12 +549,14 @@ async function loadAvailableExams(){
   if(!response.ok||!Array.isArray(data.exams))throw new Error(data.message||'Unable to load exams');
   document.getElementById('statAvailable').textContent=String(data.exams.length);
   const grouped=new Map(examCategories.map(([label])=>[label,[]]));
+  grouped.set('Free Aptitude Exams',[]);
   for(const exam of data.exams){
    const label=examCategoryFor(exam);
    if(!grouped.has(label))grouped.set(label,[]);
    grouped.get(label).push(exam);
   }
   for(const [label,exams] of grouped){
+   if(label===aiMockCategory)continue;
    const button=document.createElement('button');
    button.type='button';
    button.textContent=label;
@@ -570,7 +572,10 @@ async function loadAvailableExams(){
     panel.classList.toggle('hidden',!opening);
    });
    categories.appendChild(button);
-   if(aiMocksRequested && label===aiMockCategory)button.click();
+  }
+  if(aiMocksRequested){
+   showExamCategory(aiMockCategory,grouped.get(aiMockCategory));
+   panel.classList.remove('hidden');
   }
   status.hidden=true;
  }catch(error){status.textContent=error.message;}
