@@ -773,6 +773,9 @@ const syllabusLabels={
   'Telugu Methodology':{te:'తెలుగు బోధనా పద్ధతులు',hi:'तेलुगु शिक्षण विधियाँ'},
   'Mathematics':{te:'గణితం',hi:'गणित'},
   'English':{te:'ఆంగ్లం',hi:'अंग्रेज़ी'},
+  'Telugu':{te:'తెలుగు',hi:'तेलुगु'},
+  'Science':{te:'విజ్ఞానశాస్త్రం',hi:'विज्ञान'},
+  'Social Studies':{te:'సాంఘిక శాస్త్రం',hi:'सामाजिक अध्ययन'},
   'General Aptitude':{te:'సాధారణ సామర్థ్యం',hi:'सामान्य अभिक्षमता'},
   'General Awareness':{te:'సాధారణ అవగాహన',hi:'सामान्य जागरूकता'},
   'General Intelligence and Reasoning':{te:'సాధారణ మేధస్సు మరియు తార్కిక శక్తి',hi:'सामान्य बुद्धिमत्ता और तर्कशक्ति'},
@@ -799,7 +802,10 @@ function examSyllabus(exam,questions){
 
   // These older imports omit section metadata. Their boundaries follow the stored papers.
   const common=['GK & Current Affairs','Perspectives in Education','Educational Psychology'];
-  const boundaries=legacySgt?[[0,common[0]],[40,common[1]],[60,common[2]]]
+  const sgtJuneShiftOne=!hasSections&&questions.length===160&&title==='AP DSC SGT 2025 19 June Shift 1';
+  const boundaries=sgtJuneShiftOne?[[0,common[0]],[16,common[1]],[24,common[2]],[40,'Telugu'],
+    [64,'English'],[88,'Mathematics'],[112,'Science'],[136,'Social Studies']]
+    :legacySgt?[[0,common[0]],[40,common[1]],[60,common[2]]]
     :legacyTelugu?[[0,common[0]],[20,common[1]],[30,common[2]],[40,'Telugu Content'],[120,'Telugu Methodology']]
     :legacyCbt2?[[0,'Mathematics'],[35,'General Intelligence and Reasoning'],[70,'General Awareness']]:[];
   const starts=new Map(boundaries);

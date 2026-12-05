@@ -1282,10 +1282,12 @@
       ['Divisional Development Officer (Panchayat Raj)', 'డివిజనల్ అభివృద్ధి అధికారి (పంచాయతీ రాజ్)', 'संभागीय विकास अधिकारी (पंचायती राज)', 35],
     ];
 
-    function renderGroupOneDetails() {
+    function renderExamDetails() {
       const panel = el("groupOneDetails");
       const examIdentity = [exam?.title, exam?.subject, exam?.actualType].join(" ");
-      panel.hidden = !/\b(?:APPSC\s+)?Group[\s-]*[1I]\s+Prelims\b/i.test(examIdentity);
+      const isGroupOne = /\b(?:APPSC\s+)?Group[\s-]*[1I]\s+Prelims\b/i.test(examIdentity);
+      const isSgtPaper = exam?.title === 'AP DSC SGT 2025 - 19 June Shift 1';
+      panel.hidden = !isGroupOne && !isSgtPaper;
       if (panel.hidden) return;
 
       const [heading, subject, questionLabel, marks, total, jobs, vacancies, notice] =
@@ -1300,11 +1302,11 @@
           <tbody>${sections.map(row => `<tr><th scope="row">${escapeHtml(row.translations?.[activeLanguage] || row.title)}</th><td>${escapeHtml(row.questions)}</td><td>${escapeHtml(row.marks)}</td></tr>`).join("")}</tbody>
           <tfoot><tr><th scope="row">${total}</th><td>${questions.length}</td><td>${escapeHtml(exam.syllabus?.totalMarks ?? exam.total_marks)}</td></tr></tfoot>
         </table>
-        <details ${jobsOpen ? "open" : ""}>
+        ${isGroupOne ? `<details ${jobsOpen ? "open" : ""}>
           <summary>${jobs} · 166 ${vacancies}</summary>
           <ul>${groupOnePosts.map(post => `<li>${post[languageIndex] || post[0]} — ${post[3]}</li>`).join("")}</ul>
           <a href="https://psc.ap.gov.in/Documents/NotificationDocuments/Group_I_07_2026.pdf" target="_blank" rel="noopener">${notice}</a>
-        </details>`;
+        </details>` : ""}`;
     }
 
     function renderLanguageControls() {
@@ -1315,7 +1317,7 @@
           ${languageLabels[language] || language.toUpperCase()}
         </button>
       `).join("");
-      renderGroupOneDetails();
+      renderExamDetails();
     }
 
     function translatedQuestionText(question) {
