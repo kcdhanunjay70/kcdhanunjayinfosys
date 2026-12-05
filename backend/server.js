@@ -320,6 +320,8 @@ app.patch('/api/auth/change-password',auth,rate,asyncRoute(async(req,res)=>{
 const LEGACY_FREE_EXAM_ID='1abd5f62-531d-4d29-9881-a28c92a515b3';
 const accessType=e=>e?.access_type==='free'||(!e?.access_type&&e?.id===LEGACY_FREE_EXAM_ID)?'free':'paid';
 const isFreeRegisteredExam=e=>Boolean(e&&accessType(e)==='free');
+const COMPLIMENTARY_TEST_STUDENT_ID='6b113b0d068dd6b44b338b9e';
+const hasComplimentaryAccess=u=>u?.role==='student'&&uid(u)===COMPLIMENTARY_TEST_STUDENT_ID;
 
 function validateRequiredLanguages(value){
   if(!Array.isArray(value) ||
@@ -424,7 +426,16 @@ app.delete('/api/admin/exams/:id',auth,admin,asyncRoute(async(req,res)=>{
     deletedQuestions:questions.deletedCount
   });
 }));
-app.get('/api/exams/catalog',auth,asyncRoute(async(req,res)=>{if(req.user.role!=='student'&&req.user.role!=='admin')return err(res,403,'Login required');const exams=await c('exams').find(req.user.role==='admin'?{}:{is_archived:{$ne:true}}).sort({created_at:-1}).limit(500).toArray();res.json({success:true,exams:exams.map(examPublic)});}));
+app.get('/api/exams/catalog',auth,asyncRoute(async(req,res)=>{
+  if(req.user.role!=='student'&&req.user.role!=='admin')return err(res,403,'Login required');
+  const exams=await c('exams').find(req.user.role==='admin'?{}:{is_archived:{$ne:true}}).sort({created_at:-1}).limit(500).toArray();
+  const complimentary=hasComplimentaryAccess(req.user);
+  res.json({success:true,exams:exams.map(exam=>{
+    const details=examPublic(exam);
+    if(complimentary)details.access_type='free';
+    return details;
+  })});
+}));
 // Allow only images stored in frontend/assets.
 function questionImagePath(value) {
   const v = clean(value);
@@ -686,7 +697,10 @@ app.patch('/api/admin/gate-da-q6-image', auth, admin, asyncRoute(async (req, res
   });
 }));
 const paidKey=(type,mock)=>({exam_type:clean(type).toLowerCase(),mock:clean(mock)});
-async function paid(u,type,mock){return Boolean(u&&await c('payments').findOne({user_id:uid(u),...paidKey(type,mock),status:'paid'}));}
+async function paid(u,type,mock){
+  if(hasComplimentaryAccess(u))return true;
+  return Boolean(u&&await c('payments').findOne({user_id:uid(u),...paidKey(type,mock),status:'paid'}));
+}
 const previousRrbPaper=(examId,session)=>c('rrb_ntpc_previous_papers').findOne({_id:examId},{session});
 const usesPreviousRrbPaper=(exam,attempt)=>Boolean(exam?.ntpc_cbt1_published_at&&attempt?.created_at
   &&attempt.created_at<exam.ntpc_cbt1_published_at);
