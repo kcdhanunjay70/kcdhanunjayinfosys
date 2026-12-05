@@ -1,0 +1,15 @@
+.whatsapp-enquiry.whatsapp-enquiry {
+  display: block;
+  max-width: 100%;
+  text-align: center;
+}
+
+.whatsapp-institute-line {
+  container-type: inline-size;
+  display: block;
+  white-space: nowrap;
+}
+
+.whatsapp-institute-line strong {
+  font-size: min(1em, 4.2cqi);
+}
