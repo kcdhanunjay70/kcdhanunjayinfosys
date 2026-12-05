@@ -443,6 +443,10 @@ function examCategoryFor(exam){
     ];
 
     function examNotificationMarkup(details) {
+      if (details.mockAccess) {
+        const access = details.mockAccess.free ? 'FREE' : 'PAID (₹' + escapeHtml(details.mockAccess.feeInr) + ')';
+        return '<dl class="notification-fields"><dt>Mock exam access</dt><dd>' + access + '</dd></dl>';
+      }
       const title = details.title?.trim() || '';
       const isCbt2 = /^RRB NTPC 2026 [–-] CBT-2 Mock Test \d+$/i.test(title);
       const isNtpc2026 = isCbt2 || /^RRB NTPC 2026 [–-] CBT-1 Mock Test \d+$/i.test(title);
@@ -522,7 +526,7 @@ async function loadExamDetails(){
    ? '<p>'+escapeHtml(details.questionCount)+' questions · '+escapeHtml(details.duration)+' minutes · '+escapeHtml(syllabus.totalMarks)+' marks</p>'+
      '<table><thead><tr><th scope="col">Section</th><th scope="col">Questions</th><th scope="col">Marks</th></tr></thead><tbody>'+rows+'</tbody></table>'
    : '<p>Syllabus and pattern are unavailable for this exam.</p>';
-  examDetailsContent.innerHTML='<h2>Exam Notification</h2>'+examNotificationMarkup(details)+
+  examDetailsContent.innerHTML=(details.mockAccess?'<h2>Practice Mock Details</h2>':'<h2>Exam Notification</h2>')+examNotificationMarkup(details)+
     '<h2>Syllabus and Exam Pattern</h2>'+pattern;
  }catch(error){
   if(!request.signal.aborted)examDetailsContent.textContent=error.message;

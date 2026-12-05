@@ -855,8 +855,12 @@ app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
       if(/^(?:exam specifications|(?:official |recruitment |exam )?notification)\b/i.test(clean(heading)))notices.add(clean(heading));
     }
   }
+  const isDscSgtMock=paper.exam.type===dscSgtPaymentType&&
+    /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(paper.exam.title);
+  const isFree=isDscSgtMock&&(accessType(paper.exam)==='free'||hasComplimentaryAccess(req.user));
   res.json({
     title:paper.exam.title,
+    ...(isDscSgtMock&&{mockAccess:{free:isFree,feeInr:isFree?0:dscSgtFeeInr}}),
     duration:paper.exam.duration,
     questionCount:paper.questions.length,
     syllabus:examSyllabus(paper.exam,paper.questions),
