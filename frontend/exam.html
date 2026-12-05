@@ -1286,9 +1286,10 @@
       const panel = el("groupOneDetails");
       const examIdentity = [exam?.title, exam?.subject, exam?.actualType].join(" ");
       const isGroupOne = /\b(?:APPSC\s+)?Group[\s-]*[1I]\s+Prelims\b/i.test(examIdentity);
+      const isGroupTwo = /\b(?:APPSC\s+)?Group[\s-]*(?:2|II)\s+Prelims\b/i.test(examIdentity);
       const isSgtPaper = exam?.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
         /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(exam?.title);
-      panel.hidden = !isGroupOne && !isSgtPaper;
+      panel.hidden = !isGroupOne && !isGroupTwo && !isSgtPaper;
       if (panel.hidden) return;
 
       const [heading, subject, questionLabel, marks, total, jobs, vacancies, notice] =
