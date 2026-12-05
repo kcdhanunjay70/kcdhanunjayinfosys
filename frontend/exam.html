@@ -100,10 +100,6 @@
       text-decoration: none;
     }
     .language-tools { align-items: center; }
-    #examDetailsToggle[aria-expanded="true"] {
-      border-color: #7dd3fc;
-      color: #bae6fd;
-    }
     .exam-institute-links .website-link {
       --link-fill: #93c5fd;
       --link-border: #60a5fa;
@@ -661,34 +657,6 @@
     }
     .rrb-jobs-card li + li { margin-top: 4px; }
     .rrb-jobs-card li::marker { color: var(--jobs-accent); }
-    .exam-syllabus {
-      margin: 18px;
-      padding: 12px 16px;
-      border: 1px solid rgba(37, 99, 235, .28);
-      border-inline-start: 4px solid #2563eb;
-      border-radius: 10px;
-      background: #eff6ff;
-      color: #172554;
-    }
-    .exam-syllabus h2 { margin: 0 0 8px; font-size: 1.03rem; }
-    .exam-syllabus p { margin: 0 0 8px; font-size: .86rem; }
-    .exam-syllabus #examNotification { margin-bottom: 16px; }
-    .notification-fields {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      gap: 6px 12px;
-      margin: 8px 0 12px;
-      font-size: .86rem;
-    }
-    .notification-fields dt { font-weight: 700; }
-    .notification-fields dd { margin: 0; }
-    .notification-record + .notification-record { margin-top: 14px; }
-    .notification-record h3 { margin: 0; font-size: .92rem; }
-    .notification-record a { color: #1e40af; }
-    .exam-syllabus table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .85rem; }
-    .exam-syllabus th, .exam-syllabus td { padding: 5px 0; border-bottom: 1px solid #dbeafe; text-align: start; overflow-wrap: anywhere; }
-    .exam-syllabus th:not(:first-child), .exam-syllabus td:not(:first-child) { width: 21%; text-align: end; padding-inline-start: 6px; }
-    .exam-syllabus tfoot th, .exam-syllabus tfoot td { border-bottom: 0; font-weight: 700; }
     .exam-topic-heading {
       margin: 1.25rem 0 .55rem;
       font-size: clamp(1.25rem, 3vw, 1.7rem);
@@ -734,7 +702,6 @@
         <div class="exam-tools">
           <div class="language-tools">
             <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
-            <button class="language-btn" id="examDetailsToggle" type="button" aria-expanded="false" aria-controls="examDetails" disabled>Notification and Syllabus</button>
           </div>
           <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
             <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Web Cloud</a>
@@ -744,11 +711,6 @@
       </header>
       <section class="result" id="resultBox" aria-label="Exam result" aria-live="polite" tabindex="-1" hidden></section>
       <div class="message" id="message">Loading questions and options...</div>
-      <section class="exam-syllabus" id="examDetails" aria-label="Notification and Syllabus" hidden>
-        <h2>Exam Notification</h2>
-        <div id="examNotification"></div>
-        <div id="examSyllabus"></div>
-      </section>
       <div class="question-list" id="questionList"></div>
     </section>
 
@@ -1330,97 +1292,9 @@
       return `<div class="media-list">${clean.map((src) => `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy"></img>`).join("")}</div>`;
     }
 
-    const syllabusCopy = {
-      en: { title: 'Syllabus & Marks', section: 'Section', questions: 'Questions', marks: 'Marks', total: 'Total', minutes: 'minutes' },
-      te: { title: 'పాఠ్యాంశాలు & మార్కులు', section: 'విభాగం', questions: 'ప్రశ్నలు', marks: 'మార్కులు', total: 'మొత్తం', minutes: 'నిమిషాలు' },
-      hi: { title: 'पाठ्यक्रम और अंक', section: 'खंड', questions: 'प्रश्न', marks: 'अंक', total: 'कुल', minutes: 'मिनट' },
-    };
-
     const isExamNotice = heading => /^(?:exam specifications|(?:official |recruitment |exam )?notification)\b/i.test(heading?.trim() || "");
 
-    const rrbNtpcFee = '₹500 standard. ₹250 for SC, ST, Ex-servicemen, PwBD, women, transgender, minority and EBC applicants.';
-    const rrbNtpcDocuments = 'Live photo capture and scanned signature. Keep education and applicable category or concession certificates ready. SC/ST applicants requesting free rail travel must upload their certificate.';
-    const rrbNtpc2026Notices = [
-      {
-        title: 'RRB NTPC Graduate · CEN 06/2026',
-        applicationStart: '8 October 2026',
-        applicationEnd: '8 November 2026, 11:59 PM (extended)',
-        cbt1Date: '23, 24, 28, 29, 30 and 31 December 2026 (tentative)',
-        fee: rrbNtpcFee,
-        documents: rrbNtpcDocuments,
-        source: 'https://docs.aglasem.com/view/ae494ffa-e44f-11f1-90ad-0aa932765c8b',
-        amendment: 'https://docs.aglasem.com/view/64a15ca2-e450-11f1-a25e-0aa932765c8b',
-      },
-      {
-        title: 'RRB NTPC Undergraduate · CEN 07/2026',
-        applicationStart: '15 October 2026',
-        applicationEnd: '15 November 2026, 11:59 PM (extended)',
-        cbt1Date: 'First week of January 2027 (tentative)',
-        fee: rrbNtpcFee,
-        documents: rrbNtpcDocuments,
-        source: 'https://docs.aglasem.com/view/e8158762-e44f-11f1-aca8-0aa932765c8b',
-        amendment: 'https://docs.aglasem.com/view/8f2bb54e-e450-11f1-b068-0aa932765c8b',
-      },
-    ];
-
-    function renderExamNotification() {
-      const notices = new Set();
-      for (const question of questions) {
-        for (const field of ['topicHeading', 'sectionHeading']) {
-          const translations = question[field + 'Translations'];
-          const heading = question[field] || translations?.en;
-          if (isExamNotice(heading)) notices.add(translations?.[activeLanguage] || heading);
-        }
-      }
-      const title = exam?.title?.trim() || '';
-      const isCbt2 = rrbCbt2Mock.test(title);
-      const isNtpc2026 = isCbt2 || /^RRB NTPC 2026 [–-] CBT-1 Mock Test \d+$/i.test(title);
-      const records = isNtpc2026 ? rrbNtpc2026Notices : [{}];
-      const fieldsHtml = records.map(record => {
-        const fields = [
-          ['Online application opens', record.applicationStart],
-          ['Application last date', record.applicationEnd],
-          ['Actual or expected exam date', isCbt2 ? 'CBT-2 date not verified' : record.cbt1Date],
-          ['Exam fee', record.fee],
-          ['Required documents', record.documents],
-        ];
-        if (isCbt2) fields.splice(3, 0, ['CBT-1 schedule', record.cbt1Date]);
-        const rows = fields.map(([label, value]) =>
-          '<dt>' + label + '</dt><dd>' + escapeHtml(value || 'Not verified for this exam') + '</dd>'
-        ).join('');
-        const titleHtml = record.title ? '<h3>' + escapeHtml(record.title) + '</h3>' : '';
-        const sources = record.source
-          ? '<p><a target="_blank" rel="noopener" href="' + record.source + '">Recruitment notice</a> · ' +
-            '<a target="_blank" rel="noopener" href="' + record.amendment + '">Deadline extension</a></p>'
-          : '';
-        return '<div class="notification-record">' + titleHtml + '<dl class="notification-fields">' + rows + '</dl>' + sources + '</div>';
-      }).join('');
-      el('examNotification').innerHTML = fieldsHtml +
-        [...notices].map(notice => '<p>' + escapeHtml(notice) + '</p>').join('');
-    }
-
-    function renderSyllabus() {
-      const panel = el('examSyllabus');
-      const syllabus = exam?.syllabus;
-      if (!syllabus?.sections?.length) {
-        panel.innerHTML = '<h2>Syllabus</h2><p>Syllabus details are unavailable for this exam.</p>';
-        return;
-      }
-      const copy = syllabusCopy[activeLanguage] || syllabusCopy.en;
-      const format = new Intl.NumberFormat(activeLanguage, { maximumFractionDigits: 2 });
-      const rows = syllabus.sections.map(row => '<tr><th scope="row">' +
-        escapeHtml(row.translations?.[activeLanguage] || row.title) + '</th><td>' +
-        format.format(row.questions) + '</td><td>' + format.format(row.marks) + '</td></tr>').join('');
-      panel.innerHTML = '<h2 id="examSyllabusTitle">' + copy.title + '</h2>' +
-        '<p>' + format.format(examDurationMinutes) + ' ' + copy.minutes + '</p>' +
-        '<table><thead><tr><th scope="col">' + copy.section + '</th><th scope="col">' +
-        copy.questions + '</th><th scope="col">' + copy.marks + '</th></tr></thead><tbody>' + rows +
-        '</tbody><tfoot><tr><th scope="row">' + copy.total + '</th><td>' +
-        format.format(questions.length) + '</td><td>' + format.format(syllabus.totalMarks) + '</td></tr></tfoot></table>';
-    }
     function renderQuestions() {
-      renderExamNotification();
-      renderSyllabus();
       let previousTopic;
       let previousSection;
       el("questionList").innerHTML = questions.map((question, index) => {
@@ -1618,7 +1492,6 @@
       await restoreExamSession();
       renderLanguageControls();
       renderQuestions();
-      el("examDetailsToggle").disabled = false;
       updateProgress();
       updateExamGate();
     }
@@ -1772,12 +1645,6 @@
         }
       }
     }
-
-    el("examDetailsToggle").addEventListener("click", () => {
-      const panel = el("examDetails");
-      panel.hidden = !panel.hidden;
-      el("examDetailsToggle").setAttribute("aria-expanded", String(!panel.hidden));
-    });
 
     document.addEventListener("click", (event) => {
       const option = event.target.closest(".option");

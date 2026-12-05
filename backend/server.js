@@ -778,6 +778,26 @@ function examSyllabus(exam,questions){
   }
   return {sections:[...rows.values()],totalMarks:[...rows.values()].reduce((sum,row)=>sum+row.marks,0)};
 }
+app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
+  const exam=await c('exams').findOne({id:req.params.id,is_archived:{$ne:true}});
+  if(!exam)return err(res,404,'Exam not found');
+  const paper=await readExamPaper(exam,null,{
+    marks:1,section:1,sectionHeading:1,sectionHeadingTranslations:1,topicHeading:1,topicHeadingTranslations:1,
+  });
+  const notices=new Set();
+  for(const question of paper.questions){
+    for(const heading of [question.topicHeading||question.topicHeadingTranslations?.en,question.sectionHeading||question.sectionHeadingTranslations?.en]){
+      if(/^(?:exam specifications|(?:official |recruitment |exam )?notification)\b/i.test(clean(heading)))notices.add(clean(heading));
+    }
+  }
+  res.json({
+    title:paper.exam.title,
+    duration:paper.exam.duration,
+    questionCount:paper.questions.length,
+    syllabus:examSyllabus(paper.exam,paper.questions),
+    notices:[...notices],
+  });
+}));
 app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  const {type='',mock='',access='sample'}=req.query;
  const examId=clean(req.query.exam_id);
