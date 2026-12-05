@@ -91,6 +91,17 @@
 .portal .stat-card:nth-child(4) strong{color:#fde68a}
 .portal .nav a{background:#123d59}
 .portal .nav a:hover{background:#224e6b}
+.nav{justify-content:center}
+.nav a{text-align:center;animation:student-nav-jiggle .65s ease-out both}
+.nav a:focus-visible{outline:2px solid #a5f3fc;outline-offset:3px}
+.stat-card{text-align:center}
+@keyframes student-nav-jiggle{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-3px);box-shadow:0 0 12px #a5f3fc80}
+  50%{transform:translateX(3px)}
+  75%{transform:translateX(-1px)}
+}
+@media(prefers-reduced-motion:reduce){.nav a{animation:none}}
 .portal .tile:hover{border-color:var(--section-accent,#67e8f9)}
 #profileSave,#refreshResults{background:var(--section-accent);color:#172438}
 .results-table a{color:#bae6fd;text-underline-offset:3px}
