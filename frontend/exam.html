@@ -454,9 +454,9 @@
       background: #86efac;
     }
     .result {
-      display: none;
-      margin-top: 12px;
-      padding: 12px;
+      margin: 18px;
+      padding: 16px;
+      scroll-margin-top: calc(var(--exam-topbar-height, 0px) + var(--exam-paper-header-height, 0px) + 12px);
       border-radius: 8px;
       color: #052e16;
       background: #bbf7d0;
@@ -726,6 +726,7 @@
           </nav>
         </div>
       </header>
+      <section class="result" id="resultBox" aria-label="Exam result" aria-live="polite" tabindex="-1" hidden></section>
       <div class="message" id="message">Loading questions and options...</div>
       <section class="exam-syllabus" id="examSyllabus" aria-labelledby="examSyllabusTitle" hidden></section>
       <div class="question-list" id="questionList"></div>
@@ -754,7 +755,6 @@
       </div>
       <div class="question-nav" id="questionNav"></div>
       <button class="btn" type="button" id="submitSide" style="width:100%; margin-top:12px;">Submit Exam</button>
-      <div class="result" id="resultBox"></div>
     </aside>
   </main>
 
@@ -1561,10 +1561,15 @@
         updateExamGate();
         return;
       }
+      const resultBox = el("resultBox");
+      resultBox.textContent = "Submitting your exam…";
+      resultBox.hidden = false;
+      resultBox.focus({ preventScroll: true });
+      resultBox.scrollIntoView({ block: "start" });
       if (serverAttemptId) {
         try { await saveExamAnswers(); } catch {
           submitting = false;
-          el("message").textContent = "Answers not synced. Reconnect and press Submit again.";
+          resultBox.textContent = "Answers could not sync. Reconnect and press Submit again.";
           showSaveStatus("Submission waiting for sync");
           return;
         }
@@ -1576,8 +1581,7 @@
 
       const result = calculateResult();
       const percentage = result.total ? ((result.correctCount / result.total) * 100).toFixed(2) : "0.00";
-      el("resultBox").style.display = "block";
-      el("resultBox").innerHTML = questions.some(question => question.marks === 0.5)
+      resultBox.innerHTML = questions.some(question => question.marks === 0.5)
         ? '<span class="result-line">Calculating your score…</span>'
         : `
         <span class="result-line">Score: ${result.correctCount}/${result.total} (${percentage}%)</span>
@@ -1641,7 +1645,7 @@
           const whatsappUrl = String(data.whatsappAdminUrl || "");
           const isAdminWhatsApp = /^https:\/\/wa\.me\/919494705353\?text=/.test(whatsappUrl);
           if (isAdminWhatsApp) {
-            el("resultBox").innerHTML = `
+            resultBox.innerHTML = `
               <span class="result-line">Your exam was submitted successfully.</span>
               <a id="shareResultWhatsApp" class="btn" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0;padding:12px;background:#16a34a;color:white;border-radius:8px;text-decoration:none;font-weight:bold">Send Result to Admin WhatsApp</a>
               <span class="result-line">WhatsApp opens with your result message. Please press Send in WhatsApp.</span>
@@ -1656,20 +1660,20 @@
             el("shareResultWhatsApp").addEventListener("click", showResult);
             el("showExamResult").addEventListener("click", showResult);
           } else {
-            el("resultBox").innerHTML = resultMarkup;
+            resultBox.innerHTML = resultMarkup;
           }
           if (data.reviewId) {
             const reviewLink = document.createElement("a");
             reviewLink.className = "btn";
             reviewLink.href = `/exam-review.html?id=${encodeURIComponent(data.reviewId)}`;
             reviewLink.textContent = "Review My Answers";
-            el("resultBox").append(reviewLink);
+            resultBox.append(reviewLink);
           }
         } else {
-          el("resultBox").innerHTML += `<span class="result-line">${escapeHtml(data.message || "Server did not confirm this result. Please retry submission.")}</span>`;
+          resultBox.innerHTML += `<span class="result-line">${escapeHtml(data.message || "Server did not confirm this result. Please retry submission.")}</span>`;
         }
       } catch {
-        el("resultBox").innerHTML += `<span class="result-line">Server confirmation unavailable. Retry when connected; do not start another attempt.</span>`;
+        resultBox.innerHTML += `<span class="result-line">Server confirmation unavailable. Retry when connected; do not start another attempt.</span>`;
       } finally {
         submitting = false;
         if (!submitted) {
