@@ -543,7 +543,8 @@ function renderAvailableExams(exams){
    const query=new URLSearchParams({access:exam.access_type==='free'?'free':'paid',exam_id:exam.id,type:exam.type||''});
    if(exam.mock)query.set('mock',exam.mock);
    link.href='/exam.html?'+query.toString();
-   const title=document.createElement('strong');title.textContent=exam.title+' — '+(exam.access_type==='free'?'FREE':'PAID');
+   const accessLabel=exam.access_type==='free'?'FREE':Number.isFinite(exam.fee_inr)?`PAID (₹${exam.fee_inr})`:'PAID';
+   const title=document.createElement('strong');title.textContent=exam.title+' — '+accessLabel;
    const description=document.createElement('span');description.textContent=`${exam.question_count||0} questions • ${exam.duration||0} minutes • ${exam.access_type==='free'?'Start without payment':'Payment approval required'}`;
    link.append(title,description);list.appendChild(link);
   }
