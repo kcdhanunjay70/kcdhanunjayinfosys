@@ -552,7 +552,7 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
     )
   )
 );
-const halfMark=isDscSocialGrandMock(e);
+const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1';
 const qs=items.map((q,index)=>{
   const normalized=normalizeQuestion(q,examId,halfMark);
 
