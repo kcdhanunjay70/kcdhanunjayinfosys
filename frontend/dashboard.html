@@ -74,6 +74,9 @@
 .exam-categories button:hover{box-shadow:inset 0 0 0 2px #10203855}
 .exam-categories button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #102038}
 .exam-category-panel{margin-top:18px}
+#bankExamCategories[hidden]{display:none}
+#bankExamCategories{margin-bottom:12px}
+#bankExamCategories button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #102038}
 .exam-category-panel h3{margin:0 0 12px}
 .portal .hero{background:linear-gradient(125deg,#113b70,#165a62)}
 .student-welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,22rem);align-items:center;gap:clamp(18px,3vw,36px)}
@@ -145,6 +148,7 @@
  <div class="exam-categories" id="examCategories" role="group" aria-label="Exam categories"></div>
  <div class="exam-category-panel hidden" id="examCategoryPanel" role="region" aria-labelledby="examCategoryTitle">
   <h3 id="examCategoryTitle"></h3>
+  <div class="exam-categories" id="bankExamCategories" role="group" aria-label="Bank exam types" hidden></div>
   <div class="exam-categories exam-view" id="examViewButtons" role="group" aria-label="Exam options" hidden>
    <button type="button" id="examDetailsButton" aria-expanded="false" aria-controls="examCategoryDetails">Notification and Syllabus</button>
    <button type="button" id="examListButton" aria-expanded="false" aria-controls="availableExamList">Exams List</button>
@@ -411,10 +415,11 @@ const examCategories=[
  ['AP Police SI',/\bsub-?inspectors?\b|\b(?:police|slprb|apslprb)(-[a-z0-9]+)*-si\b/],
  ['AP DSC SA',/\b(?:school-?assist(?:ant|atnt)s?|dsc-(?:\d{4}-)?sa|sa-math(?:s|ematics)?)\b/],
  ['AP DSC SGT',/\b(?:sgt|secondary-grade-teachers?)\b/],
- ['Bank Exams',/\b(?:banks?|banking|ibps|sbi|rbi|nabard)\b/]
+ ['Bank Exams',/\b(?:banks?|banking|ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/]
 ];
 function examCategoryFor(exam){
  const fields=[exam.title,exam.type,exam.subject].map(field=>String(field||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+ if(fields.some(field=>/\b(?:ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/.test(field)))return 'Bank Exams';
  const stationMaster=examCategories.find(([label])=>label==='RRB Station Master');
  if(fields.some(field=>stationMaster[1].test(field)))return stationMaster[0];
  if(fields.some(field=>examCategories[0][1].test(field)))return aiMockCategory;
@@ -819,9 +824,55 @@ async function loadExamDetails(){
 examDetailsButton.addEventListener('click',()=>setExamView(examDetailsPanel.hidden?'details':''));
 examListButton.addEventListener('click',()=>setExamView(examListPanel.hidden?'list':''));
 examDetailsChoice.addEventListener('change',loadExamDetails);
-function showExamCategory(label,exams){
- document.getElementById('examCategoryTitle').textContent=label;
- setExamOptions(exams);
+const bankExamTypes = [
+ ['IBPS RRB Officer', /\bibps\b.*\brrb\b.*\b(?:po|officers?|scale)\b/],
+ ['IBPS RRB Office Assistant', /\bibps\b.*\brrb\b.*\b(?:clerk|office assistant)\b/],
+ ['IBPS PO', /\bibps\b.*\b(?:po|mt|probationary officer|management trainee)\b/],
+ ['IBPS Clerk / CSA', /\bibps\b.*\b(?:clerks?|csa|customer service associate)\b/],
+ ['IBPS SO', /\bibps\b.*\b(?:so|specialist officer)\b/],
+ ['SBI PO', /\bsbi\b.*\b(?:po|probationary officer)\b/],
+ ['SBI Clerk / Junior Associate', /\bsbi\b.*\b(?:clerks?|junior associate)\b/],
+ ['SBI SO', /\bsbi\b.*\b(?:so|sco|specialist)\b/],
+ ['RBI Grade B', /\brbi\b.*\bgrade b\b/],
+ ['RBI Assistant', /\brbi\b.*\bassistant\b/],
+ ['NABARD', /\bnabard\b/],
+ ['SIDBI', /\bsidbi\b/],
+ ['IDBI', /\bidbi\b/],
+ ['AP Cooperative Banks', /\b(?:apcob|dccb|co operative|cooperative)\b/],
+ ['Other Bank Exams', null],
+];
+
+function bankExamType(exam) {
+ const identity = [exam.title, exam.type, exam.subject].join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+ return bankExamTypes.find(([, pattern]) => !pattern || pattern.test(identity))[0];
+}
+
+function showExamCategory(label, exams) {
+ document.getElementById('examCategoryTitle').textContent = label;
+ const bankButtons = document.getElementById('bankExamCategories');
+ bankButtons.replaceChildren();
+ bankButtons.hidden = label !== 'Bank Exams';
+ if (bankButtons.hidden) {
+  setExamOptions(exams);
+  return;
+ }
+ setExamOptions(null);
+ const byType = new Map(bankExamTypes.map(([name]) => [name, []]));
+ for (const exam of exams) byType.get(bankExamType(exam)).push(exam);
+ for (const [name, matching] of byType) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = name;
+  button.setAttribute('aria-pressed', 'false');
+  button.addEventListener('click', () => {
+   for (const option of bankButtons.children) {
+    option.setAttribute('aria-pressed', String(option === button));
+   }
+   setExamOptions(matching);
+   setExamView('list');
+  });
+  bankButtons.appendChild(button);
+ }
 }
 function renderAvailableExams(exams){
  const list=document.getElementById('availableExamList');
