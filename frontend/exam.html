@@ -1282,6 +1282,11 @@
       ['Divisional Development Officer (Panchayat Raj)', 'డివిజనల్ అభివృద్ధి అధికారి (పంచాయతీ రాజ్)', 'संभागीय विकास अधिकारी (पंचायती राज)', 35],
     ];
 
+    function isApPoliceSiExam() {
+      const identity = [exam?.title, exam?.subject, exam?.actualType].join(" ");
+      return /\b(?:AP\s+)?Police[\s-]+(?:SI|Sub[\s-]*Inspector)\b/i.test(identity);
+    }
+
     function renderExamDetails() {
       const panel = el("groupOneDetails");
       const examIdentity = [exam?.title, exam?.subject, exam?.actualType].join(" ");
@@ -1289,7 +1294,7 @@
       const isGroupTwo = /\b(?:APPSC\s+)?Group[\s-]*(?:2|II)\s+Prelims\b/i.test(examIdentity);
       const isSgtPaper = exam?.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
         /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(exam?.title);
-      panel.hidden = !isGroupOne && !isGroupTwo && !isSgtPaper;
+      panel.hidden = !isGroupOne && !isGroupTwo && !isSgtPaper && !isApPoliceSiExam();
       if (panel.hidden) return;
 
       const [heading, subject, questionLabel, marks, total, jobs, vacancies, notice] =
@@ -1367,9 +1372,16 @@
     function renderQuestions() {
       let previousTopic;
       let previousSection;
+      const sectionCounts = new Map(isApPoliceSiExam()
+        ? (exam.syllabus?.sections || []).map(row => [row.title, row.questions])
+        : []);
+      const questionLabel = (groupOneCopy[activeLanguage] || groupOneCopy.en)[2];
       el("questionList").innerHTML = questions.map((question, index) => {
         const topic = question.topicHeadingTranslations?.[activeLanguage] || question.topicHeading;
         const section = question.sectionHeadingTranslations?.[activeLanguage] || question.sectionHeading;
+        const sectionKey = question.section || question.sectionHeading || question.sectionHeadingTranslations?.en;
+        const sectionCount = sectionCounts.get(sectionKey);
+        const countLabel = sectionCount ? ` · ${sectionCount} ${questionLabel}` : "";
         const topicChanged = topic !== previousTopic;
         const repeatsSyllabus = index === 0 && !!exam?.syllabus?.sections?.length && /^AP DSC School Assistant [–-] Social Studies \| Grand Mock Test \d+ \| 160 MCQs/.test(question.topicHeading || '');
         const headings = [
@@ -1378,7 +1390,7 @@
           topicChanged && topic && !repeatsSyllabus && !isExamNotice(question.topicHeading || question.topicHeadingTranslations?.en)
             ? renderTopicHeading(topic, exam?.title) : "",
           (topicChanged || section !== previousSection) && section && !isExamNotice(question.sectionHeading || question.sectionHeadingTranslations?.en)
-            ? `<h3 class="exam-section-heading">${escapeHtml(section)}</h3>` : "",
+            ? `<h3 class="exam-section-heading">${escapeHtml(section + countLabel)}</h3>` : "",
         ].join("");
         previousTopic = topic;
         previousSection = section;
