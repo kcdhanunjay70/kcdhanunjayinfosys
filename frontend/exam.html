@@ -487,6 +487,15 @@
       line-height: 1.4;
     }
     .result .result-line { display: block; }
+    .result .result-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .result .result-actions .btn {
+      max-width: 100%;
+      text-align: center;
+    }
     .result .section-scores { width: 100%; margin: 12px 0; border-collapse: collapse; }
     .result .section-scores caption { text-align: start; font-weight: 700; }
     .result .section-scores th, .result .section-scores td { padding: 6px; border-bottom: 1px solid #16502c55; text-align: start; }
@@ -1714,9 +1723,12 @@
             const reviewLink = document.createElement("a");
             reviewLink.className = "btn";
             reviewLink.href = `/exam-review.html?id=${encodeURIComponent(data.reviewId)}`;
-            reviewLink.textContent = sectionScores.length ? "తప్పులకు తెలుగు వివరణ" : "Review My Answers";
+            reviewLink.textContent = "Review My Answers";
             if (sectionScores.length) reviewLink.href += "&filter=wrong";
-            resultBox.append(reviewLink);
+            const resultActions = document.createElement("div");
+            resultActions.className = "result-actions";
+            resultActions.append(reviewLink);
+            resultBox.append(resultActions);
           }
         } else {
           resultBox.innerHTML += `<span class="result-line">${escapeHtml(data.message || "Server did not confirm this result. Please retry submission.")}</span>`;
