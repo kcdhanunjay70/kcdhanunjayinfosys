@@ -1018,7 +1018,9 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   if (!qs.length) return err(res, 409, 'Exam has no questions');
 
   const answers = s.answers;
-  const wrongAnswerPenalty = paper.exam.wrong_answer_penalty === 'one-third' ? 1 / 3 : 0;
+  const hasOneThirdPenalty = paper.exam.wrong_answer_penalty === 'one-third' ||
+    paper.exam.type === 'rrb station master cbt';
+  const wrongAnswerPenalty = hasOneThirdPenalty ? 1 / 3 : 0;
   let correctMarks = 0;
   let wrong = 0;
   let answered = 0;
