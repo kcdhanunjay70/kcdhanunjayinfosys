@@ -670,7 +670,41 @@ function examCategoryFor(exam){
         '<a href="https://result91.com/uploads/media/1/2026/11/pressnote_dated_26112026-1.pdf#page=2" target="_blank" rel="noopener">SLPRB press note · application and exam dates</a></p></div>';
     }
 
+    function siNotificationMarkup() {
+      const notification = 'https://slprb.ap.gov.in/2026_PDFS/SLPRB_AP_SI_Notification_2026.pdf';
+      const fields = [
+        ['Online application opens', '27 November 2026, 5:00 PM IST'],
+        ['Application last date', '16 December 2026, 5:00 PM IST'],
+        ['Preliminary Written Test', '28 February 2027'],
+        ['Paper 1 timing', '10:00 AM–1:00 PM IST'],
+        ['Paper 2 timing', '2:30 PM–5:30 PM IST'],
+        ['SLPRB recruitment fee', '₹600 for AP local OC (including EWS) and BC applicants and non-local applicants. ₹300 for AP local SC/ST applicants.'],
+        ['Stage I uploads', 'Passport-size photo, signature and SSC certificate. Upload applicable community, EWS and non-creamy layer certificates.'],
+      ];
+      const rows = fields.map(([label, value]) => '<dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd>').join('');
+      return '<div class="notification-record">' +
+        '<h3>AP Police SI · Rc.No.81/SLPRB/Rect.1/2026 · 16 September 2026</h3>' +
+        '<dl class="notification-fields">' + rows + '</dl>' +
+        '<h3>Recruitment vacancies · 378</h3>' +
+        '<ul><li>Post code 11 · SI Civil · 253</li><li>Post code 12 · Reserve SI (Armed Reserve) · 116</li>' +
+        '<li>Post code 31 · SI (Special Protection Force) · 9</li></ul>' +
+        '<h3>Official Prelims Syllabus</h3><p>Each paper has 100 objective questions, 100 marks and 180 minutes.</p>' +
+        '<ul><li><strong>Paper 1 · Arithmetic and Reasoning (SSC standard)</strong><br>' +
+        'Number system, percentages, interest, ratios, averages, profit and loss, time and work, time and distance, ' +
+        'clocks and calendars, partnership, mensuration, and verbal and non-verbal reasoning.</li>' +
+        '<li><strong>Paper 2 · General Studies (degree standard)</strong><br>' +
+        'Science and environment, current affairs, Indian history and the national movement, Indian geography, ' +
+        'and Indian polity and economy.</li></ul>' +
+        '<p><a href="https://slprb.ap.gov.in/" target="_blank" rel="noopener">SLPRB portal</a> · ' +
+        '<a href="' + notification + '" target="_blank" rel="noopener">Detailed notification PDF</a> · ' +
+        '<a href="' + notification + '#page=29" target="_blank" rel="noopener">Syllabus PDF · Annexure II</a> · ' +
+        '<a href="https://result91.com/uploads/media/1/2026/11/pressnote_dated_26112026-1-1.pdf#page=2" target="_blank" rel="noopener">SLPRB press note · application and exam dates</a></p></div>';
+    }
+
     function examNotificationMarkup(details, category) {
+      if (category === 'AP Police SI') {
+        return siNotificationMarkup();
+      }
       if (category === 'AP Police Constables') {
         return constableNotificationMarkup();
       }
@@ -741,7 +775,9 @@ function setExamOptions(exams){
  examViewButtons.hidden=!exams;
  examDetailsChoice.replaceChildren();
  for(const exam of exams || [])examDetailsChoice.add(new Option(exam.title,exam.id));
- examDetailsButton.disabled=!examDetailsChoice.options.length;
+ examDetailsButton.disabled=!examDetailsChoice.options.length&&document.getElementById('examCategoryTitle').textContent!=='AP Police SI';
+ examDetailsChoice.hidden=!examDetailsChoice.options.length;
+ examDetailsChoice.labels[0].hidden=examDetailsChoice.hidden;
  if(exams)renderAvailableExams(exams);
  else examListPanel.replaceChildren();
 }
@@ -749,6 +785,11 @@ async function loadExamDetails(){
  examDetailsRequest?.abort();
  const request=new AbortController();
  examDetailsRequest=request;
+ const category=document.getElementById('examCategoryTitle').textContent;
+ if(!examDetailsChoice.value&&category==='AP Police SI'){
+  examDetailsContent.innerHTML='<h2>Exam Notification</h2>'+siNotificationMarkup();
+  return;
+ }
  examDetailsContent.textContent='Loading notification and syllabus…';
  try{
   const response=await fetch('/api/exams/'+encodeURIComponent(examDetailsChoice.value)+'/details',{
@@ -766,10 +807,9 @@ async function loadExamDetails(){
    ? '<p>'+escapeHtml(details.questionCount)+' questions · '+escapeHtml(details.duration)+' minutes · '+escapeHtml(syllabus.totalMarks)+' marks</p>'+
      '<table><thead><tr><th scope="col">Section</th><th scope="col">Questions</th><th scope="col">Marks</th></tr></thead><tbody>'+rows+'</tbody></table>'
    : '<p>Syllabus and pattern are unavailable for this exam.</p>';
-  const category=document.getElementById('examCategoryTitle').textContent;
   const isDsc=category==='AP DSC SA'||category==='AP DSC SGT';
   const notificationTitle=details.mockAccess&&!isDsc?'Practice Mock Details':'Exam Notification';
-  const patternTitle=(isDsc||category==='AP Police Constables')?'Selected Exam Syllabus and Pattern':'Syllabus and Exam Pattern';
+  const patternTitle=(isDsc||category==='AP Police Constables'||category==='AP Police SI')?'Selected Exam Syllabus and Pattern':'Syllabus and Exam Pattern';
   examDetailsContent.innerHTML='<h2>'+notificationTitle+'</h2>'+examNotificationMarkup(details,category)+
     '<h2>'+patternTitle+'</h2>'+pattern;
  }catch(error){
