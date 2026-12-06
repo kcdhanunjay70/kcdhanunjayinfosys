@@ -706,7 +706,36 @@ function examCategoryFor(exam){
         '<a href="https://result91.com/uploads/media/1/2026/11/pressnote_dated_26112026-1-1.pdf#page=2" target="_blank" rel="noopener">SLPRB press note · application and exam dates</a></p></div>';
     }
 
+    function stationMasterNotificationMarkup() {
+      const notification = 'https://karnatakahelp.in/wp-content/uploads/2026/10/RRB-Station-Master-Recruitment-08_2026-Detailed-Notification.pdf';
+      const fields = [
+        ['Online application opened', '27 October 2026'],
+        ['Application deadline', '25 November 2026, 11:59 PM IST · Closed'],
+        ['Fee payment deadline', '27 November 2026 for submitted applications'],
+        ['Application correction window', '28 November–7 December 2026 · ₹250 correction fee per occasion'],
+        ['Official CBT date', 'RRB will announce the schedule on its official website'],
+        ['RRB recruitment fee', '₹500 standard. ₹250 for eligible women, transgender, ex-servicemen, SC/ST, minority and EBC candidates. See the notification for CBT attendance refunds.'],
+        ['Application documents', 'Live photograph, scanned signature and applicable category or concession documents. Keep qualification documents ready for verification.'],
+        ['Post and pay', 'Station Master · 1,265 notified vacancies · Pay Level 6, initial pay ₹35,400'],
+        ['Selection stages', 'Single-stage CBT, Computer Based Aptitude Test (CBAT), document verification and medical examination'],
+      ];
+      const rows = fields.map(([label, value]) => '<dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd>').join('');
+      return '<div class="notification-record"><h3>RRB Station Master Recruitment · CEN 08/2026</h3>' +
+        '<dl class="notification-fields">' + rows + '</dl>' +
+        '<h3>Official CBT Syllabus</h3><p>100 questions · 100 marks · 120 minutes. A wrong answer costs ⅓ mark.</p>' +
+        '<ul><li><strong>Basic Science, Mathematics and Analysis · 60</strong><br>Basic science and mathematics (30), and data analysis and interpretation (30).</li>' +
+        '<li><strong>Logical Capability · 20</strong><br>Logic, syllogisms, clocks and calendars, assumptions, family relationships, puzzles and English reading comprehension.</li>' +
+        '<li><strong>Mental Reasoning · 20</strong><br>Analogies, number series, coding and decoding, ranking and arrangements.</li></ul>' +
+        '<p><a href="https://rrb.indianrailways.gov.in/" target="_blank" rel="noopener">Official RRB portal</a> · ' +
+        '<a href="https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2329071&amp;lang=1&amp;reg=3" target="_blank" rel="noopener">Railway recruitment announcement</a> · ' +
+        '<a href="' + notification + '" target="_blank" rel="noopener">Detailed notification PDF</a> · ' +
+        '<a href="' + notification + '#page=21" target="_blank" rel="noopener">CBT syllabus · Section 15.1</a></p></div>';
+    }
+
     function examNotificationMarkup(details, category) {
+      if (category === 'RRB Station Master') {
+        return stationMasterNotificationMarkup();
+      }
       if (category === 'AP Police SI') {
         return siNotificationMarkup();
       }
@@ -814,7 +843,7 @@ async function loadExamDetails(){
    : '<p>Syllabus and pattern are unavailable for this exam.</p>';
   const isDsc=category==='AP DSC SA'||category==='AP DSC SGT';
   const notificationTitle=details.mockAccess&&!isDsc?'Practice Mock Details':'Exam Notification';
-  const patternTitle=(isDsc||category==='AP Police Constables'||category==='AP Police SI')?'Selected Exam Syllabus and Pattern':'Syllabus and Exam Pattern';
+  const patternTitle=(isDsc||category==='AP Police Constables'||category==='AP Police SI'||category==='RRB Station Master')?'Selected Exam Syllabus and Pattern':'Syllabus and Exam Pattern';
   examDetailsContent.innerHTML='<h2>'+notificationTitle+'</h2>'+examNotificationMarkup(details,category)+
     '<h2>'+patternTitle+'</h2>'+pattern;
  }catch(error){
