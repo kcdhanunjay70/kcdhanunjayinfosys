@@ -449,6 +449,58 @@ function examCategoryFor(exam){
       },
     ];
 
+    function recruitmentVacancies(label, jobs, firstCode) {
+      const total = jobs.reduce((sum, [, count]) => sum + count, 0);
+      const jobRows = jobs.map(([name, count, carried, age, pay], index) =>
+        '<tr><td>' + String(firstCode + index).padStart(2, '0') + '</td><th scope="row">' + escapeHtml(name) +
+        '</th><td>' + count + (carried ? ' (' + carried + ' CF)' : '') +
+        '</td><td>' + escapeHtml(age) + '</td><td>' + escapeHtml(pay) + '</td></tr>'
+      ).join('');
+      return '<details class="recruitment-vacancies"><summary>' + label + ' · ' + total + '</summary>' +
+        '<div class="vacancy-scroll" tabindex="0" role="region" aria-label="' + label + '">' +
+        '<table class="vacancy-table"><thead><tr><th scope="col">Code</th><th scope="col">Post / department</th>' +
+        '<th scope="col">Vacancies</th><th scope="col">Age on 1 Jul 2026</th><th scope="col">Pay scale (₹)</th></tr></thead>' +
+        '<tbody>' + jobRows + '</tbody></table></div></details>';
+    }
+
+    const groupIJobs = [
+      ['Deputy Collector, Civil Service (Executive Branch)', 12, 0, '18–44', '61,960–1,51,370'],
+      ['Assistant Commissioner of State Tax', 14, 0, '18–44', '61,960–1,51,370'],
+      ['Deputy Superintendent of Police (Civil), Category 2', 36, 3, '21–30', '61,960–1,51,370'],
+      ['Deputy Superintendent of Police (Communications)', 3, 0, '18–30', '61,960–1,51,370'],
+      ['District Educational Officer', 14, 0, '18–44', '61,960–1,51,370'],
+      ['Regional Transport Officer', 3, 0, '18–44', '57,100–1,47,760'],
+      ['District Tribal Welfare Officer', 1, 0, '18–44', '57,100–1,47,760'],
+      ['Deputy Registrar, Cooperative Service', 16, 1, '18–44', '57,100–1,47,760'],
+      ['Municipal Commissioner Grade II', 12, 0, '18–44', '54,060–1,40,540'],
+      ['Assistant Treasury Officer / Assistant Accounts Officer', 2, 0, '18–44', '54,060–1,40,540'],
+      ['District Employment Officer', 3, 1, '18–44', '54,060–1,40,540'],
+      ['Assistant Audit Officer', 15, 0, '18–44', '54,060–1,40,540'],
+      ['Divisional Development Officer, Panchayat Raj', 35, 0, '18–44', '65,360–1,54,980'],
+    ];
+
+    function groupINotificationMarkup() {
+      const fields = [
+        ['Online application opened', '6 October 2026'],
+        ['Original application deadline', '27 October 2026, 11:59 PM IST'],
+        ['Extended application deadline', '9 November 2026, 11:59 PM IST · Applications closed'],
+        ['Screening test (OMR)', '24 January 2027 · Paper 1 and Paper 2'],
+        ['Main examination', 'APPSC will announce the date'],
+        ['APPSC recruitment fee', '₹250 processing + ₹120 examination fee. Eligible applicants are exempt from the ₹120 fee under Para 9.'],
+        ['Application information', 'APPSC OTPR ID, qualification and local-status details, and any applicable reservation or fee-exemption details. See the notice for post-specific qualifications, physical standards and certificates.'],
+      ];
+      const rows = fields.map(([label, value]) => '<dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd>').join('');
+      return '<div class="notification-record"><h3>APPSC Group I Services · Notification 07/2026 · 6 October 2026</h3>' +
+        '<dl class="notification-fields">' + rows + '</dl>' +
+        '<h3>Job Vacancies · 166 posts across 13 post codes</h3>' +
+        recruitmentVacancies('Post-wise vacancies', groupIJobs, 1) +
+        '<p>CF = carried-forward vacancies included in the listed count. See Annexure I for the community, state-wide, multi-zone and zone break-up.</p>' +
+        '<p><a href="https://psc.ap.gov.in/" target="_blank" rel="noopener">APPSC portal</a> · ' +
+        '<a href="https://psc.ap.gov.in/Documents/NotificationDocuments/Group_I_07_2026.pdf" target="_blank" rel="noopener">Detailed notification and annexures</a> · ' +
+        '<a href="https://psc.ap.gov.in/Documents/NotificationDocuments/Extension_Webnote_27102026.pdf" target="_blank" rel="noopener">Deadline extension</a> · ' +
+        '<a href="https://psc.ap.gov.in/Documents/NotificationDocuments/Addendum_13102026.pdf" target="_blank" rel="noopener">APPSC addendum</a></p></div>';
+    }
+
     const groupIIJobs = [
       ['Municipal Commissioner Grade III', 6, 0, '21–44', '45,830–1,30,580'],
       ['Deputy Mandal Parishad Development Officer', 176, 0, '18–44', '45,830–1,30,580'],
@@ -496,24 +548,12 @@ function examCategoryFor(exam){
         ['Application information', 'APPSC OTPR ID, qualification and local-status details, and applicable reservation or fee-exemption details. See the notice for post-specific eligibility and certificates.'],
       ];
       const rows = fields.map(([label, value]) => '<dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd>').join('');
-      const vacancies = (label, jobs, firstCode) => {
-        const total = jobs.reduce((sum, [, count]) => sum + count, 0);
-        const jobRows = jobs.map(([name, count, carried, age, pay], index) =>
-          '<tr><td>' + String(firstCode + index).padStart(2, '0') + '</td><th scope="row">' + escapeHtml(name) +
-          '</th><td>' + count + (carried ? ' (' + carried + ' CF)' : '') +
-          '</td><td>' + escapeHtml(age) + '</td><td>' + escapeHtml(pay) + '</td></tr>'
-        ).join('');
-        return '<details class="recruitment-vacancies"><summary>' + label + ' · ' + total + '</summary>' +
-          '<div class="vacancy-scroll" tabindex="0" role="region" aria-label="' + label + '">' +
-          '<table class="vacancy-table"><thead><tr><th scope="col">Code</th><th scope="col">Post / department</th>' +
-          '<th scope="col">Vacancies</th><th scope="col">Age on 1 Jul 2026</th><th scope="col">Pay scale (₹)</th></tr></thead>' +
-          '<tbody>' + jobRows + '</tbody></table></div></details>';
-      };
+
       return '<div class="notification-record"><h3>APPSC Group II Services · Notification 37/2026 · 10 November 2026</h3>' +
         '<dl class="notification-fields">' + rows + '</dl>' +
         '<h3>Job Vacancies · 720 posts</h3>' +
-        vacancies('Executive posts', groupIIJobs.slice(0, 7), 1) +
-        vacancies('Non-Executive posts', groupIIJobs.slice(7), 8) +
+        recruitmentVacancies('Executive posts', groupIIJobs.slice(0, 7), 1) +
+        recruitmentVacancies('Non-Executive posts', groupIIJobs.slice(7), 8) +
         '<p>CF = carried-forward vacancies included in the listed count. See Annexure I for the detailed vacancy break-up.</p>' +
         '<p><a href="https://psc.ap.gov.in/" target="_blank" rel="noopener">APPSC application portal</a> · ' +
         '<a href="https://psc.ap.gov.in/Documents/NotificationDocuments/Group_II_Detailed_Notification_37_2026.pdf" target="_blank" rel="noopener">Detailed notification and annexures</a> · ' +
@@ -521,6 +561,9 @@ function examCategoryFor(exam){
     }
 
     function examNotificationMarkup(details) {
+      if (/^APPSC Group (?:1|I) Prelims Paper [12](?: .+)? Mock (?:0[1-9]|10)$/i.test(details.title?.trim())) {
+        return groupINotificationMarkup();
+      }
       if (/^APPSC Group II Prelims Mock Test (?:0[1-9]|10)$/i.test(details.title?.trim())) {
         return groupIINotificationMarkup();
       }
