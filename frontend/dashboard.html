@@ -21,6 +21,13 @@
     }
     .exam-syllabus h2 { margin: 0 0 8px; font-size: 1.03rem; }
     .exam-syllabus p { margin: 0 0 8px; font-size: .86rem; }
+    .recruitment-vacancies { margin: 12px 0; }
+    .recruitment-vacancies summary { cursor: pointer; font-weight: 700; }
+    .recruitment-vacancies .vacancy-scroll { overflow-x: auto; margin: 6px 0; }
+    .recruitment-vacancies .vacancy-table { table-layout: auto; min-width: 540px; }
+    .recruitment-vacancies .vacancy-table th,
+    .recruitment-vacancies .vacancy-table td { width: auto; text-align: start; padding: 6px; }
+    .recruitment-vacancies .vacancy-table td:nth-child(n+3) { white-space: nowrap; }
     .exam-syllabus #examNotification { margin-bottom: 16px; }
     .notification-fields {
       display: grid;
@@ -442,7 +449,81 @@ function examCategoryFor(exam){
       },
     ];
 
+    const groupIIJobs = [
+      ['Municipal Commissioner Grade III', 6, 0, '21–44', '45,830–1,30,580'],
+      ['Deputy Mandal Parishad Development Officer', 176, 0, '18–44', '45,830–1,30,580'],
+      ['Assistant Registrar of Cooperative Societies', 10, 0, '18–44', '45,830–1,30,580'],
+      ['Deputy Tahsildar, Revenue', 203, 1, '18–44', '44,570–1,27,480'],
+      ['Sub-Registrar Grade II, Registrations', 7, 0, '20–44', '44,570–1,27,480'],
+      ['Goods and Service Tax Officer, Commercial Tax', 40, 0, '18–44', '44,570–1,27,480'],
+      ['Prohibition and Excise Sub-Inspector', 29, 2, '18–30', '40,970–1,24,380'],
+      ['Assistant Section Officer, General Administration', 71, 5, '18–44', '40,970–1,24,380'],
+      ['Assistant Section Officer, Finance', 5, 0, '18–44', '40,970–1,24,380'],
+      ['Assistant Section Officer, Law', 4, 1, '18–44', '40,970–1,24,380'],
+      ['Senior Accountant, Treasuries and Accounts (HODs)', 90, 0, '18–44', '34,580–1,07,210'],
+      ['Senior Accountant, Treasuries and Accounts (districts)', 1, 0, '18–44', '34,580–1,07,210'],
+      ['Junior Accountant, Treasuries and Accounts (HODs)', 47, 0, '18–44', '25,220–80,910'],
+      ...[
+        ['Industries', 2, 1],
+        ['Public Health and Family Welfare', 3, 2],
+        ['Animal Husbandry', 1, 0],
+        ['Prisons and Correctional Services', 1, 1],
+        ['Advocate General’s Office', 1, 0],
+        ['Roads and Buildings, Engineer-in-Chief', 1, 1],
+        ['Government Examinations', 5, 4],
+        ['Civil Supplies', 3, 2],
+        ['Insurance and Medical Services', 2, 1],
+        ['Economics and Statistics', 3, 3],
+        ['Prosecutions', 1, 0],
+        ['Boilers', 1, 1],
+        ['Public Health and Municipal Engineering', 1, 1],
+        ['School Education', 2, 2],
+        ['Higher Education (Technical Education)', 1, 0],
+        ['Agriculture', 2, 1],
+        ['Municipal Administration', 1, 1],
+      ].map(([department, count, carried]) => [
+        'Junior Office Assistant, ' + department, count, carried, '18–44', '25,220–80,910',
+      ]),
+    ];
+
+    function groupIINotificationMarkup() {
+      const fields = [
+        ['Online application opens', '10 November 2026'],
+        ['Application last date', '11 December 2026, 11:59 PM IST'],
+        ['Screening test (OMR)', '21 February 2027'],
+        ['Main examination (CBRT)', 'APPSC will announce the date'],
+        ['APPSC recruitment fee', '₹250 processing + ₹80 examination fee. Eligible applicants are exempt from the ₹80 fee under Para 9.'],
+        ['Application information', 'APPSC OTPR ID, qualification and local-status details, and applicable reservation or fee-exemption details. See the notice for post-specific eligibility and certificates.'],
+      ];
+      const rows = fields.map(([label, value]) => '<dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd>').join('');
+      const vacancies = (label, jobs, firstCode) => {
+        const total = jobs.reduce((sum, [, count]) => sum + count, 0);
+        const jobRows = jobs.map(([name, count, carried, age, pay], index) =>
+          '<tr><td>' + String(firstCode + index).padStart(2, '0') + '</td><th scope="row">' + escapeHtml(name) +
+          '</th><td>' + count + (carried ? ' (' + carried + ' CF)' : '') +
+          '</td><td>' + escapeHtml(age) + '</td><td>' + escapeHtml(pay) + '</td></tr>'
+        ).join('');
+        return '<details class="recruitment-vacancies"><summary>' + label + ' · ' + total + '</summary>' +
+          '<div class="vacancy-scroll" tabindex="0" role="region" aria-label="' + label + '">' +
+          '<table class="vacancy-table"><thead><tr><th scope="col">Code</th><th scope="col">Post / department</th>' +
+          '<th scope="col">Vacancies</th><th scope="col">Age on 1 Jul 2026</th><th scope="col">Pay scale (₹)</th></tr></thead>' +
+          '<tbody>' + jobRows + '</tbody></table></div></details>';
+      };
+      return '<div class="notification-record"><h3>APPSC Group II Services · Notification 37/2026 · 10 November 2026</h3>' +
+        '<dl class="notification-fields">' + rows + '</dl>' +
+        '<h3>Job Vacancies · 720 posts</h3>' +
+        vacancies('Executive posts', groupIIJobs.slice(0, 7), 1) +
+        vacancies('Non-Executive posts', groupIIJobs.slice(7), 8) +
+        '<p>CF = carried-forward vacancies included in the listed count. See Annexure I for the detailed vacancy break-up.</p>' +
+        '<p><a href="https://psc.ap.gov.in/" target="_blank" rel="noopener">APPSC application portal</a> · ' +
+        '<a href="https://psc.ap.gov.in/Documents/NotificationDocuments/Group_II_Detailed_Notification_37_2026.pdf" target="_blank" rel="noopener">Detailed notification and annexures</a> · ' +
+        '<a href="https://aditya.ac.in/acce/notifications/Group_II_Detailed_Notification_37_2026.pdf" target="_blank" rel="noopener">PDF copy</a></p></div>';
+    }
+
     function examNotificationMarkup(details) {
+      if (/^APPSC Group II Prelims Mock Test (?:0[1-9]|10)$/i.test(details.title?.trim())) {
+        return groupIINotificationMarkup();
+      }
       if (details.mockAccess) {
         const access = details.mockAccess.free ? 'FREE' : 'PAID (₹' + escapeHtml(details.mockAccess.feeInr) + ')';
         return '<dl class="notification-fields"><dt>Mock exam access</dt><dd>' + access + '</dd></dl>';
