@@ -18,6 +18,7 @@ import nodemailer from 'nodemailer';
 import {buildResultEmail} from './result-notifications.js';
 import {registerPasswordRecovery} from './password-recovery.js';
 import {buildExamReview,getOwnedExamReview} from './exam-review.js';
+import {addGroupIIMock01Feedback,groupIIMock01Id} from './group-ii-mock-01-review.js';
 
 const {MONGODB_URI,JWT_SECRET,ADMIN_EMAIL,ADMIN_PASSWORD,PORT=3000}=process.env;
 if(!MONGODB_URI || !JWT_SECRET || JWT_SECRET.length<32) throw Error('Set MONGODB_URI and JWT_SECRET (32+ characters)');
@@ -1002,7 +1003,7 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   if (previous) {
     const participants = await c('results').countDocuments({ exam_id: exam.id });
     const rank = 1 + await c('results').countDocuments({ exam_id: exam.id, score: { $gt: previous.score } });
-    return res.json({success:true,alreadySubmitted:true,reviewId:previous.reviewAvailable?previous.id:null,score:previous.score,total:previous.total,percentage:previous.percentage,rank,participants,risk:previous.risk,whatsappAdminUrl:resultWhatsAppUrl(previous,rank,participants),message:'Result already saved'});
+    return res.json({success:true,alreadySubmitted:true,reviewId:previous.reviewAvailable?previous.id:null,score:previous.score,total:previous.total,percentage:previous.percentage,sectionScores:previous.sectionScores,rank,participants,risk:previous.risk,whatsappAdminUrl:resultWhatsAppUrl(previous,rank,participants),message:'Result already saved'});
   }
 
   if (
@@ -1046,6 +1047,7 @@ const maximumMarks = qs.reduce(
   const review = buildExamReview(qs.map(q => exam.id === LEGACY_FREE_EXAM_ID
     ? {...q,...(ARE_TRANSLATIONS[q.question]||{})}
     : q), answers, wrongAnswerPenalty);
+  const sectionScores = exam.id === groupIIMock01Id ? addGroupIIMock01Feedback(review, qs, wrongAnswerPenalty) : [];
   const result = {
     id: id(),
     attempt_id: s.id,
@@ -1059,6 +1061,7 @@ const maximumMarks = qs.reduce(
     exam_key: clean(b.exam_key) || exam.id,
     reviewAvailable: Boolean(review),
     ...(review ? { review } : {}),
+    ...(sectionScores.length ? { sectionScores } : {}),
     score,
     total: maximumMarks,
 	percentage: Number((score / maximumMarks * 100).toFixed(2)),
@@ -1079,7 +1082,7 @@ const maximumMarks = qs.reduce(
     const participants = await c('results').countDocuments({exam_id:exam.id});
     const rank = 1 + await c('results').countDocuments({exam_id:exam.id,score:{$gt:existing.score}});
     await c('sessions').updateOne({id:s.id,user_id:uid(req.user),status:'active'},{$set:{status:'finished',finished_at:new Date()}});
-    return res.json({success:true,alreadySubmitted:true,reviewId:existing.reviewAvailable?existing.id:null,score:existing.score,total:existing.total,percentage:existing.percentage,rank,participants,risk:existing.risk,whatsappAdminUrl:resultWhatsAppUrl(existing,rank,participants),message:'Result already saved'});
+    return res.json({success:true,alreadySubmitted:true,reviewId:existing.reviewAvailable?existing.id:null,score:existing.score,total:existing.total,percentage:existing.percentage,sectionScores:existing.sectionScores,rank,participants,risk:existing.risk,whatsappAdminUrl:resultWhatsAppUrl(existing,rank,participants),message:'Result already saved'});
   }
 
   // If finalization fails transiently, the result is still durable and a
@@ -1133,6 +1136,7 @@ const maximumMarks = qs.reduce(
     score,
     total: maximumMarks,
     percentage: result.percentage,
+    sectionScores: result.sectionScores,
     rank,
     participants,
     risk: result.risk,

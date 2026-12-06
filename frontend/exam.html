@@ -487,6 +487,9 @@
       line-height: 1.4;
     }
     .result .result-line { display: block; }
+    .result .section-scores { width: 100%; margin: 12px 0; border-collapse: collapse; }
+    .result .section-scores caption { text-align: start; font-weight: 700; }
+    .result .section-scores th, .result .section-scores td { padding: 6px; border-bottom: 1px solid #16502c55; text-align: start; }
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; padding: 10px; }
       .sidebar { position: static; }
@@ -1679,11 +1682,20 @@
             fetch(`/api/exam/session/${encodeURIComponent(serverAttemptId)}/finish`, { method: "POST", headers: { Authorization: `Bearer ${examAuthToken()}` } }).catch(() => {});
           }
           // The backend has saved and ranked the result before offering WhatsApp sharing.
+          const sectionScores = data.sectionScores || [];
+          const [sectionTitle, subjectLabel, , marksLabel] = groupOneCopy[activeLanguage] || groupOneCopy.en;
+          const sectionMarkup = sectionScores.length ? `
+            <table class="section-scores">
+              <caption>${sectionTitle}</caption>
+              <thead><tr><th scope="col">${subjectLabel}</th><th scope="col">${marksLabel}</th></tr></thead>
+              <tbody>${sectionScores.map(row => `<tr><th scope="row">${escapeHtml(row.translations?.[activeLanguage] || row.title)}</th><td>${escapeHtml(row.score)}/${escapeHtml(row.total)}</td></tr>`).join("")}</tbody>
+            </table>` : "";
           const resultMarkup = `
             <span class="result-line">Score: ${escapeHtml(data.score)}/${escapeHtml(data.total)} (${escapeHtml(data.percentage)}%)</span>
             <span class="result-line">Rank: ${escapeHtml(data.rank || "-")} of ${escapeHtml(data.participants || 1)}</span>
             <span class="result-line">Proctor marks: ${escapeHtml(data.risk ?? riskScore)}/100</span>
             <span class="result-line">${escapeHtml(data.message || "Result submitted")}</span>
+            ${sectionMarkup}
           `;
           const whatsappUrl = String(data.whatsappAdminUrl || "");
           const isAdminWhatsApp = /^https:\/\/wa\.me\/919494705353\?text=/.test(whatsappUrl);
@@ -1702,7 +1714,8 @@
             const reviewLink = document.createElement("a");
             reviewLink.className = "btn";
             reviewLink.href = `/exam-review.html?id=${encodeURIComponent(data.reviewId)}`;
-            reviewLink.textContent = "Review My Answers";
+            reviewLink.textContent = sectionScores.length ? "తప్పులకు తెలుగు వివరణ" : "Review My Answers";
+            if (sectionScores.length) reviewLink.href += "&filter=wrong";
             resultBox.append(reviewLink);
           }
         } else {

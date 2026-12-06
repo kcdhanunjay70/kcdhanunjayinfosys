@@ -48,7 +48,19 @@ function renderQuestion(row) {
     card.append(choices);
     if (row.selected === null) card.append(node('p', 'You skipped this question.'));
     if (!row.correctAnswer) card.append(node('p', 'The answer key is unavailable for this question.'));
-    if (row.explanation) {
+    if (row.explanationTe) {
+        const explanation = node('div', '', 'review-explanation');
+        explanation.lang = 'te';
+        explanation.append(node('strong', 'తెలుగు వివరణ'), node('p', row.explanationTe, 'review-text'));
+        if (row.explanationSource?.startsWith('https://')) {
+            const source = node('a', 'మూలం');
+            source.href = row.explanationSource;
+            source.target = '_blank';
+            source.rel = 'noopener';
+            explanation.append(source);
+        }
+        card.append(explanation);
+    } else if (row.explanation) {
         const explanation = node('div', '', 'review-explanation');
         explanation.append(node('strong', 'Explanation'), node('p', row.explanation, 'review-text'));
         card.append(explanation);
@@ -90,6 +102,7 @@ async function loadReview() {
             ? visible.map(renderQuestion)
             : [node('p', 'No questions match this filter.')]));
     }
+    if (new URLSearchParams(location.search).get('filter') === 'wrong') filter.value = 'wrong';
     filter.addEventListener('change', render);
     language.addEventListener('change', render);
     render();
