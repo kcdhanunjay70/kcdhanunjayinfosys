@@ -560,7 +560,87 @@ function examCategoryFor(exam){
         '<a href="https://aditya.ac.in/acce/notifications/Group_II_Detailed_Notification_37_2026.pdf" target="_blank" rel="noopener">PDF copy</a></p></div>';
     }
 
-    function examNotificationMarkup(details) {
+    const dscDistrictVacancies = [
+      ['Srikakulam', 11, 5, 3, 1],
+      ['Parvathipuram Manyam', 6, 0, 2, 0],
+      ['Vizianagaram', 0, 0, 0, 4],
+      ['Visakhapatnam', 3, 17, 9, 0],
+      ['Alluri Sitharama Raju', 6, 0, 153, 0],
+      ['Anakapalli', 19, 0, 1, 0],
+      ['Kakinada', 35, 16, 0, 1],
+      ['Dr. B. R. Ambedkar Konaseema', 37, 5, 1, 0],
+      ['East Godavari', 5, 4, 0, 2],
+      ['Eluru', 6, 1, 1, 0],
+      ['West Godavari', 7, 3, 0, 0],
+      ['NTR', 1, 18, 0, 3],
+      ['Krishna', 7, 8, 0, 1],
+      ['Guntur', 14, 10, 0, 1],
+      ['Bapatla', 10, 7, 0, 0],
+      ['Palnadu', 10, 4, 0, 0],
+      ['Prakasam', 88, 8, 164, 6],
+      ['SPS Nellore', 16, 49, 61, 39],
+      ['Tirupati', 13, 9, 74, 3],
+      ['Chittoor', 26, 4, 99, 1],
+      ['YSR Kadapa', 29, 19, 136, 22],
+      ['Annamayya', 34, 12, 55, 6],
+      ['Ananthapuramu', 48, 18, 4, 22],
+      ['Sri Sathya Sai', 32, 10, 0, 0],
+      ['Kurnool', 138, 38, 195, 18],
+      ['Nandyal', 39, 1, 111, 6],
+    ];
+    const dscSaSubjects = [
+      ['Language I', 55, 55], ['Hindi', 158, 44], ['English', 54, 33], ['Mathematics', 22, 19],
+      ['Physical Science', 34, 11], ['Biological Science', 127, 24], ['Social Studies', 126, 34],
+      ['Physical Education', 64, 46],
+    ];
+
+    function dscVacancyTable(label, rows) {
+      const government = rows.reduce((sum, [, count]) => sum + count, 0);
+      const municipal = rows.reduce((sum, [, , count]) => sum + count, 0);
+      const body = rows.map(([name, rural, urban]) =>
+        '<tr><th scope="row">' + escapeHtml(name) + '</th><td>' + rural + '</td><td>' + urban +
+        '</td><td>' + (rural + urban) + '</td></tr>'
+      ).join('');
+      return '<details class="recruitment-vacancies"><summary>' + escapeHtml(label) + ' · ' + (government + municipal) +
+        '</summary><div class="vacancy-scroll" tabindex="0" role="region" aria-label="' + escapeHtml(label) + '">' +
+        '<table class="vacancy-table"><thead><tr><th scope="col">Category</th><th scope="col">Government / ZPP / MP</th>' +
+        '<th scope="col">Municipality / Corporation</th><th scope="col">Total</th></tr></thead><tbody>' + body +
+        '</tbody><tfoot><tr><th scope="row">Total</th><td>' + government + '</td><td>' + municipal +
+        '</td><td>' + (government + municipal) + '</td></tr></tfoot></table></div></details>';
+    }
+
+    function dscNotificationMarkup(category, mockAccess) {
+      const isSa = category === 'AP DSC SA';
+      const post = isSa ? 'School Assistant (SA)' : 'Secondary Grade Teacher (SGT)';
+      const districtRows = dscDistrictVacancies.map(([district, saGov, saMunicipal, sgtGov, sgtMunicipal]) =>
+        isSa ? [district, saGov, saMunicipal] : [district, sgtGov, sgtMunicipal]
+      );
+      const fields = [
+        ['Online applications and fee payment', '11–30 November 2026 · Applications closed'],
+        ['Hall tickets scheduled from', '14 December 2026'],
+        ['Recruitment CBT window', '20 December 2026–13 January 2027 · See the official portal for the post-wise schedule'],
+        ['DSC recruitment application fee', '₹1,000 per post'],
+        ['Age on 1 July 2026', '18–44 years. Category-specific relaxations are listed in the notification.'],
+        ['Eligibility and certificates', 'Check the Information Bulletin for post-specific qualifications, applicable TET requirements and certificate verification.'],
+        ['Official CBT pattern', isSa
+          ? 'SA Languages / Non-Languages: 160 questions · 150 minutes · 80 marks. SA Physical Education: 200 questions · 180 minutes · 100 marks.'
+          : 'SGT: 160 questions · 150 minutes · 80 marks.'],
+      ];
+      if (mockAccess) fields.push(['Portal mock access', mockAccess.free ? 'FREE' : 'PAID (₹' + mockAccess.feeInr + ')']);
+      const fieldsHtml = fields.map(([label, value]) => '<dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd>').join('');
+      return '<div class="notification-record"><h3>AP DSC 2026 · ' + post +
+        ' · Notification 01/DSC-TRC-1/2026 · 5 November 2026</h3><dl class="notification-fields">' + fieldsHtml +
+        '</dl><h3>Regular teacher vacancies</h3>' + dscVacancyTable('District-wise vacancies', districtRows) +
+        (isSa ? dscVacancyTable('Subject-wise vacancies', dscSaSubjects) : '') +
+        '<p><a href="https://tet2dsc.apcfss.in/" target="_blank" rel="noopener">Official AP DSC portal</a> · ' +
+        '<a href="https://tet2dsc.apcfss.in/DSC2026/notifications/School%20Education%20Notification.pdf" target="_blank" rel="noopener">Detailed notification PDF</a> · ' +
+        '<a href="https://tet2dsc.apcfss.in/DSC2026/info_bulletian/School%20Education%20General%20Posts%20Inforamtion%20Bulletin.pdf" target="_blank" rel="noopener">Information Bulletin and official syllabus</a></p></div>';
+    }
+
+    function examNotificationMarkup(details, category) {
+      if (category === 'AP DSC SA' || category === 'AP DSC SGT') {
+        return dscNotificationMarkup(category, details.mockAccess);
+      }
       if (/^APPSC Group (?:1|I) Prelims Paper [12](?: .+)? Mock (?:0[1-9]|10)$/i.test(details.title?.trim())) {
         return groupINotificationMarkup();
       }
@@ -650,8 +730,12 @@ async function loadExamDetails(){
    ? '<p>'+escapeHtml(details.questionCount)+' questions · '+escapeHtml(details.duration)+' minutes · '+escapeHtml(syllabus.totalMarks)+' marks</p>'+
      '<table><thead><tr><th scope="col">Section</th><th scope="col">Questions</th><th scope="col">Marks</th></tr></thead><tbody>'+rows+'</tbody></table>'
    : '<p>Syllabus and pattern are unavailable for this exam.</p>';
-  examDetailsContent.innerHTML=(details.mockAccess?'<h2>Practice Mock Details</h2>':'<h2>Exam Notification</h2>')+examNotificationMarkup(details)+
-    '<h2>Syllabus and Exam Pattern</h2>'+pattern;
+  const category=document.getElementById('examCategoryTitle').textContent;
+  const isDsc=category==='AP DSC SA'||category==='AP DSC SGT';
+  const notificationTitle=details.mockAccess&&!isDsc?'Practice Mock Details':'Exam Notification';
+  const patternTitle=isDsc?'Selected Exam Syllabus and Pattern':'Syllabus and Exam Pattern';
+  examDetailsContent.innerHTML='<h2>'+notificationTitle+'</h2>'+examNotificationMarkup(details,category)+
+    '<h2>'+patternTitle+'</h2>'+pattern;
  }catch(error){
   if(!request.signal.aborted)examDetailsContent.textContent=error.message;
  }
