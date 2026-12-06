@@ -48,6 +48,13 @@ function renderQuestion(row) {
     card.append(choices);
     if (row.selected === null) card.append(node('p', 'You skipped this question.'));
     if (!row.correctAnswer) card.append(node('p', 'The answer key is unavailable for this question.'));
+    if (row.status === 'wrong' && row.correctAnswer) {
+        const index = labels.indexOf(row.correctAnswer);
+        const answer = row.optionTranslations.te?.[index] || row.options[index];
+        const correct = node('p', `సరైన జవాబు: ${row.correctAnswer}${answer ? ' — ' + answer : ''}`, 'review-text');
+        correct.lang = 'te';
+        card.append(correct);
+    }
     if (row.explanationTe) {
         const explanation = node('div', '', 'review-explanation');
         explanation.lang = 'te';

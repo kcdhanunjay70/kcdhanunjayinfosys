@@ -18,7 +18,7 @@ import nodemailer from 'nodemailer';
 import {buildResultEmail} from './result-notifications.js';
 import {registerPasswordRecovery} from './password-recovery.js';
 import {buildExamReview,getOwnedExamReview} from './exam-review.js';
-import {addGroupIIMock01Feedback,groupIIMock01Id} from './group-ii-mock-01-review.js';
+import {addTeluguAnswerFeedback} from './telugu-answer-feedback.js';
 
 const {MONGODB_URI,JWT_SECRET,ADMIN_EMAIL,ADMIN_PASSWORD,PORT=3000}=process.env;
 if(!MONGODB_URI || !JWT_SECRET || JWT_SECRET.length<32) throw Error('Set MONGODB_URI and JWT_SECRET (32+ characters)');
@@ -565,6 +565,8 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
     optionTranslations: Object.fromEntries(['en','te','hi'].map(k => [k, b.optionTranslations?.[k] ?? (k === 'en' ? options : ['a','b','c','d'].map(letter => b['option_' + letter + '_' + k]))]).filter(([k,v]) => Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'string' && x.trim())).map(([k,v]) => [k, v.map(clean)])),
     correct_answer: answer,
     explanation: typeof b.explanation === 'string' ? b.explanation.trim() : '',
+    ...(typeof (b.explanationTe ?? b.explanation_te) === 'string' &&
+      clean(b.explanationTe ?? b.explanation_te) && {explanationTe: clean(b.explanationTe ?? b.explanation_te)}),
     marks: halfMark ? 0.5 : marks,
     questionImages,
     optionImages,
@@ -813,7 +815,7 @@ const syllabusLabels={
   'Exam content':{te:'పరీక్ష విషయవస్తువు',hi:'परीक्षा विषयवस्तु'},
 };
 
-function examSyllabus(exam,questions){
+function examSyllabus(exam,questions,scoring){
   const title=clean(exam.title).replace(/[–—-]/g,' ').replace(/\s+/g,' ');
   let fallback=clean(exam.subject)||'Exam content';
   if(/^(?:AP )?DSC.*\b(?:SA|School Assistants?)\s+Mathematics\b/i.test(title))fallback='Mathematics';
@@ -855,7 +857,13 @@ function examSyllabus(exam,questions){
       }
     }
     row.questions++;
-    row.marks+=Number(q.marks)>0?Number(q.marks):1;
+    const marks=Number(q.marks)>0?Number(q.marks):1;
+    row.marks+=marks;
+    if(scoring){
+      const answer=scoring.answers[q.id];
+      const awarded=/^[A-D]$/.test(answer||'') ? (answer===q.correct_answer ? marks : -scoring.wrongAnswerPenalty) : 0;
+      row.score=(row.score ?? 0)+awarded;
+    }
   }
   return {sections:[...rows.values()],totalMarks:[...rows.values()].reduce((sum,row)=>sum+row.marks,0)};
 }
@@ -1047,7 +1055,13 @@ const maximumMarks = qs.reduce(
   const review = buildExamReview(qs.map(q => exam.id === LEGACY_FREE_EXAM_ID
     ? {...q,...(ARE_TRANSLATIONS[q.question]||{})}
     : q), answers, wrongAnswerPenalty);
-  const sectionScores = exam.id === groupIIMock01Id ? addGroupIIMock01Feedback(review, qs, wrongAnswerPenalty) : [];
+  addTeluguAnswerFeedback(review, qs);
+  const sectionScores = examSyllabus(paper.exam, qs, {answers,wrongAnswerPenalty}).sections.map(row => ({
+    title: row.title,
+    translations: row.translations,
+    score: Number(row.score.toFixed(2)),
+    total: row.marks,
+  }));
   const result = {
     id: id(),
     attempt_id: s.id,
