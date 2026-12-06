@@ -475,7 +475,7 @@ function normalizeHeadingTranslations(value) {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
-function normalizeQuestion(b, examId, halfMark = false) {
+function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false) {
   const opts = Array.isArray(b.options)
     ? b.options
     : [b.option_a, b.option_b, b.option_c, b.option_d];
@@ -524,9 +524,13 @@ function normalizeQuestion(b, examId, halfMark = false) {
   }
 
   const validWholeMarks = Number.isInteger(marks) && marks >= 1 && marks <= 100;
-  if (!validWholeMarks && !(halfMark && marks === 0.5)) {
+  const validBankMarks = weightedBankMarks && (marks === 0.5 || marks === 1.25);
+  if (!validWholeMarks && !(halfMark && marks === 0.5) && !validBankMarks) {
     throw Object.assign(
-      new Error(halfMark ? 'Question marks must be 0.5 or a whole number from 1 to 100' : 'Question marks must be a whole number from 1 to 100'),
+      new Error(weightedBankMarks
+        ? 'Question marks must be 0.5, 1.25 or a whole number from 1 to 100'
+        : halfMark ? 'Question marks must be 0.5 or a whole number from 1 to 100'
+        : 'Question marks must be a whole number from 1 to 100'),
       { status: 400 }
     );
   }
@@ -579,8 +583,9 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
 );
 const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
+const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
-  const normalized=normalizeQuestion(q,examId,halfMark);
+  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks);
 
   for(const lang of ['te','hi']){
     const questionText=q.questionTranslations?.[lang] ?? q['question_'+lang];
