@@ -102,7 +102,7 @@ async function loadReview() {
     const { result } = data;
     const { counts, rows } = result.review;
     const available = Object.entries(languageLabels).filter(([lang]) => lang === 'en' ||
-        rows.some(row => row.questionTranslations[lang] || row.optionTranslations[lang]));
+        rows.some(row => row.questionTranslations[lang] || row.optionTranslations[lang] || row.explanationTranslations?.[lang]));
     available.forEach(([lang, label]) => language.add(new Option(label, lang)));
     byId('reviewLanguageControl').hidden = available.length < 2;
     byId('reviewTitle').textContent = result.exam;
