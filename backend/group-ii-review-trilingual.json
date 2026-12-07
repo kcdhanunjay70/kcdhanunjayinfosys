@@ -2398,5 +2398,1235 @@
       "hi": "3 बजे सुइयों में तीन खाने का अंतर है: 3 × 30° = 90°।",
       "te": "3 గంటలకు ముళ్ల మధ్య మూడు భాగాలు ఉన్నాయి: 3 × 30° = 90°."
     }
+  },
+  "Which type of archaeological evidence is particularly useful for reconstructing Harappan systems of weights and measures?": {
+    "answer": "Standardised stone weights",
+    "translations": {
+      "en": "Standardised stone weights recur in fixed ratios at Harappan sites, revealing a shared system for measuring goods.",
+      "hi": "हड़प्पा स्थलों पर मानकीकृत पत्थर के बाट निश्चित अनुपात में मिले हैं। इनसे वस्तुओं को तौलने की साझा पद्धति का पता चलता है।",
+      "te": "హరప్పా స్థలాల్లో నిర్ణీత నిష్పత్తుల్లో ప్రామాణిక రాతి తూకాలు దొరికాయి. వస్తువులను తూచేందుకు ఉమ్మడి పద్ధతి ఉండేదని ఇవి చూపుతాయి."
+    }
+  },
+  "What marks the beginning of the Neolithic in many parts of the Indian subcontinent?": {
+    "answer": "The gradual adoption of farming and animal domestication alongside polished stone tools",
+    "translations": {
+      "en": "Neolithic communities increasingly cultivated crops, domesticated animals and used polished stone tools.",
+      "hi": "नवपाषाण समुदायों ने धीरे-धीरे खेती, पशुपालन और घिसकर चिकने किए गए पत्थर के औजार अपनाए।",
+      "te": "నవశిలాయుగ సమాజాలు క్రమంగా వ్యవసాయం, పశుపోషణ, నునుపు చేసిన రాతి పనిముట్ల వినియోగాన్ని అలవరచుకున్నాయి."
+    }
+  },
+  "Which feature characterises many megalithic sites in peninsular India?": {
+    "answer": "Burial structures marked or made with large stones",
+    "translations": {
+      "en": "Large stones can form the walls or covers of burial chambers, or mark graves from above.",
+      "hi": "बड़े पत्थर कब्र के कक्ष की दीवार या छत बना सकते थे, या ऊपर से दफन स्थल को चिह्नित करते थे।",
+      "te": "పెద్ద రాళ్లు సమాధి గదులకు గోడలుగా, పైకప్పులుగా లేదా సమాధి గుర్తులుగా ఉపయోగపడేవి."
+    }
+  },
+  "What do many early Indian punch-marked coins indicate about the societies that used them?": {
+    "answer": "The use of metal currency in exchange and taxation",
+    "translations": {
+      "en": "Punch-marked metal coins provided recognisable units of value that could circulate in trade and be accepted as payments to the state.",
+      "hi": "आहत धातु मुद्राएँ मूल्य की पहचान योग्य इकाइयाँ थीं, जिनका उपयोग व्यापार और राज्य को भुगतान में हो सकता था।",
+      "te": "ముద్రాంకిత లోహ నాణేలు గుర్తించదగిన విలువ ప్రమాణాలు. వీటిని వర్తక లావాదేవీలకు, ప్రభుత్వానికి చెల్లింపులకు ఉపయోగించేవారు."
+    }
+  },
+  "What distinguishes the Jataka stories in Buddhist literature?": {
+    "answer": "They recount previous lives of the Buddha",
+    "translations": {
+      "en": "Jatakas tell of the Buddha's earlier births as the Bodhisattva, sometimes in animal form.",
+      "hi": "जातक कथाएँ बोधिसत्त्व के रूप में बुद्ध के पूर्व जन्मों का वर्णन करती हैं। कुछ कथाओं में वे पशु के रूप में जन्म लेते हैं।",
+      "te": "జాతక కథలు బోధిసత్వుడిగా బుద్ధుని పూర్వజన్మలను వివరిస్తాయి. కొన్ని కథల్లో ఆయన జంతు రూపంలో జన్మిస్తాడు."
+    }
+  },
+  "What is the subject of many narratives in the Buddhist stupa reliefs of early India?": {
+    "answer": "Episodes from the Buddha's life or past births often represented symbolically",
+    "translations": {
+      "en": "Stupa carvings depict scenes from the Buddha's life and his previous births. Early artists sometimes signalled his presence with symbols such as footprints or an empty throne.",
+      "hi": "स्तूपों की मूर्तिकला में बुद्ध के जीवन और पूर्व जन्मों के प्रसंग हैं। आरंभिक कलाकार कभी पदचिह्न या खाली सिंहासन से उनकी उपस्थिति दर्शाते थे।",
+      "te": "స్తూప శిల్పాల్లో బుద్ధుని జీవిత, పూర్వజన్మ ఘట్టాలు కనిపిస్తాయి. తొలి శిల్పులు కొన్నిసార్లు పాదముద్రలు లేదా ఖాళీ సింహాసనంతో ఆయన ఉనికిని సూచించారు."
+    }
+  },
+  "What purpose did inscriptions recording tank and canal endowments often serve in pre-modern South India?": {
+    "answer": "Documenting rights, obligations and support for irrigation works",
+    "translations": {
+      "en": "An inscription could record who funded a tank or canal, who could use its water and who was responsible for maintaining it.",
+      "hi": "अभिलेख में दर्ज किया जा सकता था कि तालाब या नहर के लिए धन किसने दिया, पानी के उपयोग का अधिकार किसे था और रखरखाव किसकी जिम्मेदारी थी।",
+      "te": "చెరువు లేదా కాలువకు నిధులు ఎవరు ఇచ్చారు, నీటిని ఎవరు వాడవచ్చు, నిర్వహణ బాధ్యత ఎవరిది వంటి వివరాలను శాసనాలు నమోదు చేసేవి."
+    }
+  },
+  "Who was known by the title Mamalla and is associated with the port settlement of Mamallapuram?": {
+    "answer": "Narasimhavarman I",
+    "translations": {
+      "en": "Mamalla was a title of the Pallava king Narasimhavarman I and is reflected in the port town's name.",
+      "hi": "मामल्ल पल्लव राजा नरसिंहवर्मन प्रथम की उपाधि थी, जिससे बंदरगाह नगर का नाम जुड़ा है।",
+      "te": "మామల్ల అనేది పల్లవ రాజు మొదటి నరసింహవర్మ బిరుదు. ఓడరేవు పట్టణమైన మామల్లపురం పేరు ఆ బిరుదుతో ముడిపడి ఉంది."
+    }
+  },
+  "Which Pallava ruler is associated with the early rock-cut Mandagapattu temple inscription?": {
+    "answer": "Mahendravarman I",
+    "translations": {
+      "en": "The Mandagapattu inscription uses the royal title Vichitrachitta, associated with Mahendravarman I, and describes a shrine built without brick, timber, metal or mortar.",
+      "hi": "मंडगपट्टु अभिलेख में महेंद्रवर्मन प्रथम की उपाधि विचित्रचित्त मिलती है। इसमें ईंट, लकड़ी, धातु या गारे के बिना बने मंदिर का उल्लेख है।",
+      "te": "మండగపట్టు శాసనంలో మొదటి మహేంద్రవర్మ బిరుదైన విచిత్రచిత్త కనిపిస్తుంది. ఇటుక, కలప, లోహం, సున్నం వాడకుండా నిర్మించిన ఆలయాన్ని అది వివరిస్తుంది."
+    }
+  },
+  "Which historical dynasty included the rulers Ganapati Deva and Prataparudra?": {
+    "answer": "Kakatiyas",
+    "translations": {
+      "en": "Ganapati Deva extended Kakatiya power. Prataparudra later ruled from their capital at Warangal.",
+      "hi": "गणपति देव ने काकतीय सत्ता का विस्तार किया। बाद में प्रतापरुद्र ने उनकी राजधानी वारंगल से शासन किया।",
+      "te": "గణపతిదేవుడు కాకతీయుల రాజ్యాన్ని విస్తరించాడు. తరువాత ప్రతాపరుద్రుడు వారి రాజధాని ఓరుగల్లు నుంచి పాలించాడు."
+    }
+  },
+  "Which historical state rose around the Tungabhadra after the founding traditionally ascribed to Harihara and Bukka?": {
+    "answer": "Vijayanagara",
+    "translations": {
+      "en": "Harihara and Bukka established the kingdom that grew around its capital on the Tungabhadra at present-day Hampi.",
+      "hi": "हरिहर और बुक्का ने उस राज्य की स्थापना की जिसकी राजधानी तुंगभद्रा के किनारे आज के हम्पी में विकसित हुई।",
+      "te": "హరిహరుడు, బుక్కరాయుడు స్థాపించిన రాజ్యం తుంగభద్ర ఒడ్డున నేటి హంపి వద్ద రాజధాని చుట్టూ విస్తరించింది."
+    }
+  },
+  "Which literary work by Krishnadevaraya is composed in Telugu and includes political advice to rulers?": {
+    "answer": "Amuktamalyada",
+    "translations": {
+      "en": "In the Telugu poem Amuktamalyada, Krishnadevaraya tells the story of Andal and includes advice on kingship.",
+      "hi": "कृष्णदेवराय के तेलुगु काव्य आमुक्तमाल्यदा में आंडाल की कथा और राजधर्म पर सलाह दोनों मिलते हैं।",
+      "te": "శ్రీకృష్ణదేవరాయల తెలుగు కావ్యం ఆముక్తమాల్యదలో ఆండాళ్ కథతో పాటు రాజపాలనకు సంబంధించిన సూచనలు ఉన్నాయి."
+    }
+  },
+  "Which river region is associated with the early historical town of Dhanyakataka in Andhra?": {
+    "answer": "Lower Krishna valley",
+    "translations": {
+      "en": "Dhanyakataka is associated with the Amaravati–Dharanikota area in the lower Krishna valley.",
+      "hi": "धान्यकटक का संबंध कृष्णा नदी की निचली घाटी के अमरावती–धरणीकोटा क्षेत्र से है।",
+      "te": "ధాన్యకటకం దిగువ కృష్ణా లోయలోని అమరావతి–ధరణికోట ప్రాంతంతో ముడిపడి ఉంది."
+    }
+  },
+  "Which ruler of the Qutb Shahi dynasty founded the city of Hyderabad?": {
+    "answer": "Muhammad Quli Qutb Shah",
+    "translations": {
+      "en": "Muhammad Quli Qutb Shah founded Hyderabad in 1591 and built the Charminar near the centre of the new city.",
+      "hi": "मुहम्मद कुली कुतुब शाह ने 1591 में हैदराबाद बसाया और नए नगर के केंद्र के पास चारमीनार बनवाई।",
+      "te": "ముహమ్మద్ కులీ కుతుబ్ షా 1591లో హైదరాబాద్‌ను స్థాపించి, కొత్త నగర కేంద్రం సమీపంలో చార్మినార్‌ను నిర్మించాడు."
+    }
+  },
+  "Which Deccan event allowed the Mughal empire under Aurangzeb to absorb the Qutb Shahi kingdom?": {
+    "answer": "The capture of Golconda in 1687",
+    "translations": {
+      "en": "Aurangzeb captured Golconda in 1687, ending Qutb Shahi rule and annexing the kingdom to the Mughal Empire.",
+      "hi": "औरंगजेब ने 1687 में गोलकुंडा जीतकर कुतुब शाही शासन समाप्त किया और राज्य को मुगल साम्राज्य में मिला लिया।",
+      "te": "1687లో ఔరంగజేబు గోల్కొండను స్వాధీనం చేసుకొని కుతుబ్ షాహీ పాలనను ముగించాడు. ఆ రాజ్యం మొఘల్ సామ్రాజ్యంలో కలిసింది."
+    }
+  },
+  "What was the principal purpose of a mansab in Mughal administration?": {
+    "answer": "Assigning a rank tied to position and service obligations",
+    "translations": {
+      "en": "The mansab set an officer's rank. Its sawar component specified the cavalry he was expected to maintain.",
+      "hi": "मनसब अधिकारी का पद निर्धारित करता था। उसके सवार घटक से तय होता था कि वह कितने घुड़सवार रखेगा।",
+      "te": "మన్సబ్ అధికారి హోదాను నిర్ణయించేది. అందులోని సవార్ భాగం అతడు ఎంతమంది అశ్వికులను ఉంచాలో తెలిపేది."
+    }
+  },
+  "Which development followed the Third Battle of Panipat in 1761?": {
+    "answer": "Maratha expansion in northern India suffered a severe setback",
+    "translations": {
+      "en": "Ahmad Shah Abdali defeated the Marathas at Panipat in 1761. Their losses disrupted expansion in northern India.",
+      "hi": "1761 में अहमद शाह अब्दाली ने पानीपत में मराठों को हराया। भारी नुकसान से उत्तर भारत में उनका विस्तार बाधित हुआ।",
+      "te": "1761లో అహ్మద్ షా అబ్దాలీ పానిపట్ వద్ద మరాఠాలను ఓడించాడు. భారీ నష్టాలతో ఉత్తర భారతదేశంలో వారి విస్తరణకు ఆటంకం ఏర్పడింది."
+    }
+  },
+  "What did the 1773 Regulating Act seek to bring under closer oversight?": {
+    "answer": "The East India Company's territorial administration",
+    "translations": {
+      "en": "The 1773 Act brought Company government under closer parliamentary oversight and created the post of Governor-General of Bengal.",
+      "hi": "1773 के अधिनियम ने कंपनी के शासन पर संसदीय निगरानी बढ़ाई और बंगाल के गवर्नर-जनरल का पद बनाया।",
+      "te": "1773 చట్టం కంపెనీ పాలనపై బ్రిటిష్ పార్లమెంటు పర్యవేక్షణ పెంచి, బెంగాల్ గవర్నర్ జనరల్ పదవిని ఏర్పాటు చేసింది."
+    }
+  },
+  "What key change did the Charter Act of 1813 make to most of the East India Company's trade with India?": {
+    "answer": "It opened most Indian trade to other British merchants",
+    "translations": {
+      "en": "The 1813 Act ended the Company's monopoly over most trade with India, while preserving its monopoly over tea and trade with China.",
+      "hi": "1813 के अधिनियम ने भारत के साथ अधिकांश व्यापार पर कंपनी का एकाधिकार समाप्त किया। चाय और चीन के साथ व्यापार पर उसका एकाधिकार जारी रहा।",
+      "te": "1813 చట్టం భారత్‌తో జరిగే అధిక భాగం వాణిజ్యంపై కంపెనీ గుత్తాధిపత్యాన్ని తొలగించింది. టీ, చైనాతో వాణిజ్యంపై దాని గుత్తాధిపత్యం కొనసాగింది."
+    }
+  },
+  "What was a principal demand of the Home Rule Leagues during the First World War?": {
+    "answer": "Self-government for India within the British Empire",
+    "translations": {
+      "en": "The Leagues of Tilak and Annie Besant campaigned for Indian self-government within the British Empire during the First World War.",
+      "hi": "प्रथम विश्व युद्ध के दौरान तिलक और एनी बेसेंट की लीगों ने ब्रिटिश साम्राज्य के भीतर भारत के स्वशासन की माँग की।",
+      "te": "మొదటి ప్రపంచ యుద్ధ సమయంలో తిలక్, అనీ బిసెంట్ లీగ్‌లు బ్రిటిష్ సామ్రాజ్యంలో భాగంగానే భారత స్వపరిపాలన కోసం ఉద్యమించాయి."
+    }
+  },
+  "Which armed revolutionary organisation was founded in North America to challenge British rule in India?": {
+    "answer": "Ghadar Party",
+    "translations": {
+      "en": "Indian expatriates organised the Ghadar Party in North America in 1913 and sought to overthrow British rule by armed revolt.",
+      "hi": "प्रवासी भारतीयों ने 1913 में उत्तरी अमेरिका में गदर पार्टी बनाई और सशस्त्र विद्रोह से ब्रिटिश शासन समाप्त करने का लक्ष्य रखा।",
+      "te": "ప్రవాస భారతీయులు 1913లో ఉత్తర అమెరికాలో గదర్ పార్టీని స్థాపించారు. సాయుధ తిరుగుబాటుతో బ్రిటిష్ పాలనను అంతం చేయడం వారి లక్ష్యం."
+    }
+  },
+  "Which formation was led by Subhas Chandra Bose in Southeast Asia during the Second World War?": {
+    "answer": "Indian National Army",
+    "translations": {
+      "en": "Bose took leadership of the Indian National Army in Southeast Asia in 1943 and reorganised it as part of the fight for independence.",
+      "hi": "बोस ने 1943 में दक्षिण-पूर्व एशिया में आजाद हिंद फौज की कमान संभाली और स्वतंत्रता संघर्ष के लिए उसका पुनर्गठन किया।",
+      "te": "బోస్ 1943లో ఆగ్నేయాసియాలో భారత జాతీయ సైన్యం నాయకత్వం చేపట్టి, స్వాతంత్ర్య పోరాటం కోసం దాన్ని పునర్వ్యవస్థీకరించాడు."
+    }
+  },
+  "Why was the Sri Bagh Pact important in Andhra regional history?": {
+    "answer": "It tried to address concerns between Coastal Andhra and Rayalaseema leaders",
+    "translations": {
+      "en": "The 1937 Sri Bagh Pact addressed regional concerns such as irrigation priorities and the location of public institutions in a future Andhra province.",
+      "hi": "1937 के श्रीबाग समझौते ने भावी आंध्र प्रांत में सिंचाई की प्राथमिकताओं और सार्वजनिक संस्थानों के स्थान जैसे क्षेत्रीय प्रश्नों को संबोधित किया।",
+      "te": "1937 శ్రీబాగ్ ఒప్పందం భావి ఆంధ్ర రాష్ట్రంలో సాగునీటి ప్రాధాన్యాలు, ప్రభుత్వ సంస్థల ఏర్పాటు వంటి ప్రాంతీయ అంశాలను పరిష్కరించేందుకు ప్రయత్నించింది."
+    }
+  },
+  "Which event associated with Potti Sriramulu became a turning point for Andhra statehood in 1952?": {
+    "answer": "His death after a prolonged fast",
+    "translations": {
+      "en": "Sriramulu's death in December 1952 after a prolonged fast intensified demands for a separate Andhra State, formed in 1953.",
+      "hi": "दिसंबर 1952 में लंबे अनशन के बाद श्रीरामुलु की मृत्यु ने अलग आंध्र राज्य की माँग तेज कर दी। राज्य 1953 में बना।",
+      "te": "దీర్ఘ నిరాహార దీక్ష తర్వాత 1952 డిసెంబరులో శ్రీరాములు మరణించడంతో ప్రత్యేక ఆంధ్ర రాష్ట్ర డిమాండ్ తీవ్రమైంది. 1953లో ఆంధ్ర రాష్ట్రం ఏర్పడింది."
+    }
+  },
+  "Which craft associated with Kondapalli is especially known for carved and painted lightweight wooden figures?": {
+    "answer": "Kondapalli toys",
+    "translations": {
+      "en": "Kondapalli artisans traditionally carve figures from lightweight wood and paint them in bright colours.",
+      "hi": "कोंडापल्ली के कारीगर परंपरागत रूप से हल्की लकड़ी से आकृतियाँ तराशकर उन्हें चमकीले रंगों से रंगते हैं।",
+      "te": "కొండపల్లి కళాకారులు సంప్రదాయంగా తేలికైన కలపతో బొమ్మలను చెక్కి, వాటికి ఆకర్షణీయమైన రంగులు వేస్తారు."
+    }
+  },
+  "Which Buddhist body of writing principally sets out monastic rules?": {
+    "answer": "Vinaya Pitaka",
+    "translations": {
+      "en": "The Vinaya Pitaka preserves rules of conduct and procedures for the monastic community of monks and nuns.",
+      "hi": "विनय पिटक में भिक्षुओं और भिक्षुणियों के संघ की आचार-संहिता और प्रक्रियाएँ संकलित हैं।",
+      "te": "వినయ పిటకంలో బౌద్ధ భిక్షువులు, భిక్షుణుల సంఘానికి సంబంధించిన ప్రవర్తనా నియమాలు, విధానాలు ఉన్నాయి."
+    }
+  },
+  "Which writing tradition is associated with the Tevaram hymns?": {
+    "answer": "Tamil Shaiva devotional poetry",
+    "translations": {
+      "en": "The Tevaram contains Tamil hymns addressed to Shiva by the Nayanar saints Appar, Sambandar and Sundarar.",
+      "hi": "तेवारम् में नायनार संत अप्पर, संबंदर और सुंदरर के तमिल शिवभक्ति गीत संकलित हैं।",
+      "te": "తేవారం సంకలనంలో నాయనార్ భక్తులైన అప్పర్, సంబందర్, సుందరర్ రచించిన తమిళ శివభక్తి కీర్తనలు ఉన్నాయి."
+    }
+  },
+  "Which South Indian devotional compendium is associated with the Alvar poet-saints?": {
+    "answer": "Nalayira Divya Prabandham",
+    "translations": {
+      "en": "The Divya Prabandham collects Tamil hymns to Vishnu composed by the Alvar saints.",
+      "hi": "दिव्य प्रबंधम् में आलवार संतों द्वारा रचित विष्णु के तमिल भक्ति गीत संकलित हैं।",
+      "te": "దివ్య ప్రబంధంలో ఆళ్వార్లు రచించిన విష్ణుభక్తి తమిళ పాశురాలు సంకలితమయ్యాయి."
+    }
+  },
+  "Which poet is credited, along with Nannaya and Errana, with completing the Telugu Mahabharata tradition?": {
+    "answer": "Tikkana",
+    "translations": {
+      "en": "Tikkana translated most of the later books of the Mahabharata into Telugu. Errana completed the unfinished part of Nannaya's Aranya Parva.",
+      "hi": "तिक्कना ने महाभारत के अधिकांश बाद के पर्वों का तेलुगु में अनुवाद किया। एर्रना ने नन्नय के अरण्य पर्व का शेष भाग पूरा किया।",
+      "te": "తిక్కన మహాభారతంలోని తరువాతి పర్వాల్లో అధిక భాగాన్ని తెలుగులో రచించాడు. నన్నయ అసంపూర్తిగా వదిలిన అరణ్యపర్వ భాగాన్ని ఎర్రన పూర్తి చేశాడు."
+    }
+  },
+  "Which poet is associated with the Telugu Andhra Mahabhagavatam?": {
+    "answer": "Pothana",
+    "translations": {
+      "en": "Bammera Pothana rendered the Sanskrit Bhagavata Purana into Telugu as the Andhra Mahabhagavatam.",
+      "hi": "बम्मेर पोतना ने संस्कृत भागवत पुराण का तेलुगु रूपांतर आंध्र महाभागवतम् के रूप में किया।",
+      "te": "బమ్మెర పోతన సంస్కృత భాగవత పురాణాన్ని ఆంధ్ర మహాభాగవతంగా తెలుగులో రచించాడు."
+    }
+  },
+  "Which coordinates locate the geographic South Pole?": {
+    "answer": "90° south latitude, with longitude indeterminate",
+    "translations": {
+      "en": "All meridians converge at the South Pole, so latitude is 90° S and there is no unique longitude.",
+      "hi": "दक्षिण ध्रुव पर सभी देशांतर रेखाएँ मिलती हैं। अक्षांश 90° दक्षिण है और कोई एक देशांतर निर्धारित नहीं होता।",
+      "te": "దక్షిణ ధ్రువం వద్ద అన్ని రేఖాంశాలు కలుస్తాయి. అక్షాంశం 90° దక్షిణం కాగా, ఒక నిర్దిష్ట రేఖాంశం ఉండదు."
+    }
+  },
+  "Why do glacial valleys sometimes contain hanging valleys?": {
+    "answer": "A smaller tributary glacier erodes less deeply than the main glacier",
+    "translations": {
+      "en": "A large glacier cuts a deeper valley than its smaller tributary. After the ice retreats, the tributary valley remains above the main valley floor.",
+      "hi": "मुख्य हिमनद सहायक हिमनद से अधिक गहरी घाटी काटता है। बर्फ हटने पर सहायक घाटी मुख्य घाटी के तल से ऊपर रह जाती है।",
+      "te": "ప్రధాన హిమానీనదం ఉప హిమానీనదం కంటే లోతైన లోయను కోస్తుంది. మంచు వెనక్కి తగ్గాక ఉపలోయ ప్రధాన లోయ అడుగు కంటే ఎత్తులో మిగులుతుంది."
+    }
+  },
+  "Which type of mountain commonly forms as volcanic material accumulates around a vent?": {
+    "answer": "A volcanic cone",
+    "translations": {
+      "en": "Successive eruptions pile lava or ash around the vent, building a cone.",
+      "hi": "बार-बार के उद्गार से मुख के चारों ओर लावा या राख जमा होकर शंकु बनाती है।",
+      "te": "వరుస విస్ఫోటనాల్లో అగ్నిముఖం చుట్టూ లావా లేదా బూడిద పేరుకుని శంకువు ఏర్పడుతుంది."
+    }
+  },
+  "Why does a windward snowfall zone affect downstream water supply after winter?": {
+    "answer": "Stored snow can release meltwater as temperatures rise",
+    "translations": {
+      "en": "Snow accumulated in winter stores water. Warming melts it and feeds streams downstream.",
+      "hi": "सर्दियों में जमी बर्फ जल का भंडार बनती है। तापमान बढ़ने पर उसका पिघला पानी निचली धाराओं में पहुँचता है।",
+      "te": "శీతాకాలంలో పేరుకున్న మంచు నీటిని నిల్వ చేస్తుంది. ఉష్ణోగ్రత పెరిగాక అది కరిగి దిగువ ప్రవాహాలకు చేరుతుంది."
+    }
+  },
+  "What is the evidence for an outer core that is liquid?": {
+    "answer": "Direct S waves do not propagate through the outer core",
+    "translations": {
+      "en": "S waves need a medium that resists shear. Liquid does not sustain such waves, so direct S waves do not pass through the outer core.",
+      "hi": "एस तरंगों के लिए अपरूपण का प्रतिरोध करने वाला माध्यम चाहिए। तरल ऐसा प्रतिरोध नहीं देता, इसलिए सीधी एस तरंगें बाहरी क्रोड से नहीं गुजरतीं।",
+      "te": "ఎస్ తరంగాలు ప్రయాణించాలంటే మాధ్యమం కర్తన ఒత్తిడిని తట్టుకోవాలి. ద్రవానికి ఆ సామర్థ్యం లేకపోవడంతో ప్రత్యక్ష ఎస్ తరంగాలు బాహ్య కేంద్రకం గుండా వెళ్లవు."
+    }
+  },
+  "How does a differential erosion landform develop?": {
+    "answer": "Rocks of different resistance erode at different rates",
+    "translations": {
+      "en": "Less resistant rock wears away faster, leaving more resistant rock standing in relief.",
+      "hi": "कम प्रतिरोधी चट्टान जल्दी घिसती है और अधिक प्रतिरोधी चट्टान उभरी रह जाती है।",
+      "te": "తక్కువ నిరోధకత గల శిల త్వరగా అరిగిపోతుంది. ఎక్కువ నిరోధకత గల శిల ఎత్తుగా మిగులుతుంది."
+    }
+  },
+  "Under otherwise similar conditions, which particle generally settles most slowly in still freshwater?": {
+    "answer": "Clay",
+    "translations": {
+      "en": "Clay particles are very fine and have a lower settling speed than larger particles such as sand.",
+      "hi": "मिट्टी के चिकने कण बहुत बारीक होते हैं, इसलिए वे रेत जैसे बड़े कणों से धीरे बैठते हैं।",
+      "te": "బంకమట్టి కణాలు అతి సూక్ష్మంగా ఉంటాయి. అందువల్ల ఇసుక వంటి పెద్ద కణాల కంటే నెమ్మదిగా అడుగుకు చేరుతాయి."
+    }
+  },
+  "Why can a river carry dissolved material even when it is carrying little sand?": {
+    "answer": "Dissolved substances move with the water without the force required to lift sand grains",
+    "translations": {
+      "en": "Dissolved ions travel with the flowing water. Sand grains move only when the flow can lift or roll them.",
+      "hi": "घुले आयन बहते पानी के साथ चलते हैं। रेत के कण तभी चलते हैं जब प्रवाह उन्हें उठा या लुढ़का सके।",
+      "te": "కరిగిన అయాన్లు నీటి ప్రవాహంతో పాటు వెళ్తాయి. ఇసుక కణాలను పైకి లేపడానికి లేదా దొర్లించడానికి తగిన ప్రవాహబలం అవసరం."
+    }
+  },
+  "What can a river's discharge-duration curve show?": {
+    "answer": "The share of time that a given discharge is equalled or exceeded",
+    "translations": {
+      "en": "A flow-duration curve ranks observed flow rates and gives the percentage of time a selected rate is met or exceeded.",
+      "hi": "प्रवाह-अवधि वक्र प्रेक्षित प्रवाह दरों को क्रम देता है और बताता है कि चुनी हुई दर कितने प्रतिशत समय बराबर रही या पार हुई।",
+      "te": "ప్రవాహ వ్యవధి వక్రం నమోదైన ప్రవాహ రేట్లను క్రమంలో ఉంచుతుంది. ఎంచుకున్న రేటు ఎంత శాతం కాలం నమోదైందో లేదా మించిందో చూపుతుంది."
+    }
+  },
+  "How can vegetated riparian strips reduce sediment entry to a river?": {
+    "answer": "They slow and filter surface runoff near the bank",
+    "translations": {
+      "en": "Bank vegetation slows runoff, allowing suspended soil to settle before the water reaches the channel.",
+      "hi": "तट की वनस्पति सतही बहाव धीमा करती है। इससे नदी में प्रवेश से पहले मिट्टी के कण बैठ जाते हैं।",
+      "te": "నదీతీర వృక్షాలు ఉపరితల ప్రవాహాన్ని నెమ్మదింపజేస్తాయి. దాంతో నీరు నదిలో చేరే ముందే మట్టి కణాలు అడుగుకు చేరుతాయి."
+    }
+  },
+  "Which condition is associated with a losing stream?": {
+    "answer": "Water seeps from the stream into the underlying groundwater system",
+    "translations": {
+      "en": "A losing stream recharges the ground below it as water infiltrates through its bed.",
+      "hi": "जल खोने वाली धारा के तल से पानी रिसकर नीचे के भूजल का पुनर्भरण करता है।",
+      "te": "నీటిని కోల్పోయే ప్రవాహంలో నీరు ప్రవాహపు అడుగు గుండా ఇంకి దిగువ భూగర్భజలాన్ని భర్తీ చేస్తుంది."
+    }
+  },
+  "What does the term artesian mean when describing confined groundwater?": {
+    "answer": "Water can rise above the top of its aquifer under pressure",
+    "translations": {
+      "en": "Water in a confined aquifer is under pressure. A well tapping it lets the water rise above the aquifer roof.",
+      "hi": "परिरुद्ध जलभृत में जल दबाव में रहता है। कुआँ खोलने पर जल जलभृत की ऊपरी सीमा से ऊपर उठता है।",
+      "te": "ఆవృత జలధారలో నీరు ఒత్తిడిలో ఉంటుంది. బావి తవ్వితే నీరు జలధార పై సరిహద్దు కంటే ఎత్తుకు చేరుతుంది."
+    }
+  },
+  "What shows that two climate stations have different annual temperature ranges?": {
+    "answer": "The difference between the warmest and coldest monthly mean is unequal",
+    "translations": {
+      "en": "For each station, subtract the coldest monthly mean from the warmest monthly mean. Unequal results indicate different annual ranges.",
+      "hi": "हर केंद्र के सबसे गर्म महीने के औसत से सबसे ठंडे महीने का औसत घटाएँ। अलग परिणाम अलग वार्षिक तापांतर बताते हैं।",
+      "te": "ప్రతి కేంద్రంలో అత్యధిక నెలవారీ సగటు ఉష్ణోగ్రత నుంచి అత్యల్ప సగటును తీసివేయాలి. ఫలితాలు వేరైతే వార్షిక ఉష్ణోగ్రత వ్యాప్తులు వేరు."
+    }
+  },
+  "Why do large lakes moderate temperatures of some nearby towns?": {
+    "answer": "Water heats and cools more slowly than land",
+    "translations": {
+      "en": "Lakes warm and cool slowly, releasing heat during cooler periods and absorbing it during warmer ones.",
+      "hi": "झीलें धीरे गर्म और ठंडी होती हैं। वे ठंडे समय में ऊष्मा छोड़ती हैं और गर्म समय में उसे सोखती हैं।",
+      "te": "సరస్సులు నెమ్మదిగా వేడెక్కి, నెమ్మదిగా చల్లబడతాయి. చల్లని కాలంలో వేడిని విడుదల చేసి, వేడి కాలంలో గ్రహిస్తాయి."
+    }
+  },
+  "Which weather observation does the Beaufort scale primarily describe?": {
+    "answer": "Wind force inferred from observed effects",
+    "translations": {
+      "en": "Beaufort categories estimate wind strength from effects such as moving branches or waves on the sea.",
+      "hi": "ब्यूफोर्ट श्रेणियाँ हिलती शाखाओं या समुद्री लहरों जैसे प्रभावों से हवा की ताकत का अनुमान लगाती हैं।",
+      "te": "కొమ్మల కదలిక, సముద్ర అలల వంటి ప్రభావాలను బట్టి బ్యూఫోర్ట్ శ్రేణులు గాలి బలాన్ని అంచనా వేస్తాయి."
+    }
+  },
+  "Which feature commonly develops where a warm and cold air mass meet?": {
+    "answer": "A weather front",
+    "translations": {
+      "en": "The boundary separating warm and cold air masses is a weather front.",
+      "hi": "गर्म और ठंडी वायु राशियों को अलग करने वाली सीमा मौसम वाताग्र कहलाती है।",
+      "te": "వెచ్చని, చల్లని వాయురాశులను వేరుచేసే సరిహద్దును వాతావరణ వాతాగ్రం అంటారు."
+    }
+  },
+  "Why are sun-synchronous satellites useful when comparing land cover over time?": {
+    "answer": "They observe a location at roughly the same local solar time on successive passes",
+    "translations": {
+      "en": "A sun-synchronous orbit images an area at nearly the same local solar time, giving comparable lighting on repeat passes.",
+      "hi": "सूर्य-समकालिक कक्षा किसी इलाके को लगभग समान स्थानीय सौर समय पर देखती है। इससे बाद की तस्वीरों में प्रकाश की स्थिति तुलनीय रहती है।",
+      "te": "సూర్య సమకాలిక కక్ష్య ఒక ప్రాంతాన్ని దాదాపు ఒకే స్థానిక సౌర సమయానికి చిత్రీకరిస్తుంది. తదుపరి చిత్రాల్లో వెలుతురు పరిస్థితులు పోల్చదగినవిగా ఉంటాయి."
+    }
+  },
+  "Which satellite data type can usually image the surface through cloud cover and at night?": {
+    "answer": "Synthetic aperture radar",
+    "translations": {
+      "en": "Synthetic aperture radar transmits microwaves and measures their echoes. It supplies its own illumination and usually works through clouds.",
+      "hi": "संश्लेषित एपर्चर रडार सूक्ष्मतरंगें भेजकर उनकी प्रतिध्वनि मापता है। इसे सूर्य के प्रकाश की जरूरत नहीं होती और यह प्रायः बादलों के पार काम करता है।",
+      "te": "సింథటిక్ అపర్చర్ రాడార్ సూక్ష్మతరంగాలను పంపి ప్రతిధ్వనిని కొలుస్తుంది. సూర్యకాంతి అవసరం లేకుండా, సాధారణంగా మేఘాల గుండా పనిచేస్తుంది."
+    }
+  },
+  "Which indicator best highlights fragmentation of a habitat from a new transport corridor?": {
+    "answer": "More isolated patches and less continuity between them",
+    "translations": {
+      "en": "A road can divide continuous habitat into separate patches and restrict animal movement between them.",
+      "hi": "सड़क जुड़े हुए आवास को अलग-अलग खंडों में बाँट सकती है और उनके बीच जीवों की आवाजाही सीमित कर सकती है।",
+      "te": "రహదారి ఒకే ఆవాసాన్ని విడివిడి భాగాలుగా విభజించి, వాటి మధ్య జీవుల సంచారాన్ని పరిమితం చేయగలదు."
+    }
+  },
+  "What makes an intercropping system more resilient than a single crop under some local conditions?": {
+    "answer": "Different crops can use resources differently and respond differently to shocks",
+    "translations": {
+      "en": "Different crops may draw water and nutrients from different soil layers or respond differently to drought and pests, spreading the risk of crop loss.",
+      "hi": "अलग फसलें मिट्टी की अलग परतों से पानी और पोषक तत्त्व ले सकती हैं या सूखे और कीटों से अलग तरह प्रभावित होती हैं। इससे कुल नुकसान का जोखिम घटता है।",
+      "te": "వేర్వేరు పంటలు వేర్వేరు నేల పొరల నుంచి నీరు, పోషకాలు తీసుకోవచ్చు. కరువు, చీడల ప్రభావం కూడా వాటిపై భిన్నంగా ఉండటంతో పంట నష్టం ముప్పు తగ్గుతుంది."
+    }
+  },
+  "Which adaptation can improve resilience to dry spells in an Andhra rainfed district?": {
+    "answer": "Conserving soil moisture and choosing drought-tolerant varieties",
+    "translations": {
+      "en": "Moisture conservation keeps water available longer, and drought-tolerant varieties can withstand longer gaps between rains.",
+      "hi": "नमी संरक्षण से पानी अधिक समय उपलब्ध रहता है और सूखा-सहिष्णु किस्में बारिश के लंबे अंतराल सह सकती हैं।",
+      "te": "నేల తేమ సంరక్షణ వల్ల నీరు ఎక్కువకాలం అందుతుంది. కరువును తట్టుకునే రకాలు వర్షాల మధ్య ఎక్కువ విరామాన్ని భరిస్తాయి."
+    }
+  },
+  "What would a contour line crossing a river valley usually do on a topographic map?": {
+    "answer": "Form a V whose apex points upstream",
+    "translations": {
+      "en": "On a contour map, the line bends toward the higher ground where it crosses a valley floor, so the V points upstream.",
+      "hi": "घाटी के तल को पार करते समय समोच्च रेखा ऊँचाई की ओर मुड़ती है, इसलिए V का सिरा नदी के उद्गम की दिशा में होता है।",
+      "te": "లోయను దాటే సమోన్నతి రేఖ ఎత్తు ఉన్న వైపుకు వంగుతుంది. కాబట్టి V మొన ప్రవాహానికి ఎగువ దిశను చూపుతుంది."
+    }
+  },
+  "What makes a large-scale map useful for planning a village road alignment?": {
+    "answer": "It shows a smaller area in greater detail",
+    "translations": {
+      "en": "A large-scale map allocates more map space to each unit of ground, so it can show local slopes, buildings and field boundaries.",
+      "hi": "बड़े पैमाने के मानचित्र में जमीन की हर इकाई को अधिक जगह मिलती है। इसलिए उसमें स्थानीय ढलान, भवन और खेत की सीमाएँ दिखाई जा सकती हैं।",
+      "te": "పెద్ద స్కేలు పటంలో భూమిపై ఒక్కో ప్రమాణానికి ఎక్కువ స్థలం ఉంటుంది. స్థానిక వాలులు, భవనాలు, పొలాల హద్దులు చూపవచ్చు."
+    }
+  },
+  "Which kind of rock can form when limestone recrystallises under heat and pressure?": {
+    "answer": "Marble",
+    "translations": {
+      "en": "Heat and pressure recrystallise the calcite in limestone, producing marble.",
+      "hi": "ऊष्मा और दबाव चूना पत्थर के कैल्साइट को फिर से क्रिस्टलीकृत करते हैं, जिससे संगमरमर बनता है।",
+      "te": "వేడి, ఒత్తిడితో సున్నపురాయిలోని కాల్సైట్ తిరిగి స్ఫటికీకరించి పాలరాయిగా మారుతుంది."
+    }
+  },
+  "What is the defining contrast between extrusive and intrusive igneous rocks?": {
+    "answer": "Extrusive rocks solidify at or near the surface, while intrusive rocks solidify underground",
+    "translations": {
+      "en": "Extrusive rocks form from lava cooling at or near the surface, whereas intrusive rocks form from magma cooling below it.",
+      "hi": "बहिर्भेदी चट्टानें सतह पर या उसके पास लावा के ठंडा होने से बनती हैं। अंतर्भेदी चट्टानें धरातल के नीचे मैग्मा के ठंडा होने से बनती हैं।",
+      "te": "బాహ్య అగ్నిజ శిలలు ఉపరితలం వద్ద లేదా సమీపంలో లావా చల్లబడటంతో ఏర్పడతాయి. అంతర్భాగ అగ్నిజ శిలలు భూమిలోపల మాగ్మా చల్లబడటంతో ఏర్పడతాయి."
+    }
+  },
+  "How do fractures and pores affect an aquifer's ability to supply a well?": {
+    "answer": "Well yield depends on connected openings that allow groundwater to move",
+    "translations": {
+      "en": "Connected pores and fractures provide pathways for groundwater to reach the well and determine how easily water can be pumped.",
+      "hi": "आपस में जुड़े रंध्र और दरारें भूजल को कुएँ तक पहुँचने का रास्ता देते हैं और जल निकालने की सुगमता निर्धारित करते हैं।",
+      "te": "ఒకదానితో ఒకటి కలిసిన రంధ్రాలు, పగుళ్లు భూగర్భజలం బావికి చేరేందుకు మార్గాలు కల్పిస్తాయి. నీటిని ఎంత సులువుగా తీయగలమో ఇవి నిర్ణయిస్తాయి."
+    }
+  },
+  "Which coastal feature forms where a sand bar connects an offshore island to the mainland?": {
+    "answer": "A tombolo",
+    "translations": {
+      "en": "A tombolo is a deposited sand or gravel ridge that links an offshore island to the mainland.",
+      "hi": "टोम्बोलो रेत या कंकड़ के जमाव से बनी पट्टी है जो तट के पास के द्वीप को मुख्य भूमि से जोड़ती है।",
+      "te": "టాంబోలో అనేది ఇసుక లేదా గులకరాళ్లు పేరుకుపోయి ఏర్పడిన బార. ఇది తీరానికి సమీపంలోని ద్వీపాన్ని ప్రధాన భూభాగానికి కలుపుతుంది."
+    }
+  },
+  "What determines whether the same underwater earthquake will generate a tsunami?": {
+    "answer": "How much and how rapidly it displaces water, often by vertical seafloor movement",
+    "translations": {
+      "en": "A tsunami can form when a quake rapidly moves a large volume of seawater, often by lifting or dropping the seafloor.",
+      "hi": "भूकंप अगर समुद्र तल को उठाकर या धँसाकर बड़ी मात्रा में पानी तेजी से विस्थापित करे, तो सुनामी बन सकती है।",
+      "te": "భూకంపం సముద్రపు అడుగును పైకి లేపడం లేదా కుంగదీయడం ద్వారా పెద్ద మొత్తంలో నీటిని వేగంగా స్థానభ్రంశం చేస్తే సునామీ ఏర్పడవచ్చు."
+    }
+  },
+  "Why do many coral bleaching events coincide with marine heatwaves?": {
+    "answer": "Prolonged heat stress can cause corals to lose their symbiotic algae",
+    "translations": {
+      "en": "Sustained high water temperatures disrupt the partnership between coral and its algae. Loss of the algae exposes the pale coral skeleton.",
+      "hi": "लंबे समय तक ऊँचा जल तापमान प्रवाल और उसके शैवाल का सहजीवन बिगाड़ता है। शैवाल निकलने पर प्रवाल का फीका कंकाल दिखने लगता है।",
+      "te": "నీటి ఉష్ణోగ్రత ఎక్కువకాలం అధికంగా ఉంటే పగడాలు, శైవలాల సహజీవనం దెబ్బతింటుంది. శైవలాలు పోయాక పగడపు తెల్లటి అస్థిపంజరం కనిపిస్తుంది."
+    }
+  },
+  "What scientific term describes an organism transported outside its native range that spreads and harms the receiving ecosystem?": {
+    "answer": "Invasive alien species",
+    "translations": {
+      "en": "An invasive alien species is introduced beyond its native range, then spreads and causes harm in the new ecosystem.",
+      "hi": "आक्रामक विदेशी प्रजाति अपने प्राकृतिक क्षेत्र से बाहर पहुँचकर फैलती है और नए पारिस्थितिकी तंत्र को नुकसान पहुँचाती है।",
+      "te": "స్థానిక పరిధికి బయట ప్రవేశపెట్టబడిన జీవజాతి అక్కడ వ్యాపించి కొత్త పర్యావరణ వ్యవస్థకు హాని చేస్తే దాన్ని ఆక్రమణకారి విదేశీ జాతి అంటారు."
+    }
+  },
+  "Which term describes descent traced through the father's line?": {
+    "answer": "Patrilineal descent",
+    "translations": {
+      "en": "Patrilineal descent traces family membership through the father and his male ancestors.",
+      "hi": "पितृवंशीय वंशानुक्रम में पारिवारिक सदस्यता पिता और उनके पुरुष पूर्वजों की रेखा से तय होती है।",
+      "te": "పితృవంశ పద్ధతిలో కుటుంబ వంశాన్ని తండ్రి, ఆయన పురుష పూర్వీకుల ద్వారా గుర్తిస్తారు."
+    }
+  },
+  "What characterises neolocal residence after marriage?": {
+    "answer": "The couple establishes a separate home",
+    "translations": {
+      "en": "In neolocal residence the newly married couple forms its own household away from both families.",
+      "hi": "नवस्थानीय निवास में विवाहित जोड़ा दोनों परिवारों से अलग अपना घर बसाता है।",
+      "te": "నవస్థానిక నివాసంలో కొత్త దంపతులు ఇరు కుటుంబాలకు వేరుగా తమ సొంత ఇంటిని ఏర్పరచుకుంటారు."
+    }
+  },
+  "Which is an example of intergenerational mobility?": {
+    "answer": "A child enters a different occupational class from their parents",
+    "translations": {
+      "en": "Intergenerational mobility compares social positions across generations, such as a child's occupation with a parent's.",
+      "hi": "अंतरपीढ़ी गतिशीलता अलग पीढ़ियों की सामाजिक स्थितियों की तुलना करती है, जैसे बच्चे और माता-पिता के पेशे की।",
+      "te": "తరాల మధ్య సామాజిక చలనశీలతలో పిల్లల వృత్తిని తల్లిదండ్రుల వృత్తితో పోల్చినట్లు వేర్వేరు తరాల సామాజిక స్థానాలను పోలుస్తారు."
+    }
+  },
+  "Which relationship is based on consanguinity?": {
+    "answer": "A person and their biological brother",
+    "translations": {
+      "en": "Biological siblings share at least one biological parent, so their relationship is based on blood kinship.",
+      "hi": "जैविक भाई-बहन का कम से कम एक जैविक माता या पिता साझा होता है, इसलिए यह रक्त संबंध है।",
+      "te": "జీవసంబంధ తోబుట్టువులకు కనీసం ఒకరు ఉమ్మడి జీవసంబంధ తల్లి లేదా తండ్రి ఉంటారు. అందువల్ల వారి బంధం రక్తసంబంధం."
+    }
+  },
+  "Which term describes a family arrangement in which one man has more than one wife at the same time?": {
+    "answer": "Polygyny",
+    "translations": {
+      "en": "Polygyny is a form of marriage in which one man has multiple wives simultaneously.",
+      "hi": "बहुपत्नी विवाह में एक पुरुष की एक ही समय में एक से अधिक पत्नियाँ होती हैं।",
+      "te": "బహుభార్యత్వంలో ఒక పురుషుడికి ఒకే సమయంలో ఒకరికి మించి భార్యలు ఉంటారు."
+    }
+  },
+  "What is role conflict?": {
+    "answer": "Incompatible demands from two roles held by one person",
+    "translations": {
+      "en": "Role conflict arises when the obligations of two roles clash, such as a work shift overlapping with a caregiving duty.",
+      "hi": "भूमिका संघर्ष में दो भूमिकाओं की जिम्मेदारियाँ टकराती हैं, जैसे काम की पाली और देखभाल का समय एक होना।",
+      "te": "ఉద్యోగ సమయం, కుటుంబ సంరక్షణ సమయం కలిసివచ్చినట్లు రెండు పాత్రల బాధ్యతలు పరస్పరం విరుద్ధంగా ఉన్నప్పుడు పాత్ర సంఘర్షణ వస్తుంది."
+    }
+  },
+  "What distinguishes a stereotype from an observation about one individual?": {
+    "answer": "A stereotype assumes a trait applies broadly to a group",
+    "translations": {
+      "en": "A stereotype generalises a presumed characteristic to members of a group, overlooking individual differences.",
+      "hi": "रूढ़ धारणा किसी माने हुए गुण को पूरे समूह पर लागू करती है और व्यक्तिगत अंतर अनदेखे करती है।",
+      "te": "మూస భావన ఒక ఊహించిన లక్షణాన్ని సమూహ సభ్యులందరికీ వర్తింపజేసి వ్యక్తిగత తేడాలను విస్మరిస్తుంది."
+    }
+  },
+  "What is social stratification?": {
+    "answer": "A structured ranking of groups with unequal access to resources",
+    "translations": {
+      "en": "Stratification is the durable ranking of social groups, which differ in access to wealth, power or other resources.",
+      "hi": "सामाजिक स्तरीकरण समूहों की स्थायी श्रेणीबद्ध व्यवस्था है, जिसमें संपत्ति या सत्ता जैसे संसाधनों तक पहुँच असमान होती है।",
+      "te": "సామాజిక స్తరీకరణ అనేది సమూహాలను స్థిరమైన శ్రేణులుగా విభజించే వ్యవస్థ. సంపద, అధికారం వంటి వనరులకు వాటి ప్రాప్యత అసమానంగా ఉంటుంది."
+    }
+  },
+  "Which example illustrates a primary group?": {
+    "answer": "A close circle of friends with regular personal interaction",
+    "translations": {
+      "en": "Primary groups have close, enduring and personal ties, as in a regular circle of close friends.",
+      "hi": "प्राथमिक समूह में घनिष्ठ, टिकाऊ और व्यक्तिगत संबंध होते हैं, जैसे नियमित रूप से मिलने वाले करीबी मित्र।",
+      "te": "సన్నిహిత మిత్రుల వలయం వంటి ప్రాథమిక సమూహంలో దగ్గరి, దీర్ఘకాలిక వ్యక్తిగత బంధాలు ఉంటాయి."
+    }
+  },
+  "Which situation best illustrates an informal social sanction?": {
+    "answer": "Neighbours express disapproval of repeated queue jumping",
+    "translations": {
+      "en": "Disapproval from neighbours is an informal sanction because social pressure enforces the norm outside official procedures.",
+      "hi": "पड़ोसियों की नाराजगी अनौपचारिक दंड है क्योंकि सामाजिक दबाव किसी आधिकारिक प्रक्रिया के बिना नियम मनवाता है।",
+      "te": "అధికారిక ప్రక్రియ అవసరం లేకుండా సామాజిక ఒత్తిడి ద్వారా నియమాన్ని పాటింపజేయడం వల్ల ఇరుగుపొరుగు అసమ్మతి అనధికారిక ఆంక్ష."
+    }
+  },
+  "What is an achieved status?": {
+    "answer": "A position gained through a person's actions or qualifications",
+    "translations": {
+      "en": "An achieved status is earned through action or qualification, for example by training and becoming a nurse.",
+      "hi": "अर्जित प्रस्थिति कर्म या योग्यता से मिलती है, जैसे प्रशिक्षण लेकर नर्स बनना।",
+      "te": "శిక్షణ పొంది నర్సుగా మారినట్లుగా కృషి లేదా అర్హత ద్వారా లభించే సామాజిక స్థానాన్ని సాధిత హోదా అంటారు."
+    }
+  },
+  "What does a social network approach study?": {
+    "answer": "Relationships connecting people and organisations",
+    "translations": {
+      "en": "Social network analysis examines connections and how information, influence or resources move through them.",
+      "hi": "सामाजिक नेटवर्क विश्लेषण संबंधों और उनसे गुजरने वाली सूचना, प्रभाव या संसाधनों का अध्ययन करता है।",
+      "te": "సామాజిక నెట్‌వర్క్ విశ్లేషణ సంబంధాలను, వాటి ద్వారా సమాచారం, ప్రభావం లేదా వనరులు ఎలా ప్రసరిస్తాయో పరిశీలిస్తుంది."
+    }
+  },
+  "Which term means deliberate exclusion of a community from normal social participation?": {
+    "answer": "Social exclusion",
+    "translations": {
+      "en": "Social exclusion occurs when a group is prevented from participating in ordinary institutions or activities of society.",
+      "hi": "सामाजिक बहिष्करण तब होता है जब किसी समूह को समाज की सामान्य संस्थाओं या गतिविधियों में भाग लेने से रोका जाता है।",
+      "te": "ఒక సమూహాన్ని సమాజంలోని సాధారణ సంస్థల్లో లేదా కార్యకలాపాల్లో పాల్గొనకుండా అడ్డుకోవడం సామాజిక బహిష్కరణ."
+    }
+  },
+  "What does occupational segregation mean?": {
+    "answer": "Groups are concentrated in different jobs",
+    "translations": {
+      "en": "Occupational segregation is an uneven distribution of groups across occupations, with some groups concentrated in particular jobs.",
+      "hi": "व्यावसायिक पृथक्करण में अलग समूह पेशों में असमान रूप से बँटे रहते हैं और कुछ समूह विशेष कामों में केंद्रित होते हैं।",
+      "te": "వృత్తిపరమైన విభజనలో వివిధ సమూహాలు వృత్తుల్లో అసమానంగా ఉంటాయి. కొన్ని సమూహాలు ముఖ్యంగా కొన్ని పనులకే పరిమితమవుతాయి."
+    }
+  },
+  "What does a glass ceiling describe?": {
+    "answer": "Hidden barriers to senior roles",
+    "translations": {
+      "en": "A glass ceiling describes hidden organisational or social obstacles that restrict promotion into senior positions.",
+      "hi": "काँच की छत ऐसी छिपी संस्थागत या सामाजिक बाधाओं को दर्शाती है जो वरिष्ठ पदों पर पदोन्नति रोकती हैं।",
+      "te": "గ్లాస్ సీలింగ్ అనేది ఉన్నత పదవులకు పదోన్నతిని అడ్డుకునే కనిపించని సంస్థాగత లేదా సామాజిక అవరోధాలు."
+    }
+  },
+  "Which is an example of unpaid care work?": {
+    "answer": "Regularly caring for a dependent relative without pay",
+    "translations": {
+      "en": "Helping a dependent relative with daily needs is care work. It is unpaid when the caregiver receives no wages for it.",
+      "hi": "आश्रित रिश्तेदार की दैनिक जरूरतों में मदद करना देखभाल का काम है। देखभालकर्ता को मजदूरी न मिलने पर यह अवैतनिक होता है।",
+      "te": "ఆధారపడిన బంధువు రోజువారీ అవసరాలకు సహాయం చేయడం సంరక్షణ పని. అందుకు వేతనం లభించకపోతే అది వేతనంలేని సంరక్షణ."
+    }
+  },
+  "What does intersectionality draw attention to?": {
+    "answer": "Overlapping social identities can shape disadvantage together",
+    "translations": {
+      "en": "Intersectionality studies how identities such as gender, caste and class interact to shape a person's opportunities or disadvantages.",
+      "hi": "अंतर्संबंधिता देखती है कि लिंग, जाति और वर्ग जैसी पहचानें मिलकर अवसरों या वंचना को कैसे प्रभावित करती हैं।",
+      "te": "లింగం, కులం, వర్గం వంటి గుర్తింపులు పరస్పరం కలిసి వ్యక్తి అవకాశాలను, ప్రతికూలతలను ఎలా ప్రభావితం చేస్తాయో అంతర్విభాగీయత పరిశీలిస్తుంది."
+    }
+  },
+  "What can a confidential reporting channel improve?": {
+    "answer": "Reporting when people fear stigma or retaliation",
+    "translations": {
+      "en": "Confidentiality reduces the risk of public exposure, making it easier for people who fear stigma or retaliation to report problems.",
+      "hi": "गोपनीयता पहचान उजागर होने का जोखिम घटाती है। इससे कलंक या बदले से डरने वाले लोग शिकायत कर सकते हैं।",
+      "te": "గోప్యత వల్ల వివరాలు బహిర్గతమయ్యే ప్రమాదం తగ్గుతుంది. అపకీర్తి లేదా ప్రతీకారానికి భయపడేవారు సమస్యను సులభంగా తెలియజేయగలరు."
+    }
+  },
+  "Which institutional measure improves physical access for wheelchair users?": {
+    "answer": "Step-free entrances",
+    "translations": {
+      "en": "A level or ramped entrance lets wheelchair users enter without having to climb steps.",
+      "hi": "समतल या रैंपयुक्त प्रवेश से व्हीलचेयर उपयोगकर्ता सीढ़ियाँ चढ़े बिना अंदर जा सकते हैं।",
+      "te": "సమతల ప్రవేశద్వారం లేదా ర్యాంపు ఉంటే వీల్‌చైర్ వాడేవారు మెట్లు ఎక్కాల్సిన అవసరం లేకుండా లోపలికి వెళ్లగలరు."
+    }
+  },
+  "What is one benefit of assisted application for an online welfare scheme?": {
+    "answer": "Eligible people with limited digital skills can apply",
+    "translations": {
+      "en": "Assisted application gives eligible people help navigating the online form and submitting their details.",
+      "hi": "सहायता प्राप्त आवेदन में पात्र लोगों को ऑनलाइन फॉर्म समझने और विवरण जमा करने में मदद मिलती है।",
+      "te": "సహాయక దరఖాస్తు ద్వారా అర్హులైనవారికి ఆన్‌లైన్ ఫారం నింపడంలో, వివరాలు సమర్పించడంలో సహాయం లభిస్తుంది."
+    }
+  },
+  "What is an inclusion error in a targeted programme?": {
+    "answer": "A benefit goes to someone ineligible",
+    "translations": {
+      "en": "An inclusion error occurs when a programme enrols or pays a person outside the eligible group.",
+      "hi": "समावेशन त्रुटि तब होती है जब कार्यक्रम किसी अपात्र व्यक्ति का पंजीकरण करता है या उसे लाभ देता है।",
+      "te": "అర్హత లేని వ్యక్తిని పథకంలో నమోదు చేసినా లేదా ప్రయోజనం అందించినా అది చేర్పు లోపం."
+    }
+  },
+  "Why include people who stopped using a service when evaluating it?": {
+    "answer": "They may reveal barriers current users did not face",
+    "translations": {
+      "en": "Former users can explain what made them leave, revealing barriers that a survey of current users might miss.",
+      "hi": "पूर्व उपयोगकर्ता सेवा छोड़ने के कारण बता सकते हैं। इससे वे बाधाएँ सामने आती हैं जो मौजूदा उपयोगकर्ताओं के सर्वेक्षण में छूट सकती हैं।",
+      "te": "సేవ వాడటం ఎందుకు మానేశారో పూర్వ వినియోగదారులు చెప్పగలరు. ప్రస్తుత వినియోగదారుల సర్వేలో కనిపించని అడ్డంకులు అప్పుడు బయటపడతాయి."
+    }
+  },
+  "Which distinction separates targeting from universal provision?": {
+    "answer": "Targeting limits eligibility to specified groups",
+    "translations": {
+      "en": "Targeted provision uses eligibility criteria to select a group. Universal provision covers everyone in the relevant population.",
+      "hi": "लक्षित व्यवस्था पात्रता मानदंडों से समूह चुनती है। सार्वभौम व्यवस्था संबंधित आबादी के सभी लोगों को शामिल करती है।",
+      "te": "లక్షిత సేవలో అర్హత ప్రమాణాల ప్రకారం నిర్దిష్ట సమూహాన్ని ఎంపిక చేస్తారు. సార్వత్రిక సేవ సంబంధిత జనాభాలో అందరికీ అందుతుంది."
+    }
+  },
+  "What does a high maternal mortality ratio point to directly?": {
+    "answer": "More maternal deaths relative to live births",
+    "translations": {
+      "en": "The maternal mortality ratio measures maternal deaths per 100,000 live births. A higher ratio means more such deaths relative to births.",
+      "hi": "मातृ मृत्यु अनुपात प्रति एक लाख जीवित जन्मों पर मातृ मृत्यु मापता है। ऊँचा अनुपात जन्मों की तुलना में अधिक मातृ मृत्यु दर्शाता है।",
+      "te": "మాతృ మరణ నిష్పత్తి ప్రతి లక్ష సజీవ జననాలకు మాతృ మరణాలను కొలుస్తుంది. అధిక నిష్పత్తి అంటే జననాలతో పోలిస్తే మాతృ మరణాలు ఎక్కువ."
+    }
+  },
+  "Which choice supports equal participation in a public meeting?": {
+    "answer": "Offering oral and written ways to send comments",
+    "translations": {
+      "en": "Oral and written channels let people participate even if they cannot comfortably use one of the formats.",
+      "hi": "मौखिक और लिखित विकल्प दोनों होने से वे लोग भी भाग ले सकते हैं जिन्हें किसी एक तरीके का उपयोग करने में कठिनाई है।",
+      "te": "మౌఖికంగా, రాతపూర్వకంగా స్పందించే అవకాశాలు ఉంటే ఒక పద్ధతి ఉపయోగించడంలో ఇబ్బంది ఉన్నవారు కూడా పాల్గొనగలరు."
+    }
+  },
+  "What is a likely effect of portable benefit records for migrant families?": {
+    "answer": "They can more easily continue accessing benefits after moving",
+    "translations": {
+      "en": "Portable records let authorities at the destination verify eligibility and continue benefits after a household moves.",
+      "hi": "पोर्टेबल अभिलेखों से नए स्थान के अधिकारी पात्रता जाँचकर परिवार के स्थानांतरण के बाद भी लाभ जारी रख सकते हैं।",
+      "te": "బదిలీ చేయగల రికార్డుల ద్వారా కుటుంబం వలస వెళ్లిన తర్వాత గమ్యస్థానంలోని అధికారులు అర్హతను ధ్రువీకరించి ప్రయోజనాలు కొనసాగించగలరు."
+    }
+  },
+  "Why may a minority-language helpline improve service access?": {
+    "answer": "It reduces communication barriers",
+    "translations": {
+      "en": "A helpline in a caller's language makes it easier to ask questions, understand eligibility and follow application steps.",
+      "hi": "कॉलर की भाषा में हेल्पलाइन से प्रश्न पूछना, पात्रता समझना और आवेदन के चरणों का पालन करना आसान होता है।",
+      "te": "కాలర్ భాషలో హెల్ప్‌లైన్ ఉంటే ప్రశ్నలు అడగడం, అర్హత తెలుసుకోవడం, దరఖాస్తు దశలను అనుసరించడం సులభమవుతుంది."
+    }
+  },
+  "What does cultural assimilation usually refer to?": {
+    "answer": "A group adopts practices of a dominant culture over time",
+    "translations": {
+      "en": "Cultural assimilation is the gradual adoption of the dominant group's practices, language or customs.",
+      "hi": "सांस्कृतिक आत्मसातीकरण में कोई समूह धीरे-धीरे प्रभुत्वशाली समूह की प्रथाएँ, भाषा या रीति-रिवाज अपनाता है।",
+      "te": "సాంస్కృతిక సమ్మేళనంలో ఒక సమూహం ఆధిపత్య సమూహపు ఆచారాలు, భాష లేదా సంప్రదాయాలను క్రమంగా స్వీకరిస్తుంది."
+    }
+  },
+  "What does a sex ratio of 950 females per 1,000 males describe?": {
+    "answer": "The relative counts of females and males",
+    "translations": {
+      "en": "A sex ratio expresses the female count relative to the male count, scaled here to 1,000 males.",
+      "hi": "लिंगानुपात पुरुषों की तुलना में महिलाओं की संख्या बताता है। यहाँ पुरुषों की संख्या को 1,000 का आधार माना गया है।",
+      "te": "లింగ నిష్పత్తి పురుషుల సంఖ్యతో పోల్చిన స్త్రీల సంఖ్యను తెలుపుతుంది. ఇక్కడ ప్రతి 1,000 మంది పురుషులను ఆధారంగా తీసుకున్నారు."
+    }
+  },
+  "What is one indicator of unequal household internet access by location?": {
+    "answer": "Large gaps in connection rates between comparable localities",
+    "translations": {
+      "en": "Comparing the share of connected households across similar areas reveals whether internet access differs by location.",
+      "hi": "मिलते-जुलते इलाकों में इंटरनेट से जुड़े परिवारों की हिस्सेदारी की तुलना बताती है कि पहुँच स्थान के अनुसार असमान है या नहीं।",
+      "te": "పోల్చదగిన ప్రాంతాల్లో ఇంటర్నెట్ కనెక్షన్ ఉన్న కుటుంబాల శాతాన్ని పోలిస్తే ప్రాంతాన్ని బట్టి ప్రాప్యతలో అసమానత ఉందో తెలుస్తుంది."
+    }
+  },
+  "During the January 2025 visit to Visakhapatnam, the foundation stone was laid for the headquarters of which railway zone?": {
+    "answer": "South Coast Railway",
+    "translations": {
+      "en": "The Visakhapatnam programme included the foundation stone for the South Coast Railway zone headquarters.",
+      "hi": "विशाखापत्तनम के कार्यक्रम में दक्षिण तट रेलवे जोन के मुख्यालय की आधारशिला रखी गई।",
+      "te": "విశాఖపట్నం కార్యక్రమంలో దక్షిణ కోస్తా రైల్వే జోన్ ప్రధాన కార్యాలయానికి శంకుస్థాపన చేశారు."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2091262"
+  },
+  "The Pudimadaka project highlighted during the January 2025 Andhra Pradesh visit was associated with what?": {
+    "answer": "A green hydrogen hub",
+    "translations": {
+      "en": "Pudimadaka was identified as the site of a green hydrogen hub for producing green hydrogen and related products.",
+      "hi": "पुडीमडका को हरित हाइड्रोजन और संबंधित उत्पादों के उत्पादन केंद्र के स्थल के रूप में चुना गया।",
+      "te": "గ్రీన్ హైడ్రోజన్, సంబంధిత ఉత్పత్తుల తయారీ కేంద్రానికి పూడిమడకను ఎంపిక చేశారు."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2091262"
+  },
+  "Under which existing international convention was the BBNJ Agreement concluded?": {
+    "answer": "United Nations Convention on the Law of the Sea",
+    "translations": {
+      "en": "The BBNJ Agreement is an implementing agreement under UNCLOS, the United Nations Convention on the Law of the Sea.",
+      "hi": "बीबीएनजे समझौता समुद्री कानून पर संयुक्त राष्ट्र अभिसमय, यानी अंक्लोस, के तहत कार्यान्वयन समझौता है।",
+      "te": "BBNJ ఒప్పందం సముద్ర చట్టంపై ఐక్యరాజ్యసమితి కన్వెన్షన్ అయిన UNCLOS కింద అమలు ఒప్పందం."
+    },
+    "source": "https://www.un.org/bbnjagreement/en"
+  },
+  "What is the principal geographic scope of the BBNJ marine biodiversity agreement?": {
+    "answer": "Areas beyond national jurisdiction",
+    "translations": {
+      "en": "BBNJ stands for biodiversity beyond national jurisdiction. The agreement covers areas such as the high seas and seabed beyond national jurisdiction.",
+      "hi": "बीबीएनजे राष्ट्रीय अधिकार क्षेत्र से परे जैव विविधता के लिए है। इसमें खुले समुद्र और राष्ट्रीय अधिकार क्षेत्र से बाहर का समुद्र तल शामिल हैं।",
+      "te": "BBNJ అంటే జాతీయ అధికార పరిధికి వెలుపలి జీవవైవిధ్యం. అంతర్జాతీయ జలాలు, జాతీయ అధికార పరిధికి వెలుపలి సముద్రతలం వంటి ప్రాంతాలు ఒప్పంద పరిధిలోకి వస్తాయి."
+    },
+    "source": "https://www.un.org/bbnjagreement/en"
+  },
+  "The flagship 2025 Yoga Sangam in Visakhapatnam took place at which beachfront?": {
+    "answer": "RK Beach",
+    "translations": {
+      "en": "The flagship Yoga Sangam took place on Visakhapatnam's Ramakrishna Beach, commonly called RK Beach.",
+      "hi": "मुख्य योग संगम विशाखापत्तनम के रामकृष्ण बीच पर हुआ, जिसे आरके बीच कहते हैं।",
+      "te": "ప్రధాన యోగా సంగం విశాఖపట్నంలోని రామకృష్ణ బీచ్‌లో జరిగింది. దానినే ఆర్కే బీచ్ అని పిలుస్తారు."
+    },
+    "source": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2138579"
+  },
+  "What HDI value for India for 2025 was reported in the December 2026 PIB factsheet?": {
+    "answer": "0.700",
+    "translations": {
+      "en": "The 2026 Human Development Report's statistical annex lists India's HDI as 0.700 for the data year 2025.",
+      "hi": "मानव विकास रिपोर्ट 2026 की सांख्यिकीय तालिका में आँकड़ा वर्ष 2025 के लिए भारत का एचडीआई 0.700 है।",
+      "te": "2026 మానవాభివృద్ధి నివేదిక గణాంక పట్టికలో 2025 సంవత్సరానికి భారత HDI 0.700గా నమోదైంది."
+    },
+    "source": "https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Statistical_Annex_HDI_Table.pdf#page=3"
+  },
+  "From which launch site in Andhra Pradesh did the NISAR mission lift off in July 2025?": {
+    "answer": "Sriharikota",
+    "translations": {
+      "en": "The NASA–ISRO NISAR mission launched from the Satish Dhawan Space Centre on Sriharikota island.",
+      "hi": "नासा–इसरो का निसार मिशन श्रीहरिकोटा द्वीप स्थित सतीश धवन अंतरिक्ष केंद्र से प्रक्षेपित हुआ।",
+      "te": "నాసా–ఇస్రో నిసార్ మిషన్ శ్రీహరికోట ద్వీపంలోని సతీష్ ధవన్ అంతరిక్ష కేంద్రం నుంచి ప్రయోగించబడింది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2198276"
+  },
+  "Which initiative cited in the December 2026 factsheet aims to support one crore additional eligible urban households over five years?": {
+    "answer": "PMAY-U 2.0",
+    "translations": {
+      "en": "PMAY-U 2.0 is the second phase of the urban housing scheme. It targets assistance for one crore more eligible urban households over five years.",
+      "hi": "पीएमएवाई-यू 2.0 शहरी आवास योजना का दूसरा चरण है। इसका लक्ष्य पाँच वर्षों में एक करोड़ अतिरिक्त पात्र शहरी परिवारों को सहायता देना है।",
+      "te": "PMAY-U 2.0 పట్టణ గృహనిర్మాణ పథకం రెండో దశ. ఐదేళ్లలో మరో కోటి అర్హ పట్టణ కుటుంబాలకు సహాయం చేయడం దీని లక్ష్యం."
+    },
+    "source": "https://www.pib.gov.in/FactsheetDetails.aspx?Id=151246&lang=1&reg=1"
+  },
+  "For which financial year was Panchayat Advancement Index 3.0 launched in December 2026?": {
+    "answer": "2025–26",
+    "translations": {
+      "en": "The ministry rolled out PAI 3.0 for assessment year FY 2025–26 at its December 2026 workshop.",
+      "hi": "मंत्रालय ने दिसंबर 2026 की कार्यशाला में वित्त वर्ष 2025–26 के आकलन के लिए पीएआई 3.0 शुरू किया।",
+      "te": "మంత్రిత్వ శాఖ డిసెంబరు 2026 కార్యశాలలో 2025–26 ఆర్థిక సంవత్సరం మదింపు కోసం PAI 3.0ను ప్రారంభించింది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345856"
+  },
+  "What does the Panchayat Advancement Index chiefly measure?": {
+    "answer": "Gram Panchayat progress on localised Sustainable Development Goals",
+    "translations": {
+      "en": "The index uses local indicators to assess how gram panchayats progress on development themes linked to the Sustainable Development Goals.",
+      "hi": "सूचकांक स्थानीय संकेतकों से सतत विकास लक्ष्यों से जुड़े विषयों में ग्राम पंचायतों की प्रगति का आकलन करता है।",
+      "te": "సుస్థిర అభివృద్ధి లక్ష్యాలతో ముడిపడిన అంశాల్లో గ్రామ పంచాయతీల పురోగతిని ఈ సూచీ స్థానిక సూచికల ద్వారా అంచనా వేస్తుంది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2344928"
+  },
+  "Which organisation showcased Andhra Pradesh industrial nodes at the 2026 CII Partnership Summit?": {
+    "answer": "National Industrial Corridor Development Corporation",
+    "translations": {
+      "en": "The National Industrial Corridor Development Corporation presented Andhra Pradesh nodes as part of the industrial corridor programme.",
+      "hi": "राष्ट्रीय औद्योगिक गलियारा विकास निगम ने गलियारा कार्यक्रम के तहत आंध्र प्रदेश के औद्योगिक नोड प्रस्तुत किए।",
+      "te": "జాతీయ పారిశ్రామిక కారిడార్ అభివృద్ధి కార్పొరేషన్ కారిడార్ కార్యక్రమంలో భాగంగా ఆంధ్రప్రదేశ్ పారిశ్రామిక నోడ్‌లను ప్రదర్శించింది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2336751"
+  },
+  "Under the road roadmap announced in Visakhapatnam in November 2026, which city links Bengaluru and Vijayawada in the named greenfield corridor?": {
+    "answer": "Kadapa",
+    "translations": {
+      "en": "The roadmap names the greenfield corridor Bengaluru–Kadapa–Vijayawada, placing Kadapa between its two termini.",
+      "hi": "योजना में ग्रीनफील्ड गलियारे का नाम बेंगलुरु–कडपा–विजयवाड़ा है। दोनों अंतिम शहरों के बीच कडपा है।",
+      "te": "రోడ్‌మ్యాప్‌లో గ్రీన్‌ఫీల్డ్ కారిడార్ పేరు బెంగళూరు–కడప–విజయవాడ. రెండు చివరి నగరాల మధ్య ఉన్నది కడప."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2335891"
+  },
+  "On which date is World Day for Glaciers observed beginning in 2025?": {
+    "answer": "21 March",
+    "translations": {
+      "en": "The first World Day for Glaciers was observed on 21 March 2025, and the observance recurs on 21 March.",
+      "hi": "पहला विश्व हिमनद दिवस 21 मार्च 2025 को मनाया गया। यह दिवस हर वर्ष 21 मार्च को मनाया जाता है।",
+      "te": "మొదటి ప్రపంచ హిమానీనద దినోత్సవం 2025 మార్చి 21న జరిగింది. ప్రతి సంవత్సరం మార్చి 21న దీనిని నిర్వహిస్తారు."
+    },
+    "source": "https://www.unesco.org/en/articles/world-day-glaciers-and-world-water-day-2026"
+  },
+  "Which two organisations led the International Year of Glaciers’ Preservation in 2025?": {
+    "answer": "UNESCO and World Meteorological Organization",
+    "translations": {
+      "en": "UNESCO and the World Meteorological Organization coordinated the international year's glacier preservation activities.",
+      "hi": "यूनेस्को और विश्व मौसम विज्ञान संगठन ने अंतरराष्ट्रीय वर्ष के हिमनद संरक्षण कार्यक्रमों का समन्वय किया।",
+      "te": "అంతర్జాతీయ సంవత్సరంలో హిమానీనద సంరక్షణ కార్యక్రమాలను యునెస్కో, ప్రపంచ వాతావరణ సంస్థ సమన్వయం చేశాయి."
+    },
+    "source": "https://www.unesco.org/en/articles/world-day-glaciers-and-world-water-day-2026"
+  },
+  "What decade-long initiative did UNESCO announce in connection with its March 2026 glacier and water events?": {
+    "answer": "Decade of Action for Cryospheric Sciences",
+    "translations": {
+      "en": "UNESCO's announcement highlighted the Decade of Action for Cryospheric Sciences, focusing on glaciers, snow and other frozen parts of Earth.",
+      "hi": "यूनेस्को की घोषणा में हिममंडलीय विज्ञान के लिए कार्रवाई के दशक पर जोर था, जिसका विषय हिमनद, बर्फ और पृथ्वी के अन्य जमे हुए भाग हैं।",
+      "te": "హిమానీనదాలు, మంచు, భూమిపై ఇతర ఘనీభవించిన ప్రాంతాల అధ్యయనంపై దృష్టి పెట్టే హిమమండల శాస్త్రాల కార్యాచరణ దశాబ్దాన్ని యునెస్కో ప్రకటించింది."
+    },
+    "source": "https://www.unesco.org/en/articles/world-day-glaciers-and-world-water-day-2026"
+  },
+  "Which expression was the theme of the 78th World Health Assembly in May 2025?": {
+    "answer": "One World for Health",
+    "translations": {
+      "en": "The World Health Assembly framed its 78th session around the common global interest in health under the theme One World for Health.",
+      "hi": "विश्व स्वास्थ्य सभा के 78वें सत्र में साझा वैश्विक स्वास्थ्य हित को वन वर्ल्ड फॉर हेल्थ विषय से व्यक्त किया गया।",
+      "te": "ప్రపంచ ఆరోగ్య సభ 78వ సదస్సులో ఉమ్మడి ప్రపంచ ఆరోగ్య ప్రయోజనాన్ని వన్ వరల్డ్ ఫర్ హెల్త్ ఇతివృత్తం ద్వారా ప్రతిపాదించారు."
+    },
+    "source": "https://www.who.int/news/item/28-05-2025-seventy-eighth-world-health-assembly-concludes--historic-outcomes--consequential-highlights"
+  },
+  "What purpose does WHO identify for its May 2025 Pandemic Agreement?": {
+    "answer": "Strengthening pandemic prevention, preparedness and equitable response",
+    "translations": {
+      "en": "The WHO Pandemic Agreement sets out cooperation to prevent pandemics, prepare for outbreaks and support equitable access during the response.",
+      "hi": "डब्ल्यूएचओ महामारी समझौता महामारी की रोकथाम, प्रकोप की तैयारी और प्रतिक्रिया के दौरान समान पहुँच के लिए सहयोग तय करता है।",
+      "te": "WHO మహమ్మారి ఒప్పందం మహమ్మారుల నివారణ, వ్యాప్తిని ఎదుర్కొనే సన్నద్ధత, ప్రతిస్పందన సమయంలో సమాన ప్రాప్యత కోసం సహకారాన్ని నిర్దేశిస్తుంది."
+    },
+    "source": "https://www.who.int/health-topics/who-pandemic-agreement"
+  },
+  "What was the theme of the national conference announced by NHRC for Human Rights Day 2026?": {
+    "answer": "Child rights, intergenerational equity and climate justice",
+    "translations": {
+      "en": "The NHRC conference examined how climate impacts affect children's rights and fairness across generations in India.",
+      "hi": "एनएचआरसी सम्मेलन में भारत में जलवायु प्रभावों का बाल अधिकारों और पीढ़ियों के बीच न्याय पर असर केंद्र में था।",
+      "te": "భారత్‌లో వాతావరణ ప్రభావాలు బాలల హక్కులు, తరాల మధ్య సమాన న్యాయాన్ని ఎలా ప్రభావితం చేస్తాయన్నది NHRC సదస్సు అంశం."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345582"
+  },
+  "Which two Andhra Pradesh bodies were listed as the local collaborators with CSIR-CRRI for the December 2026 Amaravati roads workshop?": {
+    "answer": "Amaravati Development Corporation and Andhra Pradesh Capital Region Development Authority",
+    "translations": {
+      "en": "The workshop announcement lists the Amaravati Development Corporation and the Andhra Pradesh Capital Region Development Authority as CSIR-CRRI's local partners.",
+      "hi": "कार्यशाला की घोषणा में अमरावती विकास निगम और आंध्र प्रदेश राजधानी क्षेत्र विकास प्राधिकरण को सीएसआईआर-सीआरआरआई के स्थानीय साझेदार बताया गया।",
+      "te": "కార్యశాల ప్రకటనలో అమరావతి అభివృద్ధి కార్పొరేషన్, ఆంధ్రప్రదేశ్ రాజధాని ప్రాంత అభివృద్ధి ప్రాధికార సంస్థను CSIR-CRRI స్థానిక భాగస్వాములుగా పేర్కొన్నారు."
+    },
+    "source": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2345398"
+  },
+  "Which player received the Golden Ball at the 2025 FIFA Club World Cup?": {
+    "answer": "Cole Palmer",
+    "translations": {
+      "en": "FIFA awarded Chelsea's Cole Palmer the Golden Ball as the tournament's best player.",
+      "hi": "फीफा ने चेल्सी के कोल पामर को प्रतियोगिता के सर्वश्रेष्ठ खिलाड़ी का गोल्डन बॉल पुरस्कार दिया।",
+      "te": "టోర్నమెంట్ ఉత్తమ ఆటగాడిగా చెల్సీకి చెందిన కోల్ పామర్‌కు ఫిఫా గోల్డెన్ బాల్ ఇచ్చింది."
+    },
+    "source": "https://inside.fifa.com/official-documents/annual-report/2025/fifa-club-world-cup-2025/summary"
+  },
+  "Which scheme was identified in July 2026 for redeveloping 74 railway stations in Andhra Pradesh?": {
+    "answer": "Amrit Bharat Station Scheme",
+    "translations": {
+      "en": "The Amrit Bharat Station Scheme provides for phased modernisation and passenger facility upgrades at the selected stations.",
+      "hi": "अमृत भारत स्टेशन योजना चुने हुए स्टेशनों के चरणबद्ध आधुनिकीकरण और यात्री सुविधाओं में सुधार का प्रावधान करती है।",
+      "te": "అమృత్ భారత్ స్టేషన్ పథకం ఎంపికైన స్టేషన్లను దశలవారీగా ఆధునీకరించి ప్రయాణికుల సౌకర్యాలను మెరుగుపరుస్తుంది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2288987"
+  },
+  "Which port was listed alongside Visakhapatnam, Gangavaram and Kakinada for direct links under the proposed Kharagpur–Visakhapatnam–Amaravati corridor?": {
+    "answer": "Machilipatnam",
+    "translations": {
+      "en": "Machilipatnam was named with the other Andhra ports as a direct connection under the proposed corridor.",
+      "hi": "प्रस्तावित गलियारे के सीधे संपर्कों में आंध्र के अन्य बंदरगाहों के साथ मछलीपट्टनम का भी नाम था।",
+      "te": "ప్రతిపాదిత కారిడార్‌లో ఇతర ఆంధ్ర ఓడరేవులతో పాటు మచిలీపట్నాన్ని కూడా నేరుగా అనుసంధానించే ఓడరేవుగా పేర్కొన్నారు."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2335891"
+  },
+  "Which two countries co-hosted the 2025 UN Ocean Conference?": {
+    "answer": "Costa Rica and France",
+    "translations": {
+      "en": "France hosted the conference in Nice, with Costa Rica serving as its co-host.",
+      "hi": "सम्मेलन फ्रांस के नीस में हुआ और कोस्टा रिका उसका सह-मेजबान था।",
+      "te": "సదస్సు ఫ్రాన్స్‌లోని నీస్‌లో జరిగింది. కోస్టారికా దానికి సహ ఆతిథ్య దేశం."
+    },
+    "source": "https://mandates.un.org/mandate/A/RES/78/128"
+  },
+  "What political declaration was adopted at the June 2025 United Nations Ocean Conference?": {
+    "answer": "Our ocean, our future: united for urgent action",
+    "translations": {
+      "en": "The Nice conference adopted a political declaration calling for collective, urgent action to protect the ocean.",
+      "hi": "नीस सम्मेलन ने महासागर संरक्षण के लिए त्वरित सामूहिक कार्रवाई का आह्वान करने वाली राजनीतिक घोषणा अपनाई।",
+      "te": "మహాసముద్ర రక్షణ కోసం తక్షణ ఉమ్మడి చర్యలకు పిలుపునిచ్చే రాజకీయ ప్రకటనను నీస్ సదస్సు ఆమోదించింది."
+    },
+    "source": "https://unstats.un.org/sdgs/files/report/2025/2025_Factsheets.pdf#page=8"
+  },
+  "Which 2015 framework did the 2025 Sevilla Commitment explicitly build on?": {
+    "answer": "Addis Ababa Action Agenda",
+    "translations": {
+      "en": "The Sevilla Commitment continues the financing-for-development framework established in 2015 by the Addis Ababa Action Agenda.",
+      "hi": "सेविया प्रतिबद्धता 2015 की अदीस अबाबा कार्ययोजना की विकास-वित्त रूपरेखा को आगे बढ़ाती है।",
+      "te": "2015 అడిస్ అబాబా కార్యాచరణ ప్రణాళిక స్థాపించిన అభివృద్ధి ఆర్థిక వనరుల చట్రాన్ని సెవియా సంకల్పం ముందుకు తీసుకెళ్తుంది."
+    },
+    "source": "https://digitallibrary.un.org/record/4084689/files/A_CONF.227_2025_L.2-EN.pdf#page=1"
+  },
+  "Which temple did the Prime Minister visit in Andhra Pradesh on 4 December 2026, according to the PIB photo record?": {
+    "answer": "Sri Venkateswara Swamy Temple at Tirumala",
+    "translations": {
+      "en": "The PIB photo record identifies the place of worship as the Sri Venkateswara Swamy Temple in Tirumala.",
+      "hi": "पीआईबी के फोटो रिकॉर्ड में पूजा स्थल तिरुमला का श्री वेंकटेश्वर स्वामी मंदिर बताया गया है।",
+      "te": "PIB చిత్రాల నమోదులో దర్శించిన ఆలయాన్ని తిరుమల శ్రీ వేంకటేశ్వర స్వామి దేవాలయంగా పేర్కొన్నారు."
+    },
+    "source": "https://www.pib.gov.in/ShowAlbum.aspx?albumid=235591"
+  },
+  "Which umbrella programme includes AgriStack?": {
+    "answer": "Digital Agriculture Mission",
+    "translations": {
+      "en": "AgriStack is part of the Digital Agriculture Mission's public digital infrastructure, including registries for farmers, village maps and crops sown.",
+      "hi": "एग्रीस्टैक डिजिटल कृषि मिशन की सार्वजनिक डिजिटल अवसंरचना का हिस्सा है। इसमें किसानों, गाँव के नक्शों और बोई फसलों की रजिस्ट्रियाँ हैं।",
+      "te": "అగ్రిస్టాక్ డిజిటల్ వ్యవసాయ మిషన్ ప్రజా డిజిటల్ మౌలిక సదుపాయాల్లో భాగం. ఇందులో రైతులు, గ్రామ పటాలు, సాగు చేసిన పంటల రిజిస్ట్రీలు ఉన్నాయి."
+    },
+    "source": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=160995&id=160995&lang=1&reg=4"
+  },
+  "Which national centre was named in the December 2026 note for using satellite data, remote sensing and GIS in crop estimation?": {
+    "answer": "Mahalanobis National Crop Forecasting Centre",
+    "translations": {
+      "en": "The Mahalanobis National Crop Forecasting Centre uses satellite observations and geospatial analysis to support crop forecasts.",
+      "hi": "महालनोबिस राष्ट्रीय फसल पूर्वानुमान केंद्र फसल अनुमान के लिए उपग्रह प्रेक्षण और भू-स्थानिक विश्लेषण का उपयोग करता है।",
+      "te": "మహలనోబిస్ జాతీయ పంట అంచనా కేంద్రం పంటల అంచనాలకు ఉపగ్రహ పరిశీలనలు, భౌగోళిక విశ్లేషణను వినియోగిస్తుంది."
+    },
+    "source": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=160995&id=160995&lang=1&reg=4"
+  },
+  "Which estimates were released alongside the 2025–26 final crop production estimates in November 2026?": {
+    "answer": "First advance estimates for the 2026–27 kharif season",
+    "translations": {
+      "en": "The release paired the completed 2025–26 figures with the first advance estimates for the next kharif season, 2026–27.",
+      "hi": "विज्ञप्ति में 2025–26 के अंतिम आँकड़ों के साथ अगले खरीफ मौसम 2026–27 के प्रथम अग्रिम अनुमान जारी किए गए।",
+      "te": "2025–26 తుది గణాంకాలతో పాటు తదుపరి 2026–27 ఖరీఫ్ సీజన్‌కు తొలి ముందస్తు అంచనాలను విడుదల చేశారు."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2342093"
+  },
+  "Which basket was cited by PIB in November 2026 as leading agricultural export growth in April–September 2026?": {
+    "answer": "Basmati rice, processed frozen potatoes and yellow dent corn",
+    "translations": {
+      "en": "The PIB export brief identified basmati rice, processed frozen potatoes and yellow dent corn as leading products in that period's agricultural export growth.",
+      "hi": "पीआईबी के निर्यात विवरण में उस अवधि की कृषि निर्यात वृद्धि में बासमती चावल, प्रसंस्कृत जमे आलू और पीले डेंट मक्के की प्रमुख भूमिका बताई गई।",
+      "te": "ఆ కాలంలో వ్యవసాయ ఎగుమతుల వృద్ధికి బాస్మతి బియ్యం, ప్రాసెస్ చేసి ఘనీభవింపజేసిన బంగాళదుంపలు, పసుపు డెంట్ మొక్కజొన్న ప్రధానంగా దోహదపడ్డాయని PIB తెలిపింది."
+    },
+    "source": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/nov/doc_10542_20261120_12362501.pdf"
+  },
+  "Breakfast orders by outlet (Monday, Tuesday, Wednesday): A (45, 53, 55), B (65, 70, 75), C (34, 37, 47). What was the combined Wednesday count?": {
+    "answer": "177",
+    "translations": {
+      "en": "Add the Wednesday figures only: 55 + 75 + 47 = 177.",
+      "hi": "केवल बुधवार की संख्याएँ जोड़ें: 55 + 75 + 47 = 177।",
+      "te": "బుధవారం సంఖ్యలను మాత్రమే కలపాలి. 55 + 75 + 47 = 177."
+    }
+  },
+  "With A = 1, B = 2, …, Z = 26, a code adds the letter values. What is the code for MAP?": {
+    "answer": "30",
+    "translations": {
+      "en": "M is 13, A is 1 and P is 16. Their sum is 30.",
+      "hi": "M = 13, A = 1 और P = 16। इनका योग 30 है।",
+      "te": "M విలువ 13, A విలువ 1, P విలువ 16. వాటి మొత్తం 30."
+    }
+  },
+  "A code writes the second, fourth, first and third letters of a four-letter word, in that order. What is the code for PORT?": {
+    "answer": "OTPR",
+    "translations": {
+      "en": "In PORT, positions 2, 4, 1 and 3 are O, T, P and R, respectively.",
+      "hi": "PORT में दूसरे, चौथे, पहले और तीसरे स्थान पर क्रमशः O, T, P और R हैं।",
+      "te": "PORTలో 2, 4, 1, 3 స్థానాల్లో వరుసగా O, T, P, R ఉన్నాయి."
+    }
+  },
+  "A fair die is rolled twice. What is the probability that the maximum of the two results is exactly 4?": {
+    "answer": "7/36",
+    "translations": {
+      "en": "Both rolls are at most 4 in 16 ordered outcomes and at most 3 in 9. The difference gives 7 of the 36 equally likely outcomes.",
+      "hi": "दोनों परिणाम अधिकतम 4 होने के 16 क्रमित परिणाम हैं और अधिकतम 3 होने के 9। अंतर से 36 समान संभावित परिणामों में 7 मिलते हैं।",
+      "te": "రెండు ఫలితాలు 4 మించని క్రమబద్ధ ఫలితాలు 16. రెండూ 3 మించనివి 9. తేడా 7 కాబట్టి సంభావ్యత 7/36."
+    }
+  },
+  "With A = 1 through Z = 26, what is the product of the two middle letter values in PLUM?": {
+    "answer": "252",
+    "translations": {
+      "en": "The middle letters are L and U. Their positions are 12 and 21, so the product is 252.",
+      "hi": "बीच के अक्षर L और U हैं। उनके स्थान 12 और 21 हैं, इसलिए गुणनफल 252 है।",
+      "te": "మధ్య అక్షరాలు L, U. వాటి స్థానాలు 12, 21. గుణకారం 252."
+    }
+  },
+  "Using A=1 to Z=26, encode each letter of FOG in order, separated by hyphens.": {
+    "answer": "6-15-7",
+    "translations": {
+      "en": "F is the sixth letter, O the fifteenth and G the seventh, giving 6-15-7.",
+      "hi": "F छठा, O पंद्रहवाँ और G सातवाँ अक्षर है, इसलिए कूट 6-15-7 है।",
+      "te": "F ఆరవ, O పదిహేనవ, G ఏడవ అక్షరం. అందువల్ల కోడ్ 6-15-7."
+    }
+  },
+  "Divide 84 in the ratio 3:4. What is the larger part?": {
+    "answer": "48",
+    "translations": {
+      "en": "There are 7 ratio units. Each unit equals 84 ÷ 7 = 12, so the larger share is 4 × 12 = 48.",
+      "hi": "अनुपात में कुल 7 इकाइयाँ हैं। एक इकाई 84 ÷ 7 = 12 है, इसलिए बड़ा हिस्सा 4 × 12 = 48 है।",
+      "te": "నిష్పత్తిలో మొత్తం 7 భాగాలు. ఒక భాగం 84 ÷ 7 = 12 కాబట్టి పెద్ద వాటా 4 × 12 = 48."
+    }
+  },
+  "A ₹2400 item gets a 15% discount, then 5% tax is added to the discounted price. What is the final price in rupees?": {
+    "answer": "2142",
+    "translations": {
+      "en": "The discount reduces ₹2,400 to ₹2,040. Adding 5% of ₹2,040, or ₹102, gives ₹2,142.",
+      "hi": "छूट के बाद ₹2,400 घटकर ₹2,040 हो जाते हैं। उस पर 5% यानी ₹102 जोड़ने पर ₹2,142 मिलते हैं।",
+      "te": "రాయితీ తర్వాత ₹2,400 నుంచి ధర ₹2,040కి తగ్గుతుంది. దానికి 5% అంటే ₹102 కలిపితే ₹2,142."
+    }
+  },
+  "A gardener uses a spade to dig soil. What does a woodworker use to cut a plank across its width?": {
+    "answer": "Saw",
+    "translations": {
+      "en": "A saw uses a toothed blade to cut the plank. A crosscut cuts across the grain.",
+      "hi": "आरी का दाँतेदार फल लकड़ी की पट्टी काटता है। अनुप्रस्थ कट रेशों के आर-पार लगता है।",
+      "te": "రంపం పళ్లున్న బ్లేడుతో చెక్క పలకను కోస్తుంది. అడ్డ కోత చెక్క నారలకు అడ్డంగా పడుతుంది."
+    }
+  },
+  "A clock gains 5 minutes every 2 hours of actual time. It is set correctly at noon. What does it show at 8:00 p.m. that day?": {
+    "answer": "8:20 p.m.",
+    "translations": {
+      "en": "Eight actual hours contain four two-hour intervals. The clock gains 4 × 5 = 20 minutes and reads 8:20 p.m.",
+      "hi": "आठ वास्तविक घंटों में दो-दो घंटे के चार अंतराल हैं। घड़ी 20 मिनट आगे होकर रात 8:20 दिखाती है।",
+      "te": "ఎనిమిది వాస్తవ గంటల్లో రెండేసి గంటల విరామాలు నాలుగు. గడియారం 20 నిమిషాలు ముందుకు వెళ్లి రాత్రి 8:20 చూపుతుంది."
+    }
+  },
+  "A code interchanges the first and last letters and leaves all inner letters in place. How is STOP coded?": {
+    "answer": "PTOS",
+    "translations": {
+      "en": "Swap S and P. The middle letters T and O keep their places, giving PTOS.",
+      "hi": "S और P की जगहें बदलें। T और O बीच में अपनी जगह रहते हैं, इसलिए PTOS मिलता है।",
+      "te": "S, P స్థానాలను మార్చాలి. మధ్యలోని T, O అవే స్థానాల్లో ఉంటాయి. ఫలితం PTOS."
+    }
+  },
+  "Tickets sold (Morning, Evening), by counter: Q — A (96, 120), B (125, 115), C (84, 156). What was the percentage increase from morning to evening at C?": {
+    "answer": "85 5/7%",
+    "translations": {
+      "en": "Counter C sold 72 more tickets. Relative to the morning count of 84, the increase is (72 ÷ 84) × 100 = 85 5/7%.",
+      "hi": "काउंटर C में 72 टिकट अधिक बिके। सुबह के 84 टिकटों के आधार पर वृद्धि (72 ÷ 84) × 100 = 85 5/7% है।",
+      "te": "C కౌంటర్‌లో 72 టికెట్లు ఎక్కువ అమ్ముడయ్యాయి. ఉదయం అమ్మిన 84 ఆధారంగా పెరుగుదల (72 ÷ 84) × 100 = 85 5/7%."
+    }
+  },
+  "Tools returned by branch (Day 1, Day 2): A (31, 44), B (43, 50), C (59, 70). By how much did the overall count increase from Day 1 to Day 2?": {
+    "answer": "31",
+    "translations": {
+      "en": "The branch increases are 13, 7 and 11. Their total is 31.",
+      "hi": "शाखाओं में वृद्धि क्रमशः 13, 7 और 11 है। कुल वृद्धि 31 है।",
+      "te": "శాఖల పెరుగుదల వరుసగా 13, 7, 11. మొత్తం పెరుగుదల 31."
+    }
+  },
+  "Trays delivered by kitchen (Morning, Afternoon): A (29, 32), B (43, 54), C (60, 75), D (52, 68). What is the combined afternoon count?": {
+    "answer": "229",
+    "translations": {
+      "en": "Add the afternoon counts: 32 + 54 + 75 + 68 = 229.",
+      "hi": "दोपहर की संख्याएँ जोड़ें: 32 + 54 + 75 + 68 = 229।",
+      "te": "మధ్యాహ్నం సంఖ్యలను కలపాలి. 32 + 54 + 75 + 68 = 229."
+    }
+  },
+  "A telescope helps view distant objects. What helps view objects too small to see clearly with the naked eye?": {
+    "answer": "Microscope",
+    "translations": {
+      "en": "A microscope magnifies small objects, allowing the observer to see details invisible to the unaided eye.",
+      "hi": "सूक्ष्मदर्शी छोटी वस्तुओं को बड़ा दिखाता है, जिससे नंगी आँख से न दिखने वाले विवरण देखे जा सकते हैं।",
+      "te": "సూక్ష్మదర్శిని చిన్న వస్తువులను పెద్దగా చూపుతుంది. కంటికి నేరుగా కనిపించని వివరాలు అందులో కనిపిస్తాయి."
+    }
+  },
+  "Which is the odd one out?": {
+    "answer": "Sphere",
+    "translations": {
+      "en": "A sphere is a three-dimensional solid. The other options are flat polygons.",
+      "hi": "गोला त्रिविमीय ठोस है। बाकी विकल्प समतल बहुभुज हैं।",
+      "te": "గోళం త్రిమితీయ ఘనాకారం. మిగిలిన ఎంపికలు సమతల బహుభుజాలు."
+    }
+  },
+  "Find the next pair: AZ, BY, CX, DW, __.": {
+    "answer": "EV",
+    "translations": {
+      "en": "The first letter moves one step forward and the second moves one step backward. After DW comes EV.",
+      "hi": "पहला अक्षर एक स्थान आगे और दूसरा एक स्थान पीछे जाता है। DW के बाद EV आता है।",
+      "te": "మొదటి అక్షరం ఒక స్థానం ముందుకు, రెండవది ఒక స్థానం వెనక్కి వెళ్తాయి. DW తరువాత EV వస్తుంది."
+    }
+  },
+  "A district recorded 45 solar pump applications in June, 60 in July and 75 in August. What fraction of the three-month total was recorded in August?": {
+    "answer": "5/12",
+    "translations": {
+      "en": "The total is 45 + 60 + 75 = 180. August accounts for 75/180, which simplifies to 5/12.",
+      "hi": "कुल 45 + 60 + 75 = 180 है। अगस्त का हिस्सा 75/180 है, जो सरल करने पर 5/12 है।",
+      "te": "మొత్తం 45 + 60 + 75 = 180. ఆగస్టు వాటా 75/180. సరళీకరిస్తే 5/12."
+    }
+  },
+  "Which study pattern illustrates interleaved practice?": {
+    "answer": "Alternate problem types within one practice session",
+    "translations": {
+      "en": "Interleaving mixes different problem types within the same session so the learner practises choosing the appropriate method.",
+      "hi": "मिश्रित अभ्यास में एक ही सत्र में अलग प्रकार के प्रश्न बारी-बारी से हल किए जाते हैं, जिससे सही विधि चुनने का अभ्यास होता है।",
+      "te": "మిశ్రమ సాధనలో ఒకే సాధన సమయంలో వేర్వేరు రకాల సమస్యలను మారుస్తూ పరిష్కరిస్తారు. తద్వారా సరైన పద్ధతిని ఎంచుకోవడం అలవడుతుంది."
+    }
+  },
+  "In a race with no ties, Bina finishes 6th and Hari 15th. How many finish between them?": {
+    "answer": "8",
+    "translations": {
+      "en": "The runners between sixth and fifteenth occupy positions 7 through 14, so there are 15 − 6 − 1 = 8.",
+      "hi": "छठे और पंद्रहवें स्थान के बीच 7 से 14 तक के स्थान आते हैं। संख्या 15 − 6 − 1 = 8 है।",
+      "te": "ఆరు, పదిహేను స్థానాల మధ్య 7 నుంచి 14 వరకు స్థానాలు ఉన్నాయి. సంఖ్య 15 − 6 − 1 = 8."
+    }
+  },
+  "Five folders are stacked in order from top to bottom: D, B, A, E, C. If D is removed, which folder is second from the top?": {
+    "answer": "A",
+    "translations": {
+      "en": "After D is removed, the order is B, A, E, C. A is immediately below B.",
+      "hi": "D हटाने पर क्रम B, A, E, C रहता है। A सीधे B के नीचे है।",
+      "te": "D తీసేస్తే క్రమం B, A, E, C. A అనేది Bకి వెంటనే కింద ఉంటుంది."
+    }
+  },
+  "Bags weighed by desk (Monday, Tuesday, Wednesday): A (50, 51, 56), B (66, 73, 81), C (39, 44, 51). Which category increased the most from Monday to Wednesday?": {
+    "answer": "B",
+    "translations": {
+      "en": "From Monday to Wednesday the increases are A = 6, B = 15 and C = 12. B has the largest increase.",
+      "hi": "सोमवार से बुधवार तक वृद्धि A = 6, B = 15 और C = 12 है। सबसे अधिक वृद्धि B में है।",
+      "te": "సోమవారం నుంచి బుధవారం వరకు పెరుగుదల A = 6, B = 15, C = 12. అత్యధిక పెరుగుదల Bలో ఉంది."
+    }
+  },
+  "A tile is part of a tiled floor. Which of these is similarly a part of a ladder?": {
+    "answer": "Rung",
+    "translations": {
+      "en": "A rung is a horizontal step fixed between the side rails of a ladder.",
+      "hi": "पायदान सीढ़ी के दोनों किनारों के बीच लगा क्षैतिज डंडा है जिस पर पैर रखा जाता है।",
+      "te": "మెట్టునిచ్చెన రెండు పక్కల కర్రల మధ్య అమర్చిన అడ్డ మెట్టును రాంగ్ అంటారు."
+    }
+  },
+  "A workshop has 24 trainees. Fourteen use spreadsheet software, eleven use design software, and five use neither. How many use both?": {
+    "answer": "6",
+    "translations": {
+      "en": "Nineteen trainees use at least one program. Adding 14 and 11 counts users of both twice, so 14 + 11 − 19 = 6 use both.",
+      "hi": "19 प्रशिक्षु कम से कम एक सॉफ्टवेयर उपयोग करते हैं। 14 और 11 जोड़ने पर दोनों उपयोग करने वाले दो बार गिने जाते हैं, इसलिए 14 + 11 − 19 = 6।",
+      "te": "19 మంది కనీసం ఒక సాఫ్ట్‌వేర్ వాడతారు. 14, 11 కలిపితే రెండూ వాడేవారు రెండుసార్లు లెక్కలోకి వస్తారు. కాబట్టి 14 + 11 − 19 = 6."
+    }
+  },
+  "Exactly one of three lockers X, Y and Z is unlocked. X is locked, and Y and Z are in different states. Which statement is certain?": {
+    "answer": "The unlocked locker is Y or Z",
+    "translations": {
+      "en": "X is locked, leaving Y and Z as the only candidates. They differ in state, so exactly one of them is unlocked.",
+      "hi": "X बंद है, इसलिए केवल Y और Z संभावित हैं। दोनों की स्थिति अलग है, अतः उनमें से ठीक एक खुला है।",
+      "te": "X తాళం వేసి ఉంది కాబట్టి Y, Z మాత్రమే మిగులుతాయి. వాటి స్థితులు వేరు కనుక ఆ రెండింటిలో కచ్చితంగా ఒకటి తెరిచి ఉంది."
+    }
+  },
+  "Bags weighed by desk (Monday, Tuesday, Wednesday): A (50, 51, 56), B (66, 73, 81), C (39, 44, 51). On Tuesday, by how much did A exceed C?": {
+    "answer": "7",
+    "translations": {
+      "en": "On Tuesday desk A weighed 51 bags and desk C weighed 44. The difference is 51 − 44 = 7.",
+      "hi": "मंगलवार को A ने 51 और C ने 44 बैग तौले। अंतर 51 − 44 = 7 है।",
+      "te": "మంగళవారం A వద్ద 51, C వద్ద 44 సంచులు తూచారు. తేడా 51 − 44 = 7."
+    }
+  },
+  "A 180 m train crosses a 270 m bridge in 25 seconds. What is its speed in m/s?": {
+    "answer": "18",
+    "translations": {
+      "en": "The front of the train travels 180 + 270 = 450 metres before its rear clears the bridge. Speed is 450 ÷ 25 = 18 m/s.",
+      "hi": "ट्रेन के पिछले सिरे के पुल पार करने तक उसका अगला सिरा 180 + 270 = 450 मीटर चलता है। गति 450 ÷ 25 = 18 मीटर प्रति सेकंड है।",
+      "te": "రైలు చివరి భాగం వంతెన దాటేలోపు దాని ముందు భాగం 180 + 270 = 450 మీటర్లు వెళ్తుంది. వేగం 450 ÷ 25 = సెకనుకు 18 మీటర్లు."
+    }
+  },
+  "A packing order requires one red box for each pair of blue boxes. A team packs 18 blue boxes and follows the required ratio. How many boxes does it pack in total?": {
+    "answer": "27",
+    "translations": {
+      "en": "Eighteen blue boxes make nine pairs. Add one red box per pair to get 18 + 9 = 27 boxes.",
+      "hi": "18 नीले बक्सों से 9 जोड़े बनते हैं। हर जोड़े के लिए एक लाल बक्सा जोड़ने पर 18 + 9 = 27 बक्से मिलते हैं।",
+      "te": "18 నీలి పెట్టెలతో 9 జతలు అవుతాయి. జతకు ఒక ఎరుపు పెట్టె చొప్పున కలిపితే మొత్తం 18 + 9 = 27."
+    }
+  },
+  "Every finished batch has a dated seal. Batch T lacks a dated seal. What follows?": {
+    "answer": "Batch T is unfinished",
+    "translations": {
+      "en": "Every finished batch has a dated seal, so the absence of the seal rules out T being finished.",
+      "hi": "हर पूरी खेप पर तारीख लगी मुहर होती है। ऐसी मुहर न होने से T की खेप अधूरी है।",
+      "te": "పూర్తయిన ప్రతి బ్యాచ్‌కు తేదీ ముద్ర ఉంటుంది. ఆ ముద్ర లేకపోవడంతో T బ్యాచ్ పూర్తికాలేదని తెలుస్తుంది."
+    }
+  },
+  "A scatter plot contains points (2, 5), (4, 9), (6, 13) and (8, 17). If the linear pattern continues, what is y at x = 10?": {
+    "answer": "21",
+    "translations": {
+      "en": "For every increase of 2 in x, y increases by 4. Moving from x = 8 to x = 10 gives y = 17 + 4 = 21.",
+      "hi": "x में हर 2 की वृद्धि पर y में 4 की वृद्धि होती है। x = 8 से x = 10 पर y = 17 + 4 = 21 है।",
+      "te": "x ప్రతి 2 పెరిగినప్పుడూ y 4 పెరుగుతుంది. x = 8 నుంచి x = 10కి మారితే y = 17 + 4 = 21."
+    }
   }
 }

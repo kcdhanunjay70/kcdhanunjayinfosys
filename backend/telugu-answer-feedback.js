@@ -9,6 +9,7 @@ export function addTrilingualAnswerFeedback(review) {
     const note = trilingualNotes[row.question];
     if (note.answer === row.options['ABCD'.indexOf(row.correctAnswer)]) {
       row.explanationTranslations = note.translations;
+      if (note.source) row.explanationSource = note.source;
     }
   }
 }

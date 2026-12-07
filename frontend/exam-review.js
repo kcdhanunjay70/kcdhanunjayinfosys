@@ -5,6 +5,7 @@ const statuses = { correct: 'Correct', wrong: 'Wrong', skipped: 'Skipped' };
 const labels = ['A', 'B', 'C', 'D'];
 const languageLabels = { en: 'English', te: 'తెలుగు', hi: 'हिन्दी' };
 const explanationLabels = { en: 'Explanation', te: 'తెలుగు వివరణ', hi: 'व्याख्या' };
+const sourceLabels = { en: 'Source', te: 'మూలం', hi: 'स्रोत' };
 
 function node(tag, text, className) {
     const element = document.createElement(tag);
@@ -57,17 +58,14 @@ function renderQuestion(row) {
         card.append(correct);
     }
     const translatedExplanation = row.explanationTranslations?.[lang];
-    if (translatedExplanation) {
+    if (translatedExplanation || row.explanationTe) {
+        const explanationLanguage = translatedExplanation ? lang : 'te';
         const explanation = node('div', '', 'review-explanation');
-        explanation.lang = lang;
-        explanation.append(node('strong', explanationLabels[lang]), node('p', translatedExplanation, 'review-text'));
-        card.append(explanation);
-    } else if (row.explanationTe) {
-        const explanation = node('div', '', 'review-explanation');
-        explanation.lang = 'te';
-        explanation.append(node('strong', 'తెలుగు వివరణ'), node('p', row.explanationTe, 'review-text'));
+        explanation.lang = explanationLanguage;
+        explanation.append(node('strong', explanationLabels[explanationLanguage]),
+            node('p', translatedExplanation || row.explanationTe, 'review-text'));
         if (row.explanationSource?.startsWith('https://')) {
-            const source = node('a', 'మూలం');
+            const source = node('a', sourceLabels[explanationLanguage]);
             source.href = row.explanationSource;
             source.target = '_blank';
             source.rel = 'noopener';
