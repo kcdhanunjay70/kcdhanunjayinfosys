@@ -4,6 +4,7 @@ const language = byId('reviewLanguage');
 const statuses = { correct: 'Correct', wrong: 'Wrong', skipped: 'Skipped' };
 const labels = ['A', 'B', 'C', 'D'];
 const languageLabels = { en: 'English', te: 'తెలుగు', hi: 'हिन्दी' };
+const explanationLabels = { en: 'Explanation', te: 'తెలుగు వివరణ', hi: 'व्याख्या' };
 
 function node(tag, text, className) {
     const element = document.createElement(tag);
@@ -55,7 +56,13 @@ function renderQuestion(row) {
         correct.lang = 'te';
         card.append(correct);
     }
-    if (row.explanationTe) {
+    const translatedExplanation = row.explanationTranslations?.[lang];
+    if (translatedExplanation) {
+        const explanation = node('div', '', 'review-explanation');
+        explanation.lang = lang;
+        explanation.append(node('strong', explanationLabels[lang]), node('p', translatedExplanation, 'review-text'));
+        card.append(explanation);
+    } else if (row.explanationTe) {
         const explanation = node('div', '', 'review-explanation');
         explanation.lang = 'te';
         explanation.append(node('strong', 'తెలుగు వివరణ'), node('p', row.explanationTe, 'review-text'));

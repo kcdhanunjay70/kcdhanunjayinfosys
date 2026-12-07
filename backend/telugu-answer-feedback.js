@@ -1,6 +1,17 @@
 import { readFileSync } from 'node:fs';
 
 const notes = JSON.parse(readFileSync(new URL('./group-ii-mock-01-review-te.json', import.meta.url), 'utf8'));
+const trilingualNotes = JSON.parse(readFileSync(new URL('./group-ii-review-trilingual.json', import.meta.url), 'utf8'));
+
+export function addTrilingualAnswerFeedback(review) {
+  for (const row of review.rows) {
+    if (row.status !== 'wrong' || !Object.hasOwn(trilingualNotes, row.question)) continue;
+    const note = trilingualNotes[row.question];
+    if (note.answer === row.options['ABCD'.indexOf(row.correctAnswer)]) {
+      row.explanationTranslations = note.translations;
+    }
+  }
+}
 
 export function addTeluguAnswerFeedback(review, questions) {
   if (!review) return;

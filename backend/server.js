@@ -18,7 +18,7 @@ import nodemailer from 'nodemailer';
 import {buildResultEmail} from './result-notifications.js';
 import {registerPasswordRecovery} from './password-recovery.js';
 import {buildExamReview,getOwnedExamReview} from './exam-review.js';
-import {addTeluguAnswerFeedback} from './telugu-answer-feedback.js';
+import {addTeluguAnswerFeedback, addTrilingualAnswerFeedback} from './telugu-answer-feedback.js';
 
 const {MONGODB_URI,JWT_SECRET,ADMIN_EMAIL,ADMIN_PASSWORD,PORT=3000}=process.env;
 if(!MONGODB_URI || !JWT_SECRET || JWT_SECRET.length<32) throw Error('Set MONGODB_URI and JWT_SECRET (32+ characters)');
@@ -1180,6 +1180,7 @@ app.get('/api/results/:id/review',auth,asyncRoute(async(req,res)=>{
   const result=await getOwnedExamReview(c('results'),req.params.id,uid(req.user));
   if(!result)return err(res,404,'Result not found');
   if(!result.review)return err(res,404,'Question review is unavailable for this attempt.');
+  addTrilingualAnswerFeedback(result.review);
   res.json({success:true,result});
 }));
 const fee=()=>{const n=Number(process.env.EXAM_FEE_INR||10);return Number.isFinite(n)&&n>=0?n:10;};
