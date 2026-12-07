@@ -10986,5 +10986,1236 @@
       "hi": "स्वचालित जाँच गणना की त्रुटियाँ दिखाती है और फॉर्म जमा करने से पहले सुधार का अवसर देती है।",
       "te": "ఫారమ్ సమర్పించే ముందే మొత్తాలను ఆటోమేటిక్‌గా తనిఖీ చేసి సరిచేసే అవకాశం ఇస్తే లెక్క తప్పులు నేరుగా తగ్గుతాయి."
     }
+  },
+  "What was a central purpose of the pillars and rock inscriptions commissioned by Ashoka?": {
+    "answer": "Communicating dhamma and official instructions across his realm",
+    "translations": {
+      "en": "Ashoka used inscriptions in public places to communicate dhamma, ethical duties and directions for officials across the empire.",
+      "hi": "अशोक ने सार्वजनिक अभिलेखों से साम्राज्य भर में धम्म, नैतिक कर्तव्य और अधिकारियों के लिए निर्देश पहुँचाए।",
+      "te": "అశోకుడు బహిరంగ శాసనాల ద్వారా సామ్రాజ్యమంతటా ధమ్మం, నైతిక కర్తవ్యాలు, అధికారులకు ఆదేశాలను తెలియజేశాడు."
+    }
+  },
+  "What script appears in most Ashokan inscriptions from South Asia outside the northwestern regions?": {
+    "answer": "Brahmi",
+    "translations": {
+      "en": "Most Ashokan edicts in the subcontinent use Brahmi. Several northwestern ones use Kharosthi or other scripts.",
+      "hi": "उपमहाद्वीप में अशोक के अधिकांश अभिलेख ब्राह्मी में हैं। उत्तर-पश्चिम के कई अभिलेख खरोष्ठी या अन्य लिपियों में हैं।",
+      "te": "ఉపఖండంలోని అశోక శాసనాల్లో ఎక్కువ భాగం బ్రాహ్మీ లిపిలో ఉన్నాయి. వాయవ్య ప్రాంతంలోని కొన్ని శాసనాలు ఖరోష్ఠి లేదా ఇతర లిపుల్లో ఉన్నాయి."
+    }
+  },
+  "Why are Roman coin finds around ancient trading settlements in the Deccan significant?": {
+    "answer": "They provide material evidence of long-distance commercial contacts",
+    "translations": {
+      "en": "Roman coins found at Deccan trading sites are physical evidence that objects and money circulated through long-distance trade networks.",
+      "hi": "दक्कन के व्यापारिक स्थलों पर रोमन सिक्के लंबी दूरी के व्यापारिक नेटवर्क में वस्तुओं और मुद्रा के संचरण के भौतिक प्रमाण हैं।",
+      "te": "దక్కన్ వర్తక స్థలాల్లో దొరికిన రోమన్ నాణేలు సుదూర వాణిజ్య మార్గాల ద్వారా వస్తువులు, నాణేలు చలామణి అయ్యాయనడానికి భౌతిక ఆధారాలు."
+    }
+  },
+  "What was a key function of the ancient guilds known as shrenis?": {
+    "answer": "Organising artisans or merchants in a trade",
+    "translations": {
+      "en": "A shreni organised people in a common craft or trade and could regulate how its members worked together.",
+      "hi": "श्रेणी एक ही शिल्प या व्यापार के लोगों को संगठित करती थी और उनके सामूहिक काम के नियम तय कर सकती थी।",
+      "te": "శ్రేణి ఒకే వృత్తి లేదా వర్తకం చేసేవారిని సంఘటితం చేసేది. సభ్యులు కలిసి పనిచేసే విధానాన్ని నియంత్రించగలిగేది."
+    }
+  },
+  "What is depicted in the famous sculptural panel at Mahabalipuram commonly called the Descent of the Ganges?": {
+    "answer": "Figures gathered around a rock cleft in a large relief",
+    "translations": {
+      "en": "The Mahabalipuram relief shows human, divine and animal figures gathered around a natural cleft in the rock.",
+      "hi": "महाबलीपुरम की उत्कीर्ण शिला में प्राकृतिक दरार के आसपास मानव, देव और पशु आकृतियाँ दिखाई गई हैं।",
+      "te": "మహాబలిపురం శిల్పంలో రాతిలోని సహజ చీలిక చుట్టూ మానవులు, దేవతలు, జంతువుల ఆకృతులు కనిపిస్తాయి."
+    }
+  },
+  "Which medieval community is associated with Kannada vachana literature and Basavanna?": {
+    "answer": "Lingayats",
+    "translations": {
+      "en": "Basavanna's Kannada vachanas are closely associated with the Lingayat devotional and social tradition.",
+      "hi": "बसवन्ना के कन्नड़ वचन लिंगायत भक्ति और सामाजिक परंपरा से जुड़े हैं।",
+      "te": "బసవన్న కన్నడ వచనాలు లింగాయత భక్తి, సామాజిక సంప్రదాయంతో ముడిపడి ఉన్నాయి."
+    }
+  },
+  "Which group of poet-saints in Tamil devotional tradition chiefly sang hymns to Shiva?": {
+    "answer": "Nayanars",
+    "translations": {
+      "en": "The Nayanars were Tamil poet-saints who sang in devotion to Shiva.",
+      "hi": "नायनार तमिल संत-कवि थे, जिन्होंने शिव की भक्ति में गीत गाए।",
+      "te": "నాయనార్లు శివభక్తితో కీర్తనలు పాడిన తమిళ భక్త కవులు."
+    }
+  },
+  "What describes a khanqah in medieval South Asian Sufism?": {
+    "answer": "A centre where a Sufi teacher and followers gathered",
+    "translations": {
+      "en": "A khanqah was a Sufi lodge that brought a spiritual teacher and followers together for instruction and devotion.",
+      "hi": "खानकाह सूफी केंद्र था, जहाँ गुरु और अनुयायी शिक्षा और साधना के लिए जुटते थे।",
+      "te": "ఖాన్కా సూఫీ కేంద్రం. అక్కడ గురువు, అనుచరులు బోధన, ఆరాధన కోసం సమావేశమయ్యేవారు."
+    }
+  },
+  "In the Vijayanagara polity, what was the role broadly associated with nayakas holding amaram assignments?": {
+    "answer": "Maintaining forces and supplying service or revenue in return for assigned resources",
+    "translations": {
+      "en": "Nayakas drew resources from amaram assignments and in return maintained troops and rendered military service or revenue.",
+      "hi": "नायकों को अमरम आवंटनों से संसाधन मिलते थे। बदले में वे सेना रखते और सैन्य सेवा या राजस्व देते थे।",
+      "te": "నాయకులు అమరం కేటాయింపుల నుంచి వనరులు పొందేవారు. ప్రతిగా సైన్యాన్ని నిర్వహించి సైనిక సేవ లేదా ఆదాయం అందించేవారు."
+    }
+  },
+  "What administrative information is recorded extensively in the Ain-i-Akbari?": {
+    "answer": "Institutions, revenue arrangements and resources of Akbar's empire",
+    "translations": {
+      "en": "Abul Fazl's Ain-i-Akbari records how Akbar's empire was governed, including administrative institutions and revenue arrangements.",
+      "hi": "अबुल फ़ज़ल की आइन-ए-अकबरी अकबर के साम्राज्य की प्रशासनिक संस्थाओं और राजस्व व्यवस्था का विवरण देती है।",
+      "te": "అబుల్ ఫజల్ రచించిన ఐన్-ఇ-అక్బరీ అక్బర్ సామ్రాజ్య పరిపాలనా సంస్థలు, ఆదాయ ఏర్పాట్లను వివరిస్తుంది."
+    }
+  },
+  "Which Mughal emperor issued the farman of 1717 granting important trading privileges to the English East India Company?": {
+    "answer": "Farrukhsiyar",
+    "translations": {
+      "en": "Farrukhsiyar issued the 1717 farman granting the Company significant trade privileges.",
+      "hi": "फ़र्रुख़सियर ने 1717 का फ़रमान जारी कर कंपनी को महत्वपूर्ण व्यापारिक विशेषाधिकार दिए।",
+      "te": "ఫర్రుఖ్‌సియర్ 1717 ఫర్మానా జారీ చేసి కంపెనీకి ముఖ్యమైన వాణిజ్య రాయితీలు ఇచ్చాడు."
+    }
+  },
+  "Which advantage followed from the Company's victory at Plassey in 1757?": {
+    "answer": "It gained significant political influence over the Nawabship of Bengal",
+    "translations": {
+      "en": "After Plassey the Company helped install Mir Jafar, gaining substantial leverage over the Bengal Nawabship.",
+      "hi": "प्लासी के बाद कंपनी ने मीर जाफर को नवाब बनाने में मदद की। इससे बंगाल की नवाबी पर उसका प्रभाव बढ़ा।",
+      "te": "ప్లాసీ తర్వాత మీర్ జాఫర్‌ను నవాబుగా నియమించడంలో కంపెనీ తోడ్పడింది. దీంతో బెంగాల్ నవాబు పాలనపై దాని ప్రభావం పెరిగింది."
+    }
+  },
+  "Which settlement fixed the revenue demand of Bengal zamindars in perpetuity in 1793?": {
+    "answer": "Permanent Settlement",
+    "translations": {
+      "en": "The 1793 Permanent Settlement fixed the Company's revenue demand on zamindars permanently.",
+      "hi": "1793 के स्थायी बंदोबस्त ने जमींदारों से कंपनी की राजस्व माँग स्थायी रूप से तय कर दी।",
+      "te": "1793 శాశ్వత శిస్తు నిర్ణయంలో జమీందార్లు కంపెనీకి చెల్లించాల్సిన ఆదాయాన్ని శాశ్వతంగా ఖరారు చేశారు."
+    }
+  },
+  "How was ryotwari assessment distinguished in principle from the Permanent Settlement?": {
+    "answer": "The settlement was made directly with cultivators as revenue payers",
+    "translations": {
+      "en": "Ryotwari assessment dealt directly with the ryot, or cultivator, as the person liable to pay land revenue.",
+      "hi": "रैयतवाड़ी में भूमि राजस्व के लिए सीधे रैयत यानी किसान से बंदोबस्त किया जाता था।",
+      "te": "రైత్వారీ విధానంలో భూమి శిస్తు చెల్లించే బాధ్యతను నేరుగా సాగుదారు లేదా రైతుతో నిర్ణయించేవారు."
+    }
+  },
+  "What did the colonial Doctrine of Lapse allow the British East India Company to do?": {
+    "answer": "Annex certain princely states when a ruler died without an heir it recognised",
+    "translations": {
+      "en": "Under the Doctrine of Lapse the Company could annex certain states if it did not recognise the succession after a ruler's death.",
+      "hi": "व्यपगत सिद्धांत के तहत शासक की मृत्यु के बाद उत्तराधिकार को मान्यता न देने पर कंपनी कुछ रियासतों का विलय कर सकती थी।",
+      "te": "రాజ్య సంక్రమణ సిద్ధాంతం ప్రకారం పాలకుడి మరణం తర్వాత వారసత్వాన్ని కంపెనీ గుర్తించకపోతే కొన్ని సంస్థానాలను విలీనం చేసుకునేది."
+    }
+  },
+  "What did the 1858 proclamation change in the structure of British rule in India?": {
+    "answer": "Government of Company territories passed to the British Crown",
+    "translations": {
+      "en": "In 1858 governing authority over Company territories shifted to the British Crown.",
+      "hi": "1858 में कंपनी के क्षेत्रों पर शासन का अधिकार ब्रिटिश राजमुकुट को चला गया।",
+      "te": "1858లో కంపెనీ ప్రాంతాల పాలనా అధికారం బ్రిటిష్ రాజరికానికి మారింది."
+    }
+  },
+  "Which organisation did Raja Rammohan Roy establish in 1828 that developed into a reform movement?": {
+    "answer": "Brahmo Sabha",
+    "translations": {
+      "en": "Rammohan Roy founded the Brahmo Sabha in 1828. It developed into the Brahmo Samaj reform movement.",
+      "hi": "राममोहन राय ने 1828 में ब्रह्म सभा स्थापित की। इससे ब्रह्म समाज सुधार आंदोलन विकसित हुआ।",
+      "te": "రామమోహన్ రాయ్ 1828లో బ్రహ్మ సభను స్థాపించారు. అది బ్రహ్మ సమాజ సంస్కరణ ఉద్యమంగా అభివృద్ధి చెందింది."
+    }
+  },
+  "Which social reformer from the Andhra region worked to promote widow remarriage and women's education in the late nineteenth century?": {
+    "answer": "Kandukuri Veeresalingam",
+    "translations": {
+      "en": "Veeresalingam organised widow remarriages and advocated education for girls and women in Andhra.",
+      "hi": "वीरेशालिंगम ने आंध्र में विधवा पुनर्विवाह आयोजित किए और लड़कियों तथा महिलाओं की शिक्षा का समर्थन किया।",
+      "te": "వీరేశలింగం ఆంధ్రలో వితంతు పునర్వివాహాలు జరిపించి బాలికలు, మహిళల విద్యను ప్రోత్సహించారు."
+    }
+  },
+  "Which work by Gurajada Apparao is noted for its social criticism and use of spoken Telugu in drama?": {
+    "answer": "Kanyasulkam",
+    "translations": {
+      "en": "Kanyasulkam uses colloquial Telugu to criticise practices such as bride-price and child marriage.",
+      "hi": "कन्याशुल्कम् बोलचाल की तेलुगु में कन्या-मूल्य और बाल विवाह जैसी प्रथाओं की आलोचना करता है।",
+      "te": "కన్యాశుల్కం వ్యావహారిక తెలుగులో కన్యాశుల్కం, బాల్యవివాహం వంటి ఆచారాలను విమర్శిస్తుంది."
+    }
+  },
+  "Which development most directly triggered the Champaran satyagraha?": {
+    "answer": "Indigo cultivators opposed the compulsory tinkathia arrangement",
+    "translations": {
+      "en": "Champaran indigo growers resisted tinkathia, which forced them to plant indigo on part of their holdings.",
+      "hi": "चंपारण के किसानों ने तीनकठिया का विरोध किया, जो उन्हें अपनी जमीन के एक हिस्से पर नील उगाने को मजबूर करता था।",
+      "te": "చంపారన్ రైతులు తమ భూమిలో కొంత భాగంలో నీలిమందు పంట సాగు చేయాలని నిర్బంధించే తిన్‌కఠియా విధానాన్ని వ్యతిరేకించారు."
+    }
+  },
+  "What was a major feature of the Rowlatt legislation opposed in 1919?": {
+    "answer": "It provided exceptional powers of detention and trial without ordinary safeguards",
+    "translations": {
+      "en": "The Rowlatt legislation authorised exceptional detention and trial procedures that curtailed usual legal safeguards.",
+      "hi": "रॉलेट कानून ने नजरबंदी और मुकदमे की असाधारण प्रक्रियाएँ अधिकृत कीं, जिनसे सामान्य कानूनी सुरक्षा कम हुई।",
+      "te": "రౌలట్ చట్టం సాధారణ న్యాయ రక్షణలను తగ్గించే ప్రత్యేక నిర్బంధ, విచారణ విధానాలకు అధికారం ఇచ్చింది."
+    }
+  },
+  "Why was the Simon Commission widely boycotted in India?": {
+    "answer": "It had no Indian members",
+    "translations": {
+      "en": "The Simon Commission was an all-British body reviewing India's constitution without any Indian member.",
+      "hi": "साइमन आयोग भारत की संवैधानिक व्यवस्था की समीक्षा करने वाला पूर्णतः ब्रिटिश निकाय था, जिसमें कोई भारतीय सदस्य नहीं था।",
+      "te": "భారత రాజ్యాంగ ఏర్పాట్లను సమీక్షించే సైమన్ కమిషన్‌లో సభ్యులందరూ బ్రిటిష్‌వారు. భారతీయ సభ్యుడు ఎవరూ లేరు."
+    }
+  },
+  "What was one major consequence of the Poona Pact of 1932?": {
+    "answer": "Reserved seats for the depressed classes in joint electorates replaced the proposed separate electorates",
+    "translations": {
+      "en": "The Poona Pact substituted reserved seats in joint electorates for separate electorates proposed for the Depressed Classes.",
+      "hi": "पूना समझौते ने दलित वर्गों के लिए प्रस्तावित पृथक निर्वाचक मंडलों की जगह संयुक्त निर्वाचन में आरक्षित सीटें दीं।",
+      "te": "అణగారిన వర్గాలకు ప్రతిపాదించిన ప్రత్యేక నియోజక వ్యవస్థకు బదులుగా ఉమ్మడి నియోజక వ్యవస్థలో రిజర్వు స్థానాలను పూనా ఒప్పందం కల్పించింది."
+    }
+  },
+  "Which provision was a major feature of the Government of India Act of 1935 in the provinces?": {
+    "answer": "Provincial autonomy",
+    "translations": {
+      "en": "The 1935 Act ended provincial dyarchy and gave provinces greater autonomy through elected ministries.",
+      "hi": "1935 के अधिनियम ने प्रांतीय द्वैध शासन खत्म किया और निर्वाचित मंत्रिमंडलों के जरिए प्रांतों को अधिक स्वायत्तता दी।",
+      "te": "1935 చట్టం రాష్ట్రాల్లో ద్వంద్వ పాలనను ముగించి, ఎన్నికైన మంత్రివర్గాల ద్వారా అధిక స్వయంప్రతిపత్తిని ఇచ్చింది."
+    }
+  },
+  "Which body proposed a grouping of provinces in its 1946 plan for a constitutional settlement?": {
+    "answer": "Cabinet Mission",
+    "translations": {
+      "en": "The Cabinet Mission's 1946 plan proposed grouping provinces within a constitutional framework for India.",
+      "hi": "कैबिनेट मिशन की 1946 योजना ने भारत की संवैधानिक रूपरेखा में प्रांतों के समूह बनाने का प्रस्ताव दिया।",
+      "te": "భారత రాజ్యాంగ చట్రంలో రాష్ట్రాలను సమూహాలుగా ఏర్పాటు చేయాలని 1946 కేబినెట్ మిషన్ ప్రణాళిక ప్రతిపాదించింది."
+    }
+  },
+  "Which event created Andhra State from Telugu-speaking areas of the former Madras State?": {
+    "answer": "The Andhra State Act of 1953",
+    "translations": {
+      "en": "The Andhra State Act created Andhra State in 1953 from Telugu-speaking areas then in Madras State.",
+      "hi": "आंध्र राज्य अधिनियम ने 1953 में तत्कालीन मद्रास राज्य के तेलुगुभाषी क्षेत्रों से आंध्र राज्य बनाया।",
+      "te": "అప్పటి మద్రాసు రాష్ట్రంలోని తెలుగు మాట్లాడే ప్రాంతాలతో ఆంధ్ర రాష్ట్ర చట్టం 1953లో ఆంధ్ర రాష్ట్రాన్ని ఏర్పాటు చేసింది."
+    }
+  },
+  "Why did writers and historians use the term print public sphere in relation to nineteenth-century India?": {
+    "answer": "Newspapers and journals widened public debate on reform and politics",
+    "translations": {
+      "en": "Printed newspapers and journals gave more readers a shared place to encounter and debate reform and political ideas.",
+      "hi": "छपे समाचारपत्रों और पत्रिकाओं ने अधिक पाठकों को सुधार और राजनीति के विचारों से परिचित होने और उन पर बहस करने का मंच दिया।",
+      "te": "ముద్రిత వార్తాపత్రికలు, పత్రికలు మరింత మంది పాఠకులకు సంస్కరణ, రాజకీయ ఆలోచనలను తెలుసుకొని వాటిపై చర్చించే వేదికను అందించాయి."
+    }
+  },
+  "Which heritage industry is most directly associated with Machilipatnam and Pedana in the Andhra region?": {
+    "answer": "Block-printed Kalamkari textiles",
+    "translations": {
+      "en": "Machilipatnam and Pedana are known for applying Kalamkari designs to textiles with carved printing blocks.",
+      "hi": "मछलीपट्टनम और पेड़ना में कपड़े पर खुदे हुए ठप्पों से कलमकारी आकृतियाँ छापने की परंपरा प्रसिद्ध है।",
+      "te": "మచిలీపట్నం, పెడన ప్రాంతాలు చెక్కిన అచ్చులతో వస్త్రాలపై కలంకారీ నమూనాలు ముద్రించే సంప్రదాయానికి ప్రసిద్ధి."
+    }
+  },
+  "Which sixth-century Sanskrit work by Varahamihira covers diverse subjects including astronomy and natural observations?": {
+    "answer": "Brihat Samhita",
+    "translations": {
+      "en": "Varahamihira's Brihat Samhita is an encyclopedic Sanskrit work covering astronomy, weather and many other subjects.",
+      "hi": "वराहमिहिर की बृहत्संहिता संस्कृत का विश्वकोशीय ग्रंथ है, जिसमें खगोल विज्ञान, मौसम और अन्य विषय हैं।",
+      "te": "వరాహమిహిరుడి బృహత్సంహిత ఖగోళశాస్త్రం, వాతావరణం సహా అనేక అంశాలను వివరించే సంస్కృత విజ్ఞాన గ్రంథం."
+    }
+  },
+  "Which colonial law sought to restrict Indian-language newspapers in 1878?": {
+    "answer": "Vernacular Press Act",
+    "translations": {
+      "en": "The Vernacular Press Act of 1878 restricted publication by Indian-language newspapers.",
+      "hi": "1878 के देशी भाषा प्रेस अधिनियम ने भारतीय भाषाओं के समाचारपत्रों के प्रकाशन पर प्रतिबंध लगाए।",
+      "te": "1878 దేశీయ భాషా పత్రికా చట్టం భారతీయ భాషల వార్తాపత్రికల ప్రచురణపై ఆంక్షలు విధించింది."
+    }
+  },
+  "Which process explains why salt can build up in poorly drained irrigated fields in dry regions?": {
+    "answer": "Evaporation leaves dissolved salts behind",
+    "translations": {
+      "en": "Irrigation water carries dissolved salts. Water evaporates while the salts stay in poorly drained soil.",
+      "hi": "सिंचाई के पानी में घुले लवण होते हैं। जल उड़ जाता है और खराब निकास वाली मिट्टी में लवण रह जाते हैं।",
+      "te": "సాగునీటిలో కరిగిన లవణాలు ఉంటాయి. నీరు ఆవిరైపోయినా సరైన పారుదల లేని నేలలో లవణాలు మిగులుతాయి."
+    }
+  },
+  "What does groundwater recharge mean?": {
+    "answer": "Water moves into an aquifer from the surface or nearby formations",
+    "translations": {
+      "en": "Recharge replenishes an aquifer when water infiltrates from above or moves into it from nearby formations.",
+      "hi": "पुनर्भरण में ऊपर से रिसकर या निकटवर्ती भूस्तरों से आया जल जलभृत की भरपाई करता है।",
+      "te": "పై నుంచి ఇంకిన నీరు లేదా పక్క భూస్థరాల నుంచి వచ్చిన నీరు జలధారను భర్తీ చేయడమే పునర్భరణ."
+    }
+  },
+  "What is the primary effect of paving much of a catchment during heavy rain?": {
+    "answer": "Runoff peaks sooner and is often higher",
+    "translations": {
+      "en": "Pavement limits infiltration and rapidly sends water into drains, producing an earlier and often higher runoff peak.",
+      "hi": "पक्की सतह रिसाव घटाती है और पानी जल्दी नालों तक भेजती है। बहाव का शिखर पहले और प्रायः ऊँचा आता है।",
+      "te": "పేవ్‌మెంట్ నీరు ఇంకడాన్ని తగ్గించి త్వరగా కాలువలకు పంపుతుంది. గరిష్ఠ ప్రవాహం ముందుగా, తరచూ అధికంగా వస్తుంది."
+    }
+  },
+  "Which direction does the Coriolis effect deflect moving air in the Northern Hemisphere?": {
+    "answer": "To the right of its direction of motion",
+    "translations": {
+      "en": "In the Northern Hemisphere the apparent Coriolis deflection is to the right of the motion.",
+      "hi": "उत्तरी गोलार्ध में आभासी कोरिऑलिस विक्षेप गति की दिशा के दाईं ओर होता है।",
+      "te": "ఉత్తరార్ధగోళంలో కనిపించే కోరియోలిస్ మళ్లింపు చలన దిశకు కుడివైపు ఉంటుంది."
+    }
+  },
+  "Which pressure pattern generally brings descending air and clearer skies?": {
+    "answer": "A surface high-pressure system",
+    "translations": {
+      "en": "Air generally sinks in a high-pressure system, warming as it descends and discouraging clouds.",
+      "hi": "उच्च दाब तंत्र में हवा आम तौर पर नीचे उतरकर गर्म होती है, जिससे बादल कम बनते हैं।",
+      "te": "అధికపీడన వ్యవస్థలో గాలి సాధారణంగా కిందికి దిగుతూ వేడెక్కుతుంది. దీంతో మేఘాలు తక్కువగా ఏర్పడతాయి."
+    }
+  },
+  "Why does rising air commonly cool without exchanging heat with its surroundings?": {
+    "answer": "It expands as outside pressure decreases",
+    "translations": {
+      "en": "Lower surrounding pressure lets rising air expand. Expansion lowers its temperature even without heat exchange.",
+      "hi": "आसपास का दाब घटने पर उठती हवा फैलती है। ऊष्मा विनिमय के बिना भी फैलाव से तापमान घटता है।",
+      "te": "చుట్టూ పీడనం తగ్గితే పైకి లేచే గాలి వ్యాకోచిస్తుంది. ఉష్ణ మార్పిడి లేకున్నా వ్యాకోచం వల్ల ఉష్ణోగ్రత తగ్గుతుంది."
+    }
+  },
+  "What happens to relative humidity if air cools without changing its water vapour content?": {
+    "answer": "It increases until saturation is reached",
+    "translations": {
+      "en": "Cooling reduces the saturation vapour pressure, so the same vapour content represents a higher relative humidity.",
+      "hi": "ठंडा होने से संतृप्त वाष्पदाब घटता है। उतनी ही जलवाष्प पर सापेक्ष आर्द्रता बढ़ती है।",
+      "te": "గాలి చల్లబడితే సంతృప్త ఆవిరి పీడనం తగ్గుతుంది. అంతే నీటి ఆవిరి ఉన్నా సాపేక్ష ఆర్ద్రత పెరుగుతుంది."
+    }
+  },
+  "How does a temperature inversion affect pollution near the ground?": {
+    "answer": "It suppresses vertical mixing and can trap pollutants",
+    "translations": {
+      "en": "Warm air over a cooler surface layer acts as a lid, limiting vertical mixing and letting pollutants accumulate.",
+      "hi": "ठंडी सतही हवा के ऊपर गर्म परत ढक्कन की तरह ऊर्ध्वाधर मिश्रण रोकती है, जिससे प्रदूषक जमा होते हैं।",
+      "te": "చల్లని ఉపరితల గాలిపై వెచ్చని పొర మూతలా పనిచేస్తుంది. నిలువు కలయిక తగ్గి కాలుష్య కారకాలు పేరుకుపోతాయి."
+    }
+  },
+  "Which ocean process can bring cold nutrient-rich water towards the surface near a coast?": {
+    "answer": "Upwelling",
+    "translations": {
+      "en": "Upwelling draws colder, nutrient-rich water upward to replace displaced surface water.",
+      "hi": "उत्प्रवाह में हटे सतही जल की जगह ठंडा, पोषक तत्त्वों से भरपूर गहरा जल ऊपर आता है।",
+      "te": "అప్‌వెల్లింగ్‌లో పక్కకు వెళ్లిన ఉపరితల జలాల స్థానంలో చల్లని, పోషకాలు గల లోతు నీరు పైకి వస్తుంది."
+    }
+  },
+  "What physical difference drives a daytime sea breeze under clear skies?": {
+    "answer": "Land warms faster than nearby water",
+    "translations": {
+      "en": "Land heats quickly by day, warming air above it. Cooler sea air flows inland to replace the rising warm air.",
+      "hi": "दिन में जमीन जल्दी गर्म होती है और ऊपर की हवा उठती है। उसकी जगह ठंडी समुद्री हवा तट की ओर बहती है।",
+      "te": "పగలు నేల త్వరగా వేడెక్కి దాని పైన గాలి పైకి లేస్తుంది. దాని స్థానాన్ని భర్తీ చేసేందుకు చల్లని సముద్రపు గాలి తీరం వైపు వీస్తుంది."
+    }
+  },
+  "Which two positions produce the strongest range of spring tides?": {
+    "answer": "New moon and full moon",
+    "translations": {
+      "en": "At new and full moon, the Sun and Moon are aligned with Earth and reinforce the tidal range.",
+      "hi": "अमावस्या और पूर्णिमा पर सूर्य और चंद्रमा पृथ्वी के साथ एक रेखा में होते हैं, जिससे ज्वारीय परास बढ़ता है।",
+      "te": "అమావాస్య, పౌర్ణమి రోజుల్లో సూర్యుడు, చంద్రుడు, భూమి ఒకే రేఖలో ఉండటంతో పోటుపాట్ల వ్యత్యాసం పెరుగుతుంది."
+    }
+  },
+  "Which hazard can increase at a coastline when storm surge coincides with astronomical high tide?": {
+    "answer": "Coastal inundation",
+    "translations": {
+      "en": "A surge adds water to an already high sea level, making inland flooding more likely.",
+      "hi": "तूफानी उभार पहले से ऊँचे समुद्री स्तर को और बढ़ाता है, जिससे तट के अंदर बाढ़ का खतरा बढ़ता है।",
+      "te": "తుఫాను ఉప్పెన అప్పటికే ఎత్తుగా ఉన్న సముద్ర మట్టాన్ని మరింత పెంచుతుంది. లోపలి ప్రాంతాలు మునిగే ముప్పు పెరుగుతుంది."
+    }
+  },
+  "Which coastal adaptation most directly reduces buildings' exposure to gradually retreating shorelines?": {
+    "answer": "A setback from the erosion-prone shore",
+    "translations": {
+      "en": "Setting buildings back leaves a buffer between them and the part of the shore expected to retreat.",
+      "hi": "निर्माण को पीछे रखने से भवन और कटाव की आशंका वाले तट के बीच खाली सुरक्षा दूरी रहती है।",
+      "te": "భవనాలను వెనక్కి కడితే వాటికి, కోతకు గురయ్యే తీరానికి మధ్య రక్షణ దూరం ఉంటుంది."
+    }
+  },
+  "Why is drainage mapping important before building in a floodplain?": {
+    "answer": "A building can obstruct flood flow and shift risk elsewhere",
+    "translations": {
+      "en": "A building can block a floodwater route, raising levels or redirecting water to nearby properties.",
+      "hi": "भवन बाढ़ के पानी का रास्ता रोक सकता है, जिससे जलस्तर बढ़े या पानी आसपास की संपत्तियों की ओर मुड़े।",
+      "te": "భవనం వరద నీటి మార్గాన్ని అడ్డుకోవచ్చు. నీటి మట్టం పెరగడం లేదా పక్క ఆస్తుల వైపు ప్రవాహం మళ్లడం జరగవచ్చు."
+    }
+  },
+  "Which soil characteristic most directly controls how rapidly water enters soil under otherwise similar conditions?": {
+    "answer": "Infiltration capacity",
+    "translations": {
+      "en": "Infiltration capacity is the maximum rate at which soil can take in water under the given conditions.",
+      "hi": "अंतःस्रवण क्षमता तय दशाओं में मिट्टी के पानी सोखने की अधिकतम दर है।",
+      "te": "ఇచ్చిన పరిస్థితుల్లో నేల నీటిని లోపలికి తీసుకునే గరిష్ఠ రేటును చొరబాటు సామర్థ్యం అంటారు."
+    }
+  },
+  "Which condition most directly promotes seawater entering a coastal freshwater aquifer?": {
+    "answer": "Groundwater pumping that lowers the freshwater head",
+    "translations": {
+      "en": "Pumping lowers freshwater pressure, allowing seawater to move inland into the aquifer.",
+      "hi": "पंपिंग से मीठे जल का दाब घटता है, जिससे समुद्री जल जलभृत में अंदर की ओर बढ़ सकता है।",
+      "te": "పంపింగ్‌తో మంచినీటి పీడనం తగ్గుతుంది. సముద్రపు నీరు భూభాగం వైపు జలధారలోకి చొరబడగలదు."
+    }
+  },
+  "What is a river's watershed divide?": {
+    "answer": "High ground separating adjacent drainage basins",
+    "translations": {
+      "en": "A divide is the high ground from which runoff drains into different basins on opposite sides.",
+      "hi": "जलविभाजक ऊँची भूमि है जहाँ से बहाव विपरीत दिशाओं में अलग बेसिनों में जाता है।",
+      "te": "నీటివిభాజకం ఎత్తైన భూభాగం. అక్కడి ప్రవాహం రెండు వైపులా వేర్వేరు పరీవాహక ప్రాంతాలకు వెళ్తుంది."
+    }
+  },
+  "Which change is expected downstream of a dam that traps most incoming sediment, all else equal?": {
+    "answer": "Less sediment reaches the downstream river and coast",
+    "translations": {
+      "en": "Sediment settles in the reservoir, so the water released below the dam carries less sediment.",
+      "hi": "अवसाद जलाशय में बैठ जाता है, इसलिए बाँध से छोड़े गए पानी में कम अवसाद होता है।",
+      "te": "అవక్షేపం జలాశయంలో పేరుకుపోతుంది. అందువల్ల ఆనకట్ట దిగువకు విడుదలైన నీటిలో అవక్షేపం తక్కువగా ఉంటుంది."
+    }
+  },
+  "Which land-cover change usually raises erosion risk on a steep slope under heavy rain?": {
+    "answer": "Removing protective vegetation",
+    "translations": {
+      "en": "Vegetation cushions raindrop impact, slows runoff and binds soil with roots. Removing it raises erosion risk.",
+      "hi": "वनस्पति वर्षाबूँदों का प्रहार कम करती है, बहाव धीमा करती है और जड़ों से मिट्टी बाँधती है। हटाने से कटाव बढ़ता है।",
+      "te": "వృక్షాలు వానచినుకుల దెబ్బను తగ్గించి నీటి వేగాన్ని తగ్గిస్తాయి. వేర్లు నేలను పట్టుకుంటాయి. వాటిని తొలగిస్తే కోత ముప్పు పెరుగుతుంది."
+    }
+  },
+  "What is the difference between a drought and desertification?": {
+    "answer": "Drought is temporary water shortage, while desertification is lasting dryland degradation",
+    "translations": {
+      "en": "Drought is a period of water shortage, while desertification is persistent degradation of drylands.",
+      "hi": "सूखा जल की अस्थायी कमी है। मरुस्थलीकरण शुष्क भूमि का लंबे समय तक होने वाला क्षरण है।",
+      "te": "కరువు తాత్కాలిక నీటి కొరత. ఎడారీకరణ పొడి భూముల దీర్ఘకాలిక క్షీణత."
+    }
+  },
+  "What type of boundary forms where two plates move horizontally past each other?": {
+    "answer": "A transform boundary",
+    "translations": {
+      "en": "At a transform boundary two plates slide sideways past one another.",
+      "hi": "रूपांतर सीमा पर दो प्लेटें एक-दूसरे के पास से क्षैतिज रूप से खिसकती हैं।",
+      "te": "పరివర్తన సరిహద్దు వద్ద రెండు పలకలు ఒకదాని పక్కన మరొకటి సమాంతరంగా జారుతాయి."
+    }
+  },
+  "Which evidence most directly supports plate convergence at a subduction zone?": {
+    "answer": "Earthquake origins deepen landward from an ocean trench",
+    "translations": {
+      "en": "A landward belt of increasingly deep earthquake foci traces the oceanic plate sinking beneath another plate.",
+      "hi": "खाई से स्थल की ओर क्रमशः गहरे भूकंप केंद्र दूसरी प्लेट के नीचे धँसती महासागरीय प्लेट को चिह्नित करते हैं।",
+      "te": "సముద్ర కందకం నుంచి భూమి వైపు క్రమంగా లోతయ్యే భూకంప కేంద్రాలు మరో పలక కిందకు దిగుతున్న సముద్ర పలక మార్గాన్ని సూచిస్తాయి."
+    }
+  },
+  "What conditions make liquefaction more likely during strong shaking?": {
+    "answer": "Loose saturated sediment",
+    "translations": {
+      "en": "Shaking can raise pore-water pressure in loose saturated material, causing it to temporarily lose strength.",
+      "hi": "कंपन ढीले संतृप्त अवसाद के रंध्रों में जलदाब बढ़ा सकता है, जिससे उसकी मजबूती कुछ समय के लिए घट जाती है।",
+      "te": "ప్రకంపనలు నీటితో నిండిన వదులైన అవక్షేప రంధ్రాల్లో పీడనాన్ని పెంచవచ్చు. దాంతో అది తాత్కాలికంగా బలాన్ని కోల్పోతుంది."
+    }
+  },
+  "Which use relies most directly on a satellite image's repeat coverage over several years?": {
+    "answer": "Tracking changes in built-up land",
+    "translations": {
+      "en": "Comparable images from several dates show where construction expanded or replaced other land cover.",
+      "hi": "कई तारीखों की तुलनीय छवियाँ बताती हैं कि निर्माण कहाँ फैला या उसने किस भूमि आवरण की जगह ली।",
+      "te": "పలు తేదీల్లో తీసిన పోల్చదగిన చిత్రాలు నిర్మిత ప్రాంతం ఎక్కడ విస్తరించిందో, ఎలాంటి భూఆవరణ స్థానాన్ని ఆక్రమించిందో చూపుతాయి."
+    }
+  },
+  "Which map is best suited to comparing the percentage of land irrigated across districts?": {
+    "answer": "A choropleth map with consistent percentage bands",
+    "translations": {
+      "en": "A choropleth shades each district by the same percentage bands, allowing like-for-like comparison.",
+      "hi": "वर्णमापी मानचित्र हर जिले को समान प्रतिशत श्रेणियों के अनुसार रंगता है, जिससे उचित तुलना होती है।",
+      "te": "ఛాయాపటం ప్రతి జిల్లాకు ఒకే శాతం శ్రేణుల ప్రకారం రంగు వేస్తుంది. దాంతో ఒకే ప్రమాణంతో పోల్చవచ్చు."
+    }
+  },
+  "Two valleys have equal rainfall, but one has far higher population density. Why can its water stress still be higher?": {
+    "answer": "Demand can be higher relative to available water",
+    "translations": {
+      "en": "Equal rainfall does not imply equal water stress. More people can raise demand against the same supply.",
+      "hi": "बराबर वर्षा से जल संकट बराबर नहीं होता। अधिक जनसंख्या समान आपूर्ति पर अधिक माँग डाल सकती है।",
+      "te": "సమాన వర్షపాతం ఉన్నా నీటి ఒత్తిడి సమానం కావాల్సిన అవసరం లేదు. అదే సరఫరాపై అధిక జనాభా నుంచి ఎక్కువ డిమాండ్ రావచ్చు."
+    }
+  },
+  "Why do agricultural communities in the Krishna and Godavari deltas depend on canal management?": {
+    "answer": "Canals distribute seasonal river water across the low-lying cultivated areas",
+    "translations": {
+      "en": "Managed canals carry seasonal river flows to fields across the flat delta at usable times.",
+      "hi": "प्रबंधित नहरें मौसमी नदी जल को समतल डेल्टा के खेतों तक उपयोगी समय पर पहुँचाती हैं।",
+      "te": "నిర్వహణలోని కాలువలు కాలానుగుణ నదీజలాలను అవసరమైన సమయంలో సమతల డెల్టా పొలాలకు అందిస్తాయి."
+    }
+  },
+  "Which physical feature divides many west-flowing streams from east-flowing peninsular rivers?": {
+    "answer": "The drainage divide along much of the Western Ghats",
+    "translations": {
+      "en": "Much of the Western Ghats forms a divide between short west-flowing streams and large rivers draining east.",
+      "hi": "पश्चिमी घाट का बड़ा भाग छोटी पश्चिमवाहिनी धाराओं और पूर्व की ओर बहने वाली बड़ी नदियों के बीच जलविभाजक है।",
+      "te": "పశ్చిమ కనుమల్లో అధిక భాగం పశ్చిమానికి వెళ్లే చిన్న ప్రవాహాలు, తూర్పున ప్రవహించే పెద్ద నదుల మధ్య నీటివిభాజకం."
+    }
+  },
+  "Why do some Rayalaseema areas have less rainfall than the Andhra coast?": {
+    "answer": "Their inland location and terrain reduce exposure to some rain-bearing flows",
+    "translations": {
+      "en": "Inland location and terrain limit exposure to some moisture-bearing winds that reach coastal Andhra.",
+      "hi": "अंदरूनी स्थिति और स्थलाकृति तटीय आंध्र तक पहुँचने वाली कुछ नमीभरी हवाओं का प्रभाव कम करती हैं।",
+      "te": "అంతర్భాగంలో ఉండటం, భూస్వరూపం వల్ల ఆంధ్ర తీరానికి చేరే కొన్ని తేమగాలుల ప్రభావం తగ్గుతుంది."
+    }
+  },
+  "Which field observation best distinguishes a floodplain from an upland interfluve?": {
+    "answer": "Flat low ground with layers of recent river sediment",
+    "translations": {
+      "en": "A floodplain is flat ground beside a river built by repeated deposition of recent sediment during floods.",
+      "hi": "बाढ़ का मैदान नदी के पास की समतल भूमि है, जो बाढ़ के समय बार-बार जमा हुए नए अवसाद से बनती है।",
+      "te": "వరద మైదానం నది పక్కనున్న చదునైన భూమి. వరదల సమయంలో పదేపదే పేరుకునే కొత్త అవక్షేపంతో అది నిర్మితమవుతుంది."
+    }
+  },
+  "Which Article makes free and compulsory education a fundamental right for children aged six to fourteen?": {
+    "answer": "Article 21A",
+    "translations": {
+      "en": "Article 21A makes free and compulsory schooling a fundamental right for children aged six to fourteen.",
+      "hi": "अनुच्छेद 21A छह से चौदह वर्ष के बच्चों के लिए निःशुल्क और अनिवार्य शिक्षा को मौलिक अधिकार बनाता है।",
+      "te": "అధికరణం 21A ఆరు నుంచి పద్నాలుగేళ్ల పిల్లలకు ఉచిత, నిర్బంధ విద్యను ప్రాథమిక హక్కుగా కల్పిస్తుంది."
+    }
+  },
+  "Which constitutional provision allows special provisions for women and children?": {
+    "answer": "Article 15(3)",
+    "translations": {
+      "en": "Article 15(3) expressly permits special provisions for women and children.",
+      "hi": "अनुच्छेद 15(3) महिलाओं और बच्चों के लिए विशेष प्रावधानों की अनुमति देता है।",
+      "te": "అధికరణం 15(3) మహిళలు, పిల్లల కోసం ప్రత్యేక నిబంధనలు రూపొందించడానికి అనుమతిస్తుంది."
+    }
+  },
+  "Which article prohibits employment of children under fourteen in factories, mines or other hazardous employment?": {
+    "answer": "Article 24",
+    "translations": {
+      "en": "Article 24 bars employment of children below fourteen in factories, mines or other hazardous work.",
+      "hi": "अनुच्छेद 24 चौदह वर्ष से कम बच्चों को कारखाने, खान या अन्य जोखिमपूर्ण काम में लगाने पर रोक लगाता है।",
+      "te": "అధికరణం 24 పద్నాలుగేళ్ల లోపు పిల్లలను కర్మాగారాలు, గనులు లేదా ఇతర ప్రమాదకర పనుల్లో నియమించడాన్ని నిషేధిస్తుంది."
+    }
+  },
+  "Which article prohibits trafficking in human beings and forced labour?": {
+    "answer": "Article 23",
+    "translations": {
+      "en": "Article 23 prohibits trafficking, begar and similar forms of forced labour.",
+      "hi": "अनुच्छेद 23 मानव तस्करी, बेगार और ऐसे अन्य बलात् श्रम पर रोक लगाता है।",
+      "te": "అధికరణం 23 మానవ అక్రమ రవాణా, వెట్టిచాకిరి, ఇతర బలవంతపు శ్రమలను నిషేధిస్తుంది."
+    }
+  },
+  "Which measure captures how far incomes or consumption fall below the poverty line on average, counting those above it as zero shortfall?": {
+    "answer": "Poverty gap index",
+    "translations": {
+      "en": "The poverty gap index averages shortfalls relative to the poverty line, assigning zero to those at or above it.",
+      "hi": "गरीबी अंतर सूचकांक गरीबी रेखा से आनुपातिक कमी का औसत लेता है और रेखा पर या ऊपर वालों की कमी शून्य मानता है।",
+      "te": "పేదరిక అంతర సూచీ పేదరిక రేఖతో పోల్చిన లోటుల సగటును తీసుకుంటుంది. రేఖ వద్ద లేదా పైన ఉన్నవారి లోటును సున్నాగా పరిగణిస్తుంది."
+    }
+  },
+  "Which indicator gives the share of the population whose consumption or income falls below the chosen poverty line?": {
+    "answer": "Poverty headcount ratio",
+    "translations": {
+      "en": "The headcount ratio divides the number of people below the poverty line by the total population.",
+      "hi": "गरीबी अनुपात में गरीबी रेखा से नीचे के लोगों की संख्या को कुल आबादी से भाग दिया जाता है।",
+      "te": "దారిద్ర్య రేఖకు దిగువన ఉన్నవారి సంఖ్యను మొత్తం జనాభాతో భాగిస్తే పేదరిక జనాభా నిష్పత్తి వస్తుంది."
+    }
+  },
+  "Which law recognises specified forest rights of forest-dwelling Scheduled Tribes and other traditional forest dwellers?": {
+    "answer": "Forest Rights Act, 2006",
+    "translations": {
+      "en": "The 2006 Forest Rights Act recognises specified rights of eligible forest-dwelling Scheduled Tribes and other traditional forest dwellers.",
+      "hi": "वन अधिकार अधिनियम 2006 पात्र वनवासी अनुसूचित जनजातियों और अन्य परंपरागत वनवासियों के निर्दिष्ट अधिकारों को मान्यता देता है।",
+      "te": "2006 అటవీ హక్కుల చట్టం అర్హ అటవీ నివాస షెడ్యూల్డ్ తెగలు, ఇతర సంప్రదాయ అటవీ నివాసుల నిర్దిష్ట హక్కులను గుర్తిస్తుంది."
+    }
+  },
+  "Which commission safeguards Scheduled Tribes under Article 338A?": {
+    "answer": "National Commission for Scheduled Tribes",
+    "translations": {
+      "en": "Article 338A establishes the National Commission for Scheduled Tribes to monitor and investigate safeguards for those communities.",
+      "hi": "अनुच्छेद 338A अनुसूचित जनजातियों के संरक्षण उपायों की निगरानी और जाँच के लिए राष्ट्रीय आयोग स्थापित करता है।",
+      "te": "షెడ్యూల్డ్ తెగల రక్షణ చర్యలను పర్యవేక్షించి విచారించేందుకు అధికరణం 338A జాతీయ షెడ్యూల్డ్ తెగల కమిషన్‌ను ఏర్పాటు చేస్తుంది."
+    }
+  },
+  "Which Constitutional Amendment provided constitutional reservation for women in the Lok Sabha and state assemblies?": {
+    "answer": "106",
+    "translations": {
+      "en": "The 106th Amendment inserted constitutional provisions for reserving seats for women in the Lok Sabha and state legislative assemblies.",
+      "hi": "106वें संशोधन ने लोकसभा और राज्य विधानसभाओं में महिलाओं के लिए सीट आरक्षण के संवैधानिक प्रावधान जोड़े।",
+      "te": "106వ సవరణ లోక్‌సభ, రాష్ట్ర శాసనసభల్లో మహిళలకు సీట్ల రిజర్వేషన్ కోసం రాజ్యాంగ నిబంధనలను చేర్చింది."
+    }
+  },
+  "Which provision allows a religious denomination to establish institutions for religious and charitable purposes, subject to constitutional limits?": {
+    "answer": "Article 26",
+    "translations": {
+      "en": "Article 26 protects religious denominations' right to establish religious and charitable institutions, subject to public order, morality and health.",
+      "hi": "अनुच्छेद 26 सार्वजनिक व्यवस्था, नैतिकता और स्वास्थ्य की शर्तों के अधीन धार्मिक संप्रदायों को धार्मिक व धर्मार्थ संस्थाएँ बनाने का अधिकार देता है।",
+      "te": "ప్రజా శాంతి, నైతికత, ఆరోగ్య పరిమితులకు లోబడి మత, దాతృత్వ సంస్థలను ఏర్పాటు చేసే హక్కును అధికరణం 26 మత శాఖలకు ఇస్తుంది."
+    }
+  },
+  "What is the purpose of a state department's social audit of a public programme?": {
+    "answer": "To allow people to verify records and outcomes against what was delivered",
+    "translations": {
+      "en": "Social audits let users compare official records with the services or work they actually received.",
+      "hi": "सामाजिक अंकेक्षण में लोग सरकारी अभिलेखों की तुलना वास्तव में मिले काम या सेवाओं से करते हैं।",
+      "te": "సామాజిక తనిఖీలో ప్రజలు ప్రభుత్వ రికార్డులను వాస్తవంగా పొందిన సేవలు లేదా పనితో పోలుస్తారు."
+    }
+  },
+  "Which change most directly raises a state's labour-force participation rate, all else equal?": {
+    "answer": "More working-age people start actively seeking work",
+    "translations": {
+      "en": "The labour force includes people working or actively seeking work. New active job seekers increase participation.",
+      "hi": "श्रमबल में काम करने वाले और सक्रिय रूप से काम खोजने वाले लोग शामिल हैं। नए नौकरी खोजने वालों से भागीदारी बढ़ती है।",
+      "te": "శ్రామిక దళంలో పనిచేసేవారు, చురుగ్గా పని వెతికేవారు ఉంటారు. కొత్తగా పని వెతికేవారు పెరిగితే భాగస్వామ్యం పెరుగుతుంది."
+    }
+  },
+  "Which outcome is most directly reflected by lower out-of-pocket health expenditure after state insurance expands?": {
+    "answer": "Greater financial protection for covered households",
+    "translations": {
+      "en": "Lower out-of-pocket spending means eligible households face less direct financial burden when using care.",
+      "hi": "जेब से कम खर्च होने पर इलाज लेते समय पात्र परिवारों का प्रत्यक्ष वित्तीय बोझ घटता है।",
+      "te": "సొంతంగా చెల్లించే ఖర్చు తగ్గితే వైద్యసేవలు పొందేటప్పుడు అర్హ కుటుంబాలపై ప్రత్యక్ష ఆర్థిక భారం తగ్గుతుంది."
+    }
+  },
+  "What type of deprivation is addressed by providing an accessible polling station?": {
+    "answer": "A physical barrier to the exercise of voting rights",
+    "translations": {
+      "en": "An accessible polling station removes obstacles that can physically prevent voters from entering or casting a ballot.",
+      "hi": "सुलभ मतदान केंद्र उन भौतिक बाधाओं को हटाता है जो मतदाता को प्रवेश या मतदान से रोक सकती हैं।",
+      "te": "అందుబాటులో ఉన్న పోలింగ్ కేంద్రం ఓటర్లు లోపలికి రావడాన్ని లేదా ఓటు వేయడాన్ని అడ్డుకునే భౌతిక అవరోధాలను తొలగిస్తుంది."
+    }
+  },
+  "What does reasonable accommodation in disability inclusion involve?": {
+    "answer": "Necessary adjustments enabling equal participation without disproportionate burden",
+    "translations": {
+      "en": "Reasonable accommodation provides the adjustments needed for equal participation without imposing disproportionate burden.",
+      "hi": "उचित समायोजन समान भागीदारी के लिए जरूरी बदलाव करता है, बशर्ते उनसे असंगत बोझ न पड़े।",
+      "te": "అసమానమైన అధిక భారాన్ని విధించకుండా సమాన భాగస్వామ్యానికి అవసరమైన సర్దుబాట్లు చేయడమే సహేతుక సదుపాయం."
+    }
+  },
+  "Why are eligibility criteria and written reasons for decisions important in a welfare programme?": {
+    "answer": "They help applicants understand decisions and challenge arbitrary exclusions",
+    "translations": {
+      "en": "Published eligibility rules and written reasons show why a decision was made and give applicants grounds to challenge errors.",
+      "hi": "प्रकाशित पात्रता नियम और लिखित कारण बताते हैं कि निर्णय क्यों हुआ और गलती पर आपत्ति का आधार देते हैं।",
+      "te": "ప్రచురించిన అర్హత నియమాలు, లిఖిత కారణాలు నిర్ణయం ఎందుకు తీసుకున్నారో చూపుతాయి. తప్పును సవాలు చేయడానికి ఆధారం ఇస్తాయి."
+    }
+  },
+  "Why can a public grievance portal improve administrative accountability?": {
+    "answer": "It records complaints and makes the response traceable",
+    "translations": {
+      "en": "A portal leaves a record of each complaint and its handling, making follow-up and accountability easier.",
+      "hi": "पोर्टल हर शिकायत और उसके निपटारे का रिकॉर्ड रखता है, जिससे उसकी प्रगति देखना और जवाबदेही तय करना आसान होता है।",
+      "te": "పోర్టల్ ప్రతి ఫిర్యాదు, దాన్ని నిర్వహించిన విధానానికి రికార్డు ఉంచుతుంది. పురోగతిని చూడటం, బాధ్యతను నిర్ధారించడం సులభమవుతుంది."
+    }
+  },
+  "Which body investigates safeguards for Scheduled Castes under Article 338?": {
+    "answer": "National Commission for Scheduled Castes",
+    "translations": {
+      "en": "Article 338 establishes the National Commission for Scheduled Castes and gives it responsibilities over SC safeguards.",
+      "hi": "अनुच्छेद 338 राष्ट्रीय अनुसूचित जाति आयोग की स्थापना करता है और उसे संरक्षण उपायों की जाँच की जिम्मेदारी देता है।",
+      "te": "అధికరణం 338 జాతీయ షెడ్యూల్డ్ కులాల కమిషన్‌ను ఏర్పాటు చేసి, ఆ వర్గాల రక్షణ చర్యలను పరిశీలించే బాధ్యతను ఇస్తుంది."
+    }
+  },
+  "What is the purpose of affirmative action aimed at an underrepresented group?": {
+    "answer": "To address barriers that impede substantive equality of opportunity",
+    "translations": {
+      "en": "Affirmative action addresses barriers that prevent an underrepresented group from enjoying genuinely equal opportunities.",
+      "hi": "सकारात्मक कार्रवाई उन बाधाओं को दूर करती है जो कम प्रतिनिधित्व वाले समूह को वास्तविक समान अवसर पाने से रोकती हैं।",
+      "te": "తక్కువ ప్రాతినిధ్యం గల వర్గాలకు వాస్తవ సమానావకాశాలను అడ్డుకునే అవరోధాలను సానుకూల చర్య పరిష్కరిస్తుంది."
+    }
+  },
+  "What is an example of making public information accessible to people with visual impairments?": {
+    "answer": "Publishing screen-reader-compatible documents",
+    "translations": {
+      "en": "Accessible digital documents let screen readers announce headings, text and other information in the correct order.",
+      "hi": "सुलभ डिजिटल दस्तावेज स्क्रीन रीडर को शीर्षक, पाठ और अन्य जानकारी सही क्रम में पढ़ने देते हैं।",
+      "te": "అందుబాటులో ఉన్న డిజిటల్ పత్రాల్లో స్క్రీన్ రీడర్ శీర్షికలు, పాఠ్యం, ఇతర వివరాలను సరైన క్రమంలో చదవగలదు."
+    }
+  },
+  "Which is a common purpose of a citizens' charter for a government service?": {
+    "answer": "To state service standards and channels for grievance redress",
+    "translations": {
+      "en": "A citizens' charter tells users what standards to expect and where to complain when services fall short.",
+      "hi": "नागरिक चार्टर बताता है कि सेवा का अपेक्षित मानक क्या है और कमी होने पर शिकायत कहाँ करें।",
+      "te": "పౌరుల చార్టర్ సేవా ప్రమాణాలు ఏంటో, సేవ సరిగా అందకపోతే ఎక్కడ ఫిర్యాదు చేయాలో చెబుతుంది."
+    }
+  },
+  "Which local-government mechanism reserves a share of directly elected seats for women under the Constitution?": {
+    "answer": "Reservation of seats in Panchayats and municipalities",
+    "translations": {
+      "en": "The Constitution requires reservation for women in directly elected seats in Panchayats and municipalities.",
+      "hi": "संविधान पंचायतों और नगरपालिकाओं की सीधे चुनी जाने वाली सीटों में महिलाओं के लिए आरक्षण का प्रावधान करता है।",
+      "te": "పంచాయతీలు, పురపాలక సంస్థల్లో నేరుగా ఎన్నికయ్యే సీట్లలో మహిళలకు రిజర్వేషన్‌ను రాజ్యాంగం నిర్దేశిస్తుంది."
+    }
+  },
+  "What changes if public works offer employment at the time when agricultural labour demand is lowest?": {
+    "answer": "They can smooth seasonal fluctuations in earnings",
+    "translations": {
+      "en": "Public works offer income when farm jobs are scarce, reducing the drop in earnings during the lean season.",
+      "hi": "खेती का काम कम होने पर सार्वजनिक कार्य आय देते हैं, जिससे मंद मौसम में कमाई की गिरावट घटती है।",
+      "te": "వ్యవసాయ పనులు తక్కువగా ఉన్నప్పుడు ప్రజాపనులు ఆదాయాన్ని అందిస్తాయి. ఖాళీ సీజన్‌లో సంపాదన పడిపోవడాన్ని తగ్గిస్తాయి."
+    }
+  },
+  "Why can an index of multidimensional poverty show deprivation even when some households' measured income rises?": {
+    "answer": "It incorporates living-condition or capability indicators beyond income",
+    "translations": {
+      "en": "An income increase may coexist with poor housing, education or sanitation. A multidimensional index captures these other deprivations.",
+      "hi": "आय बढ़ने पर भी आवास, शिक्षा या स्वच्छता की कमी रह सकती है। बहुआयामी सूचकांक इन अन्य अभावों को भी मापता है।",
+      "te": "ఆదాయం పెరిగినా గృహవసతి, విద్య లేదా పారిశుద్ధ్యంలో కొరత ఉండవచ్చు. బహుముఖ సూచీ ఆ ఇతర వంచనలను కూడా కొలుస్తుంది."
+    }
+  },
+  "Which aspect of a health scheme is captured by coverage rather than benefit depth?": {
+    "answer": "The proportion of eligible people enrolled",
+    "translations": {
+      "en": "Coverage measures the share of the eligible population enrolled. Benefit depth concerns how much protection each enrollee receives.",
+      "hi": "कवरेज पात्र आबादी में नामांकित लोगों का हिस्सा है। लाभ की गहराई हर नामांकित व्यक्ति को मिलने वाली सुरक्षा की मात्रा बताती है।",
+      "te": "కవరేజ్ అర్హ జనాభాలో నమోదైన వారి వాటాను కొలుస్తుంది. ప్రయోజన లోతు ప్రతి నమోదిత వ్యక్తికి ఎంత రక్షణ అందుతుందో చెబుతుంది."
+    }
+  },
+  "Why is civic consultation especially relevant before relocating households for an urban project?": {
+    "answer": "Affected residents can present needs and evidence that may change decisions or mitigation",
+    "translations": {
+      "en": "Consultation lets residents explain which livelihoods, services and networks relocation could disrupt, informing decisions and mitigation.",
+      "hi": "परामर्श में निवासी बता सकते हैं कि स्थानांतरण से आजीविका, सेवाएँ और संबंध कैसे प्रभावित होंगे। इससे निर्णय और राहत उपाय बेहतर बनते हैं।",
+      "te": "సంప్రదింపుల్లో తరలింపుతో ఏ జీవనోపాధులు, సేవలు, సంబంధాలు దెబ్బతింటాయో నివాసితులు చెప్పగలరు. నిర్ణయాలు, ఉపశమన చర్యలకు ఇది తోడ్పడుతుంది."
+    }
+  },
+  "What does underrepresentation in public institutions describe?": {
+    "answer": "A group's presence is lower than a relevant comparison, such as its population share",
+    "translations": {
+      "en": "Underrepresentation means a group's share in an institution is below a relevant benchmark such as its population share.",
+      "hi": "कम प्रतिनिधित्व का अर्थ है कि किसी संस्था में समूह का हिस्सा आबादी में उसके हिस्से जैसे उपयुक्त मानक से कम है।",
+      "te": "ఒక సంస్థలో వర్గపు వాటా దాని జనాభా వాటా వంటి తగిన ప్రమాణం కంటే తక్కువగా ఉంటే అది తక్కువ ప్రాతినిధ్యం."
+    }
+  },
+  "Which design helps prevent eligible households from being wrongly excluded from a welfare list?": {
+    "answer": "A clear correction and appeal process for incomplete or inaccurate records",
+    "translations": {
+      "en": "Correction and appeal let eligible households fix wrong records and have an exclusion reconsidered.",
+      "hi": "सुधार और अपील से पात्र परिवार गलत अभिलेख ठीक करवा सकते हैं और बहिष्करण पर पुनर्विचार करा सकते हैं।",
+      "te": "దిద్దుబాటు, అప్పీల్ ద్వారా అర్హ కుటుంబాలు తప్పు రికార్డులను సరిచేసుకొని తమ తొలగింపును పునఃపరిశీలింపజేయగలవు."
+    }
+  },
+  "What is the central principle of non-refoulement in refugee protection?": {
+    "answer": "A person should not be sent to a place where they face a serious risk of persecution or specified harm",
+    "translations": {
+      "en": "Non-refoulement protects a person against return to a place where they face persecution or other serious harm covered by applicable protections.",
+      "hi": "गैर-वापसी सिद्धांत व्यक्ति को ऐसी जगह लौटाए जाने से बचाता है जहाँ उत्पीड़न या लागू संरक्षणों के अंतर्गत गंभीर हानि का खतरा हो।",
+      "te": "వర్తించే రక్షణల ప్రకారం హింసాత్మక వేధింపులు లేదా ఇతర తీవ్రమైన హాని ఎదురయ్యే ప్రదేశానికి వ్యక్తిని తిరిగి పంపకుండా నాన్-రిఫౌల్‌మెంట్ కాపాడుతుంది."
+    },
+    "source": "https://emergency.unhcr.org/protection/legal-framework/access-territory-and-non-refoulement"
+  },
+  "What is an example of indirect discrimination in a public service rule?": {
+    "answer": "A seemingly neutral requirement disproportionately excludes a group without adequate justification",
+    "translations": {
+      "en": "An apparently neutral rule can be indirectly discriminatory if it puts a group at a particular disadvantage without sufficient justification.",
+      "hi": "देखने में तटस्थ नियम अप्रत्यक्ष भेदभाव हो सकता है यदि पर्याप्त औचित्य के बिना किसी समूह को विशेष नुकसान पहुँचाए।",
+      "te": "పైకి తటస్థంగా కనిపించే నియమం తగిన కారణం లేకుండా ఒక వర్గాన్ని ప్రత్యేకంగా నష్టపరిస్తే అది పరోక్ష వివక్ష కావచ్చు."
+    }
+  },
+  "Bicycles parked by zone (Day 1, Day 2), Table 2: A (28, 40), B (33, 42), C (38, 53). By how much did the combined total rise from Day 1 to Day 2?": {
+    "answer": "36",
+    "translations": {
+      "en": "Day 1 totals 99 and Day 2 totals 135. The increase is 135 − 99 = 36.",
+      "hi": "पहले दिन कुल 99 और दूसरे दिन 135 हैं। वृद्धि 135 − 99 = 36 है।",
+      "te": "మొదటి రోజు మొత్తం 99, రెండో రోజు 135. పెరుగుదల 135 − 99 = 36."
+    }
+  },
+  "Reserved seats by coach (Day 1, Day 2), Table 1: A (48, 60), B (54, 72), C (66, 78). What was the mean count across A, B and C on Day 1?": {
+    "answer": "56",
+    "translations": {
+      "en": "Use the Day 1 values only: (48 + 54 + 66) ÷ 3 = 56.",
+      "hi": "केवल पहले दिन के मान लें: (48 + 54 + 66) ÷ 3 = 56।",
+      "te": "మొదటి రోజు విలువలనే తీసుకోవాలి. (48 + 54 + 66) ÷ 3 = 56."
+    }
+  },
+  "Eight values average 21. A ninth value of 39 is added. Find the new average.": {
+    "answer": "23",
+    "translations": {
+      "en": "The initial sum was 8 × 21 = 168. Add 39 and divide by nine: 207 ÷ 9 = 23.",
+      "hi": "पहले योग 8 × 21 = 168 था। 39 जोड़कर नौ से भाग दें: 207 ÷ 9 = 23।",
+      "te": "మొదటి మొత్తం 8 × 21 = 168. 39 కలిపి తొమ్మిదితో భాగిస్తే 207 ÷ 9 = 23."
+    }
+  },
+  "A cylinder has radius 7 cm and height 5 cm. Using π = 22/7, find its volume in cm³.": {
+    "answer": "770",
+    "translations": {
+      "en": "Cylinder volume is πr²h = (22/7) × 7² × 5 = 770 cm³.",
+      "hi": "बेलन का आयतन πr²h = (22/7) × 7² × 5 = 770 सेमी³ है।",
+      "te": "స్థూప ఘనపరిమాణం πr²h = (22/7) × 7² × 5 = 770 ఘ.సెం.మీ."
+    }
+  },
+  "A ₹1,250 item has a 16% discount. What is the sale price in rupees?": {
+    "answer": "1050",
+    "translations": {
+      "en": "After a 16% discount, 84% of the price remains. ₹1,250 × 0.84 = ₹1,050.",
+      "hi": "16% छूट के बाद 84% मूल्य देना है। ₹1,250 × 0.84 = ₹1,050।",
+      "te": "16% రాయితీ తర్వాత ధరలో 84% చెల్లించాలి. ₹1,250 × 0.84 = ₹1,050."
+    }
+  },
+  "Delay classes 0–4, 5–9 and 10–14 minutes have frequencies 12, 18 and 10. What percentage of observations are in the 5–9 minute class?": {
+    "answer": "45%",
+    "translations": {
+      "en": "The class has 18 of the 40 observations, so 18 ÷ 40 × 100 = 45%.",
+      "hi": "इस वर्ग में 40 में से 18 प्रेक्षण हैं, इसलिए 18 ÷ 40 × 100 = 45%।",
+      "te": "ఈ తరగతిలో మొత్తం 40లో 18 పరిశీలనలు ఉన్నాయి. 18 ÷ 40 × 100 = 45%."
+    }
+  },
+  "If a − b = 6 and ab = 16, find a² + b².": {
+    "answer": "68",
+    "translations": {
+      "en": "Use a² + b² = (a − b)² + 2ab = 36 + 32 = 68.",
+      "hi": "a² + b² = (a − b)² + 2ab = 36 + 32 = 68 का प्रयोग करें।",
+      "te": "a² + b² = (a − b)² + 2ab = 36 + 32 = 68 అని లెక్కించాలి."
+    }
+  },
+  "Solve 5x − 7 = 3x + 19.": {
+    "answer": "13",
+    "translations": {
+      "en": "Subtract 3x and add 7 on both sides to obtain 2x = 26. Thus x = 13.",
+      "hi": "दोनों ओर से 3x घटाकर 7 जोड़ें। 2x = 26 मिलता है, इसलिए x = 13।",
+      "te": "రెండు వైపులా 3x తీసివేసి 7 కలిపితే 2x = 26. కాబట్టి x = 13."
+    }
+  },
+  "Find the least positive multiple of both 14 and 35.": {
+    "answer": "70",
+    "translations": {
+      "en": "The needed prime factors are 2, 5 and 7. Their product is the least common multiple, 70.",
+      "hi": "जरूरी अभाज्य गुणनखंड 2, 5 और 7 हैं। उनका गुणनफल लघुत्तम समापवर्त्य 70 है।",
+      "te": "అవసరమైన ప్రధాన కారణాంకాలు 2, 5, 7. వాటి గుణకారం క.సా.గు. 70."
+    }
+  },
+  "Through how many degrees does the minute hand rotate in 22 minutes?": {
+    "answer": "132°",
+    "translations": {
+      "en": "The minute hand turns 360° in 60 minutes, or 6° per minute. In 22 minutes it turns 132°.",
+      "hi": "मिनट की सुई 60 मिनट में 360°, यानी हर मिनट 6° घूमती है। 22 मिनट में 132° घूमेगी।",
+      "te": "నిమిషాల ముల్లు 60 నిమిషాల్లో 360°, అంటే నిమిషానికి 6° తిరుగుతుంది. 22 నిమిషాల్లో 132° తిరుగుతుంది."
+    }
+  },
+  "A stack from top to bottom is P, T, Q, U, R. After P and Q are removed, which item is directly above R?": {
+    "answer": "U",
+    "translations": {
+      "en": "Removing P and Q leaves T, U, R from top to bottom, so U is directly above R.",
+      "hi": "P और Q हटाने पर ऊपर से क्रम T, U, R है। U ठीक R के ऊपर है।",
+      "te": "P, Q తొలగిస్తే పై నుంచి క్రమం T, U, R. కాబట్టి Rకి నేరుగా పైన U ఉంటుంది."
+    }
+  },
+  "Using n → 2n² − 1, complete 3 : 17 :: 6 : ?": {
+    "answer": "71",
+    "translations": {
+      "en": "For 6 the rule gives 2 × 6² − 1 = 71.",
+      "hi": "6 के लिए नियम से 2 × 6² − 1 = 71 मिलता है।",
+      "te": "6కు నియమాన్ని వర్తింపజేస్తే 2 × 6² − 1 = 71."
+    }
+  },
+  "In a leap year, how many days elapse from 26 February to 7 March?": {
+    "answer": "10",
+    "translations": {
+      "en": "Three days elapse from February 26 to 29, and seven more to March 7. The total is 10 days.",
+      "hi": "26 से 29 फरवरी तक तीन दिन और 7 मार्च तक सात और दिन बीतते हैं। कुल 10 दिन हैं।",
+      "te": "ఫిబ్రవరి 26 నుంచి 29 వరకు మూడు రోజులు, మార్చి 7 వరకు మరో ఏడు. మొత్తం 10 రోజులు."
+    }
+  },
+  "Five distinct files A, B, C, D and E are stacked. A is highest. C is immediately below A. E is lowest. D is above B. What is third from the top?": {
+    "answer": "D",
+    "translations": {
+      "en": "A and C occupy the top two places and E the bottom. D must be above B in the two remaining places, so D is third.",
+      "hi": "ऊपर A और C हैं तथा नीचे E है। शेष दो स्थानों में D, B से ऊपर है, इसलिए D तीसरा है।",
+      "te": "పై రెండు స్థానాల్లో A, C, చివర E ఉన్నాయి. మిగిలిన రెండింటిలో D అనేది Bకి పైన ఉండాలి. కాబట్టి D మూడోది."
+    }
+  },
+  "A college adds shaded benches to make its courtyard more comfortable. Which assumption is most relevant?": {
+    "answer": "Some users may prefer to sit in the shade",
+    "translations": {
+      "en": "Shade can improve comfort if some courtyard users prefer to sit out of direct sunlight.",
+      "hi": "अगर कुछ लोग सीधी धूप से बचकर बैठना पसंद करते हैं, तो छायादार बेंच आँगन में आराम बढ़ा सकती हैं।",
+      "te": "కొంతమంది నేరుగా ఎండలో కాకుండా నీడలో కూర్చోవడానికి ఇష్టపడితే నీడ బెంచీలు సౌకర్యాన్ని పెంచుతాయి."
+    }
+  },
+  "Four people sit equally spaced around a round table. K sits opposite L. M sits immediately clockwise from K. Who sits opposite M?": {
+    "answer": "The fourth person",
+    "translations": {
+      "en": "K and L use one pair of opposite seats. M and the unnamed person must occupy the other pair.",
+      "hi": "K और L आमने-सामने वाली एक जोड़ी में हैं। M और अनाम व्यक्ति दूसरी जोड़ी में होंगे।",
+      "te": "K, L ఎదురెదురు సీట్ల ఒక జతలో ఉన్నారు. M, పేరు చెప్పని వ్యక్తి మరో జతలో ఉంటారు."
+    }
+  },
+  "What is the next number in 7, 11, 19, 31, 47, …?": {
+    "answer": "67",
+    "translations": {
+      "en": "The differences are 4, 8, 12 and 16. Add the next difference, 20, to 47 to get 67.",
+      "hi": "अंतर 4, 8, 12 और 16 हैं। अगला अंतर 20 है, इसलिए 47 + 20 = 67।",
+      "te": "తేడాలు 4, 8, 12, 16. తరువాతి తేడా 20 కాబట్టి 47 + 20 = 67."
+    }
+  },
+  "At 10:15, what is the smaller angle between the hour and minute hands?": {
+    "answer": "142.5°",
+    "translations": {
+      "en": "At 10:15 the hour hand is at 307.5° and the minute hand at 90°. Their separation is 217.5°, leaving the smaller angle 142.5°.",
+      "hi": "10:15 पर घंटे की सुई 307.5° और मिनट की सुई 90° पर है। अंतर 217.5° है, इसलिए छोटा कोण 142.5° है।",
+      "te": "10:15కి గంటల ముల్లు 307.5°, నిమిషాల ముల్లు 90° వద్ద ఉన్నాయి. తేడా 217.5°, చిన్న కోణం 142.5°."
+    }
+  },
+  "Four stops A, B, C and D are visited once each. B is last, D immediately follows C, and A is before C. Which stop is third?": {
+    "answer": "D",
+    "translations": {
+      "en": "B is last, and C immediately precedes D with A before C. The order is A, C, D, B.",
+      "hi": "B अंतिम है। C के तुरंत बाद D और C से पहले A है। क्रम A, C, D, B है।",
+      "te": "B చివర. C వెంటనే తర్వాత D, Cకి ముందు A. క్రమం A, C, D, B."
+    }
+  },
+  "Meena is 5th from the top and 17th from the bottom. How many candidates are ranked?": {
+    "answer": "21",
+    "translations": {
+      "en": "Meena is included in both ranks, so the total is 5 + 17 − 1 = 21.",
+      "hi": "मीना दोनों रैंकों में गिनी गई हैं, इसलिए कुल 5 + 17 − 1 = 21 है।",
+      "te": "మీనాను రెండు ర్యాంకుల్లో లెక్కించారు. మొత్తం 5 + 17 − 1 = 21."
+    }
+  },
+  "Find the next term: 4, 12, 36, 108, …": {
+    "answer": "324",
+    "translations": {
+      "en": "Each term is three times the preceding term. The next is 108 × 3 = 324.",
+      "hi": "हर पद पिछले पद का तीन गुना है। अगला 108 × 3 = 324 है।",
+      "te": "ప్రతి పదం ముందరి పదానికి మూడు రెట్లు. తదుపరిది 108 × 3 = 324."
+    }
+  },
+  "To find x, consider I: x+y=14. II: y=5. Which statements suffice?": {
+    "answer": "Both together",
+    "translations": {
+      "en": "Neither statement determines x alone. Together they give x = 14 − 5 = 9.",
+      "hi": "अलग-अलग कोई कथन x तय नहीं करता। दोनों साथ देने पर x = 14 − 5 = 9 है।",
+      "te": "రెండు వాక్యాల్లో ఏ ఒక్కదీ xను విడిగా నిర్ణయించదు. కలిపితే x = 14 − 5 = 9."
+    }
+  },
+  "A parcel bar chart uses a scale of 18 parcels per centimetre. A bar is 5.5 cm tall. How many parcels does it show?": {
+    "answer": "99",
+    "translations": {
+      "en": "Multiply the bar height by the scale: 5.5 × 18 = 99 parcels.",
+      "hi": "पट्टी की ऊँचाई को पैमाने से गुणा करें: 5.5 × 18 = 99 पार्सल।",
+      "te": "బార్ ఎత్తును స్కేలుతో గుణించాలి. 5.5 × 18 = 99 పార్సిళ్లు."
+    }
+  },
+  "A line chart shows water levels of 45 cm at 8 a.m. and 81 cm at 2 p.m. What was the average hourly rise in centimetres?": {
+    "answer": "6",
+    "translations": {
+      "en": "The level rose 36 cm in six hours. Average rise is 36 ÷ 6 = 6 cm per hour.",
+      "hi": "छह घंटे में स्तर 36 सेमी बढ़ा। औसत वृद्धि 36 ÷ 6 = 6 सेमी प्रति घंटा है।",
+      "te": "ఆరు గంటల్లో మట్టం 36 సెం.మీ. పెరిగింది. సగటు పెరుగుదల 36 ÷ 6 = గంటకు 6 సెం.మీ."
+    }
+  },
+  "A line chart shows 180, 220, 205 and 195 units in consecutive months. What is the range of the four readings?": {
+    "answer": "40",
+    "translations": {
+      "en": "Range is maximum minus minimum: 220 − 180 = 40.",
+      "hi": "परास अधिकतम और न्यूनतम का अंतर है: 220 − 180 = 40।",
+      "te": "వ్యాప్తి గరిష్ఠం, కనిష్ఠం మధ్య తేడా. 220 − 180 = 40."
+    }
+  },
+  "A card is drawn from a standard deck of 52 cards. What is the probability that it is a king?": {
+    "answer": "1/13",
+    "translations": {
+      "en": "A standard deck has four kings among 52 cards. The probability is 4/52 = 1/13.",
+      "hi": "52 पत्तों की गड्डी में चार बादशाह होते हैं। प्रायिकता 4/52 = 1/13 है।",
+      "te": "52 కార్డుల పేకలో నాలుగు రాజులు ఉంటారు. సంభావ్యత 4/52 = 1/13."
+    }
+  },
+  "If x:y = 3:5 and y:z = 10:7, find x:z.": {
+    "answer": "6:7",
+    "translations": {
+      "en": "Scale x:y to 6:10 so both ratios use y = 10. Then x:z = 6:7.",
+      "hi": "x:y को 6:10 करें ताकि दोनों अनुपातों में y = 10 हो। तब x:z = 6:7 है।",
+      "te": "రెండు నిష్పత్తుల్లో y = 10 అయ్యేలా x:yని 6:10గా మార్చాలి. అప్పుడు x:z = 6:7."
+    }
+  },
+  "A train travels 150 km in 3 hours. Find its average speed.": {
+    "answer": "50 km/h",
+    "translations": {
+      "en": "Average speed is total distance divided by time: 150 ÷ 3 = 50 km/h.",
+      "hi": "औसत गति कुल दूरी को समय से भाग देकर मिलती है: 150 ÷ 3 = 50 किमी/घंटा।",
+      "te": "సగటు వేగం మొత్తం దూరాన్ని సమయంతో భాగిస్తే వస్తుంది. 150 ÷ 3 = గంటకు 50 కి.మీ."
+    }
+  },
+  "Five chairs run left to right. P is in chair 5, Q immediately to P’s left and R two positions to Q’s left. Which chair does R occupy?": {
+    "answer": "2",
+    "translations": {
+      "en": "Q is in chair 4. Two positions to its left is chair 2, occupied by R.",
+      "hi": "Q कुर्सी 4 में है। उसके दो स्थान बाएँ कुर्सी 2 में R है।",
+      "te": "Q నాలుగో కుర్చీలో ఉన్నారు. దానికి ఎడమవైపు రెండు స్థానాల్లో రెండో కుర్చీ ఉంది. దానిలో R ఉన్నారు."
+    }
+  },
+  "Nila is 13th from the left and 19th from the right in the same row. How many people are in the row?": {
+    "answer": "31",
+    "translations": {
+      "en": "Nila is counted in both ranks. Count her once: 13 + 19 − 1 = 31.",
+      "hi": "नीला दोनों रैंकों में गिनी गई हैं। उन्हें एक बार गिनें: 13 + 19 − 1 = 31।",
+      "te": "నీల రెండు ర్యాంకుల్లోనూ లెక్కించారు. ఆమెను ఒక్కసారే లెక్కిస్తే 13 + 19 − 1 = 31."
+    }
+  },
+  "Which trading bloc's agreement with India entered into force on 1 October 2025?": {
+    "answer": "European Free Trade Association",
+    "translations": {
+      "en": "India's Trade and Economic Partnership Agreement with the European Free Trade Association entered into force on 1 October 2025.",
+      "hi": "यूरोपीय मुक्त व्यापार संघ के साथ भारत का व्यापार और आर्थिक साझेदारी समझौता 1 अक्टूबर 2025 को लागू हुआ।",
+      "te": "యూరోపియన్ ఫ్రీ ట్రేడ్ అసోసియేషన్‌తో భారత వాణిజ్య, ఆర్థిక భాగస్వామ్య ఒప్పందం 2025 అక్టోబరు 1న అమల్లోకి వచ్చింది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287009"
+  },
+  "Which country signed a comprehensive economic partnership agreement with India in December 2025 that took effect in June 2026?": {
+    "answer": "Oman",
+    "translations": {
+      "en": "Oman signed the Comprehensive Economic Partnership Agreement with India in December 2025, and it took effect in June 2026.",
+      "hi": "ओमान ने दिसंबर 2025 में भारत के साथ व्यापक आर्थिक साझेदारी समझौते पर हस्ताक्षर किए। यह जून 2026 में लागू हुआ।",
+      "te": "ఒమన్ 2025 డిసెంబరులో భారత్‌తో సమగ్ర ఆర్థిక భాగస్వామ్య ఒప్పందంపై సంతకం చేసింది. అది 2026 జూన్‌లో అమల్లోకి వచ్చింది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287009"
+  },
+  "Which partner's CETA with India took effect on 15 July 2026?": {
+    "answer": "United Kingdom",
+    "translations": {
+      "en": "CETA refers here to the Comprehensive Economic and Trade Agreement between India and the United Kingdom.",
+      "hi": "यहाँ सीईटीए का अर्थ भारत और यूनाइटेड किंगडम का व्यापक आर्थिक और व्यापार समझौता है।",
+      "te": "ఇక్కడ CETA అంటే భారత్, యునైటెడ్ కింగ్‌డమ్ మధ్య సమగ్ర ఆర్థిక, వాణిజ్య ఒప్పందం."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2342887"
+  },
+  "Which country's FTA with India took effect on Vijay Dashami in October 2026?": {
+    "answer": "New Zealand",
+    "translations": {
+      "en": "The India–New Zealand FTA entered into force on 20 October 2026, the date identified as Vijay Dashami in the announcement.",
+      "hi": "भारत–न्यूजीलैंड मुक्त व्यापार समझौता 20 अक्टूबर 2026 को लागू हुआ। घोषणा में इस दिन को विजयादशमी बताया गया।",
+      "te": "భారత్–న్యూజిలాండ్ స్వేచ్ఛా వాణిజ్య ఒప్పందం 2026 అక్టోబరు 20న అమల్లోకి వచ్చింది. ఆ రోజును ప్రకటనలో విజయదశమిగా పేర్కొన్నారు."
+    },
+    "source": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2325235"
+  },
+  "What was announced by India and the United States on 7 February 2026?": {
+    "answer": "A framework for an interim trade agreement",
+    "translations": {
+      "en": "India and the United States announced a framework for an interim trade agreement on 7 February 2026.",
+      "hi": "भारत और अमेरिका ने 7 फरवरी 2026 को अंतरिम व्यापार समझौते की रूपरेखा घोषित की।",
+      "te": "భారత్, అమెరికా 2026 ఫిబ్రవరి 7న మధ్యంతర వాణిజ్య ఒప్పందానికి సంబంధించిన చట్రాన్ని ప్రకటించాయి."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287009"
+  },
+  "Which institution was listed as the venue for the 61st DGsP and IGsP conference scheduled for December 2026?": {
+    "answer": "IISER Tirupati",
+    "translations": {
+      "en": "The announced venue was the Indian Institute of Science Education and Research in Tirupati.",
+      "hi": "घोषित आयोजन स्थल तिरुपति का भारतीय विज्ञान शिक्षा एवं अनुसंधान संस्थान था।",
+      "te": "ప్రకటించిన వేదిక తిరుపతిలోని భారతీయ శాస్త్ర విద్య, పరిశోధన సంస్థ."
+    },
+    "source": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2345358"
+  },
+  "What did the ISRO update of 4 December 2026 report as functioning satisfactorily on NVS-03?": {
+    "answer": "Its atomic clocks",
+    "translations": {
+      "en": "ISRO reported that the atomic clocks on NVS-03 were working satisfactorily after its in-orbit checks.",
+      "hi": "कक्षा में जाँच के बाद इसरो ने बताया कि एनवीएस-03 की परमाणु घड़ियाँ संतोषजनक रूप से काम कर रही थीं।",
+      "te": "కక్ష్యలో తనిఖీల తర్వాత NVS-03లోని పరమాణు గడియారాలు సంతృప్తికరంగా పనిచేస్తున్నాయని ఇస్రో తెలిపింది."
+    },
+    "source": "https://www.isro.gov.in/Update_on_GSLV_F18_NVS_03.html"
+  },
+  "At what longitude did ISRO report placing NVS-03 in geosynchronous orbit in December 2026?": {
+    "answer": "111.75° East",
+    "translations": {
+      "en": "The mission update placed NVS-03 in geosynchronous orbit at 111.75° east longitude.",
+      "hi": "मिशन की सूचना के अनुसार एनवीएस-03 को 111.75° पूर्व देशांतर पर भू-समकालिक कक्षा में रखा गया।",
+      "te": "మిషన్ సమాచారం ప్రకారం NVS-03ను 111.75° తూర్పు రేఖాంశం వద్ద భూసమకాలిక కక్ష్యలో ఉంచారు."
+    },
+    "source": "https://www.isro.gov.in/Update_on_GSLV_F18_NVS_03.html"
+  },
+  "Which spacecraft in ISRO's launch list was launched by SSLV-D3 in August 2024?": {
+    "answer": "EOS-08",
+    "translations": {
+      "en": "ISRO's August 2024 launch list identifies the Earth observation satellite EOS-08 as the SSLV-D3 payload.",
+      "hi": "इसरो की अगस्त 2024 प्रक्षेपण सूची में पृथ्वी अवलोकन उपग्रह ईओएस-08 को एसएसएलवी-डी3 का पेलोड बताया गया है।",
+      "te": "ఇస్రో 2024 ఆగస్టు ప్రయోగ జాబితాలో భూపరిశీలన ఉపగ్రహం EOS-08ను SSLV-D3 పేలోడ్‌గా పేర్కొంది."
+    },
+    "source": "https://www.isro.gov.in/LaunchMissions.html"
+  },
+  "Which producer group did the November 2026 PIB trade note use to illustrate the benefits of the UAE's zero tariff on whole cumin?": {
+    "answer": "Cumin producers in Rajasthan",
+    "translations": {
+      "en": "The PIB note used Rajasthan's cumin growers to show how zero UAE tariffs on whole cumin can improve export access.",
+      "hi": "पीआईबी ने राजस्थान के जीरा उत्पादकों का उदाहरण देकर बताया कि साबुत जीरे पर यूएई का शून्य शुल्क निर्यात की पहुँच बढ़ा सकता है।",
+      "te": "మొత్తం జీలకర్రపై UAE సుంకం సున్నా కావడం ఎగుమతి ప్రాప్యతను ఎలా పెంచగలదో PIB రాజస్థాన్ జీలకర్ర రైతుల ఉదాహరణతో వివరించింది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2342887"
+  },
+  "Which category of borrower is named in the credit guarantee fund whose continuation the Cabinet approved in November 2026?": {
+    "answer": "Micro units",
+    "translations": {
+      "en": "The approved continuation concerned the Credit Guarantee Fund for Micro Units, which supports eligible lending to micro enterprises.",
+      "hi": "मंजूर निरंतरता सूक्ष्म इकाइयों के ऋण गारंटी कोष से संबंधित थी, जो सूक्ष्म उद्यमों को पात्र ऋण देने में मदद करता है।",
+      "te": "ఆమోదించిన కొనసాగింపు సూక్ష్మ యూనిట్ల రుణ హామీ నిధికి సంబంధించినది. ఇది సూక్ష్మ సంస్థలకు ఇచ్చే అర్హ రుణాలకు మద్దతిస్తుంది."
+    },
+    "source": "https://www.pib.gov.in/PMContents/PMContents.aspx?Lang=1&RegionId=33&menuid=6&reg=33"
+  },
+  "Which sector was flagged as a strategic opportunity in the November 2026 Andhra Pradesh maritime roadmap alongside port development?": {
+    "answer": "Shipbuilding and ship repair",
+    "translations": {
+      "en": "The maritime roadmap identified building and repairing ships as an industry that could grow alongside port development.",
+      "hi": "समुद्री कार्ययोजना ने जहाज निर्माण और मरम्मत को ऐसा उद्योग बताया जो बंदरगाह विकास के साथ बढ़ सकता है।",
+      "te": "ఓడరేవుల అభివృద్ధితో పాటు విస్తరించగల పరిశ్రమగా నౌకా నిర్మాణం, మరమ్మతులను సముద్ర రంగ రోడ్‌మ్యాప్ గుర్తించింది."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2335584"
+  },
+  "What date does the official launch list give for PSLV-C60 carrying the SpaDeX spacecraft?": {
+    "answer": "30 December 2024",
+    "translations": {
+      "en": "ISRO records 30 December 2024 as the date when PSLV-C60 launched the two SpaDeX spacecraft.",
+      "hi": "इसरो ने दोनों स्पैडेक्स यानों के पीएसएलवी-सी60 प्रक्षेपण की तारीख 30 दिसंबर 2024 दर्ज की है।",
+      "te": "రెండు స్పాడెక్స్ నౌకలను PSLV-C60 ద్వారా ప్రయోగించిన తేదీని ఇస్రో 2024 డిసెంబరు 30గా నమోదు చేసింది."
+    },
+    "source": "https://www.isro.gov.in/LaunchMissions.html"
+  },
+  "Which country hosted the 2025 FIDE Women's World Cup?": {
+    "answer": "Georgia",
+    "translations": {
+      "en": "The 2025 Women's Chess World Cup was held in Batumi, a city in Georgia.",
+      "hi": "2025 महिला शतरंज विश्व कप जॉर्जिया के बातुमी शहर में हुआ।",
+      "te": "2025 మహిళల చెస్ ప్రపంచకప్ జార్జియాలోని బటుమి నగరంలో జరిగింది."
+    },
+    "source": "https://wom.fide.com/divya-deshmukh-makes-history-youngest-ever-womens-world-cup-champion/"
+  },
+  "Who won the open FIDE World Cup held in Goa in 2025?": {
+    "answer": "Javokhir Sindarov",
+    "translations": {
+      "en": "Javokhir Sindarov won the open FIDE World Cup played in Goa in 2025.",
+      "hi": "जावोखिर सिंदारोव ने 2025 में गोवा में खेला गया ओपन फिडे विश्व कप जीता।",
+      "te": "2025లో గోవాలో జరిగిన ఓపెన్ ఫిడే ప్రపంచకప్‌ను జావోఖిర్ సిందారోవ్ గెలిచారు."
+    },
+    "source": "https://www.fide.com/javokhir-sindarov-crowned-2025-fide-world-cup-champion/"
+  },
+  "Which titleholder does FIDE list alongside challenger Javokhir Sindarov in its 2026 championship cycle?": {
+    "answer": "Gukesh D",
+    "translations": {
+      "en": "Gukesh D is the defending world champion listed with Sindarov, winner of the Candidates Tournament.",
+      "hi": "कैंडिडेट्स टूर्नामेंट के विजेता सिंदारोव के साथ गुकेश डी का नाम मौजूदा विश्व चैंपियन के रूप में दर्ज है।",
+      "te": "క్యాండిడేట్స్ టోర్నమెంట్ విజేత సిందారోవ్‌తో పాటు ప్రస్తుత ప్రపంచ ఛాంపియన్‌గా గుకేశ్ డి పేరును పేర్కొన్నారు."
+    },
+    "source": "https://www.fide.com/fide-world-championship-cycle-2025-2026/"
+  },
+  "Who won the men's 400 metres hurdles at the 2025 World Athletics Championships?": {
+    "answer": "Rai Benjamin",
+    "translations": {
+      "en": "Rai Benjamin won the men's 400 metres hurdles final at the 2025 World Athletics Championships.",
+      "hi": "राय बेंजामिन ने 2025 विश्व एथलेटिक्स चैंपियनशिप में पुरुषों की 400 मीटर बाधा दौड़ का फाइनल जीता।",
+      "te": "2025 ప్రపంచ అథ్లెటిక్స్ ఛాంపియన్‌షిప్‌లో పురుషుల 400 మీటర్ల హర్డిల్స్ ఫైనల్‌ను రాయ్ బెంజమిన్ గెలిచారు."
+    },
+    "source": "https://worldathletics.org/jp/competitions/world-athletics-championships/world-athletics-championships-tokyo-2025-7190593"
+  },
+  "Which transmission network is the central target of the Green Energy Corridor Phase III scheme approved in September 2026?": {
+    "answer": "Intra-state transmission",
+    "translations": {
+      "en": "Green Energy Corridor Phase III strengthens transmission within states so their grids can carry additional renewable power.",
+      "hi": "हरित ऊर्जा गलियारा चरण III राज्यों के भीतर पारेषण मजबूत करता है ताकि ग्रिड अतिरिक्त नवीकरणीय बिजली ले सकें।",
+      "te": "గ్రీన్ ఎనర్జీ కారిడార్ మూడో దశ రాష్ట్రాల లోపలి విద్యుత్ ప్రసారాన్ని బలోపేతం చేస్తుంది. దీంతో గ్రిడ్‌లు అదనపు పునరుత్పాదక విద్యుత్‌ను మోయగలవు."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2316950"
+  },
+  "What battery energy storage capacity did the September 2026 Green Energy Corridor Phase III approval provide for?": {
+    "answer": "50 GWh",
+    "translations": {
+      "en": "The approval provides for deploying 50 GWh of battery storage to help manage variable renewable generation.",
+      "hi": "मंजूरी में बदलते नवीकरणीय उत्पादन को सँभालने के लिए 50 गीगावाट-घंटे बैटरी भंडारण का प्रावधान है।",
+      "te": "మారుతూ ఉండే పునరుత్పాదక విద్యుత్ ఉత్పత్తిని నిర్వహించేందుకు 50 గిగావాట్-గంటల బ్యాటరీ నిల్వకు ఆమోదం ఇచ్చారు."
+    },
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2316950"
+  },
+  "Which ISRO centre leads development of the high-thrust LOX–methane engine in ISRO's November 2026 update?": {
+    "answer": "Liquid Propulsion Systems Centre",
+    "translations": {
+      "en": "ISRO's update identifies the Liquid Propulsion Systems Centre as the centre leading the engine's development.",
+      "hi": "इसरो की सूचना में द्रव प्रणोदन प्रणाली केंद्र को इंजन विकास का नेतृत्व करने वाला केंद्र बताया गया है।",
+      "te": "ఇంజిన్ అభివృద్ధికి నాయకత్వం వహిస్తున్న కేంద్రంగా లిక్విడ్ ప్రొపల్షన్ సిస్టమ్స్ సెంటర్‌ను ఇస్రో పేర్కొంది."
+    },
+    "source": "https://www.isro.gov.in/ISRO_EN/Gas_Generator_for_high_thrust_LOX_Methane_engine.html"
+  },
+  "Which manufacturing process did ISRO report using for the gas generator tested in November 2026?": {
+    "answer": "Additive manufacturing",
+    "translations": {
+      "en": "ISRO reported that the tested gas generator was produced by additive manufacturing, also called 3D printing.",
+      "hi": "इसरो ने बताया कि परीक्षण वाला गैस जनरेटर एडिटिव मैन्युफैक्चरिंग यानी 3डी प्रिंटिंग से बनाया गया था।",
+      "te": "పరీక్షించిన గ్యాస్ జనరేటర్‌ను అడిటివ్ మాన్యుఫ్యాక్చరింగ్ లేదా 3డీ ప్రింటింగ్ ద్వారా తయారు చేశామని ఇస్రో తెలిపింది."
+    },
+    "source": "https://www.isro.gov.in/ISRO_EN/Gas_Generator_for_high_thrust_LOX_Methane_engine.html"
+  },
+  "Which ministry reviewed aviation operational readiness when the October 2026 cyclone was forecast to cross Andhra Pradesh?": {
+    "answer": "Ministry of Civil Aviation",
+    "translations": {
+      "en": "The Ministry of Civil Aviation reviewed whether airports and airline operations were prepared for the cyclone.",
+      "hi": "नागरिक उड्डयन मंत्रालय ने चक्रवात के लिए हवाई अड्डों और विमान संचालन की तैयारी की समीक्षा की।",
+      "te": "తుఫానుకు విమానాశ్రయాలు, విమాన కార్యకలాపాలు సన్నద్ధంగా ఉన్నాయో లేదో పౌర విమానయాన మంత్రిత్వ శాఖ సమీక్షించింది."
+    },
+    "source": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2329274"
+  },
+  "Which issue was explicitly on the COP31 agenda adopted in November 2026 under the Warsaw International Mechanism?": {
+    "answer": "Loss and damage linked to climate change impacts",
+    "translations": {
+      "en": "The Warsaw International Mechanism is the UN climate process dealing with loss and damage from climate change impacts.",
+      "hi": "वारसॉ अंतरराष्ट्रीय तंत्र जलवायु परिवर्तन के प्रभावों से जुड़े नुकसान और क्षति पर संयुक्त राष्ट्र की प्रक्रिया है।",
+      "te": "వాతావరణ మార్పు ప్రభావాలతో వచ్చే నష్టం, హానిని పరిష్కరించే ఐరాస ప్రక్రియ వార్సా అంతర్జాతీయ యంత్రాంగం."
+    },
+    "source": "https://unfccc.int/sites/default/files/resource/COP%2031%20agenda%20as%20adopted.pdf"
+  },
+  "Who delivered the UN Climate Change Executive Secretary's COP31 closing-plenary remarks in November 2026?": {
+    "answer": "Simon Stiell",
+    "translations": {
+      "en": "UN Climate Change Executive Secretary Simon Stiell delivered the COP31 closing plenary remarks in Antalya.",
+      "hi": "संयुक्त राष्ट्र जलवायु परिवर्तन के कार्यकारी सचिव साइमन स्टील ने अंताल्या में सीओपी31 की समापन पूर्ण बैठक में वक्तव्य दिया।",
+      "te": "ఐరాస వాతావరణ మార్పు కార్యనిర్వాహక కార్యదర్శి సైమన్ స్టీల్ అంటాల్యాలో COP31 ముగింపు సర్వసభ్య సమావేశంలో ప్రసంగించారు."
+    },
+    "source": "https://unfccc.int/news/un-climate-change-executive-secretary-simon-stiell-remarks-at-the-closing-plenary-of-cop31"
+  },
+  "What was the name of the COP31 track bringing businesses, cities and civil society together to share climate solutions alongside negotiations?": {
+    "answer": "Climate Action Agenda",
+    "translations": {
+      "en": "The Climate Action Agenda ran alongside formal talks and provided a forum for cities, businesses and civil society to share practical responses.",
+      "hi": "जलवायु कार्रवाई एजेंडा औपचारिक वार्ताओं के साथ चला और शहरों, व्यवसायों तथा नागरिक समाज को व्यावहारिक उपाय साझा करने का मंच दिया।",
+      "te": "క్లైమేట్ యాక్షన్ అజెండా అధికారిక చర్చలకు సమాంతరంగా కొనసాగి నగరాలు, వ్యాపారాలు, పౌర సమాజం ఆచరణాత్మక పరిష్కారాలను పంచుకునేందుకు వేదిక కల్పించింది."
+    },
+    "source": "https://unfccc.int/cop31/about"
+  },
+  "Which pair co-hosted the 2023 UN Water Conference, according to the briefing for the December 2026 conference?": {
+    "answer": "Netherlands and Tajikistan",
+    "translations": {
+      "en": "The UN briefing identifies the Netherlands and Tajikistan as co-hosts of the 2023 Water Conference.",
+      "hi": "संयुक्त राष्ट्र की जानकारी के अनुसार 2023 जल सम्मेलन के सह-मेजबान नीदरलैंड और ताजिकिस्तान थे।",
+      "te": "2023 జల సదస్సుకు నెదర్లాండ్స్, తజికిస్థాన్ సహ ఆతిథ్య దేశాలని ఐరాస వివరించింది."
+    },
+    "source": "https://www.un.org/en/desa-en/remarks-press-briefing-2026-un-water-conference"
+  },
+  "What dates did the UN announce for the 2026 Water Conference in Abu Dhabi?": {
+    "answer": "8–10 December 2026",
+    "translations": {
+      "en": "The UN announced 8–10 December 2026 for the Water Conference in Abu Dhabi.",
+      "hi": "संयुक्त राष्ट्र ने अबू धाबी जल सम्मेलन के लिए 8 से 10 दिसंबर 2026 की घोषणा की।",
+      "te": "అబుదాబి జల సదస్సుకు 2026 డిసెంబరు 8 నుంచి 10 వరకు తేదీలను ఐరాస ప్రకటించింది."
+    },
+    "source": "https://sdgs.un.org/conferences/water2026/about"
+  },
+  "What did the 2025 FIDE Women's World Cup top-three finishers qualify for, according to FIDE?": {
+    "answer": "The next Women's Candidates Tournament",
+    "translations": {
+      "en": "The top three finishers earned places in the next Women's Candidates Tournament, the event that selects a world title challenger.",
+      "hi": "पहले तीन स्थान पाने वाली खिलाड़ियों ने अगले महिला कैंडिडेट्स टूर्नामेंट में जगह पाई, जिससे विश्व खिताब की चुनौती देने वाली खिलाड़ी चुनी जाती है।",
+      "te": "మొదటి మూడు స్థానాల క్రీడాకారిణులు తదుపరి మహిళల క్యాండిడేట్స్ టోర్నమెంట్‌కు అర్హులయ్యారు. అందులో ప్రపంచ టైటిల్‌కు సవాలు చేసేవారిని నిర్ణయిస్తారు."
+    },
+    "source": "https://wom.fide.com/divya-deshmukh-makes-history-youngest-ever-womens-world-cup-champion/"
+  },
+  "What was India's winning margin in the 2025 Champions Trophy final against New Zealand?": {
+    "answer": "Four wickets",
+    "translations": {
+      "en": "India completed the chase with six wickets lost, so the final margin was four wickets.",
+      "hi": "भारत ने छह विकेट खोकर लक्ष्य हासिल किया, इसलिए फाइनल में जीत का अंतर चार विकेट था।",
+      "te": "భారత్ ఆరు వికెట్లు కోల్పోయి లక్ష్యాన్ని ఛేదించింది. కాబట్టి ఫైనల్‌లో నాలుగు వికెట్ల తేడాతో గెలిచింది."
+    },
+    "source": "https://www.icc-cricket.com/media-releases/rohit-leads-india-to-icc-mens-champions-trophy-glory"
+  },
+  "Which Union government department was identified on the November 2026 spacecraft component notice issued by ISRO Inertial Systems Unit?": {
+    "answer": "Department of Space",
+    "translations": {
+      "en": "The notice identifies the Department of Space, the Union department under which ISRO operates.",
+      "hi": "सूचना में अंतरिक्ष विभाग का नाम है। इसरो केंद्र सरकार के इसी विभाग के अधीन काम करता है।",
+      "te": "ప్రకటనలో అంతరిక్ష శాఖ పేరు ఉంది. భారత కేంద్ర ప్రభుత్వంలోని ఈ శాఖ కిందే ఇస్రో పనిచేస్తుంది."
+    },
+    "source": "https://www.isro.gov.in/media_isro/pdf/Tenders/2026/IISU_EoI_04_26112026.pdf"
   }
 }
