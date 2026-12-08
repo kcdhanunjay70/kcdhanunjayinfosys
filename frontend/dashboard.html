@@ -758,6 +758,11 @@ function examCategoryFor(exam){
       if (details.mockAccess) {
         const access = details.mockAccess.free ? 'FREE' : 'PAID (₹' + escapeHtml(details.mockAccess.feeInr) + ')';
         const interview = details.interviewPractice;
+        if (interview?.tasks) {
+          return '<h3>' + escapeHtml(interview.track) + '</h3><dl class="notification-fields"><dt>Mock exam access</dt><dd>' +
+            access + '</dd></dl><p>Four coding exercises with worked examples are available in the exam.</p>' +
+            '<p><a href="' + escapeHtml(interview.source) + '" target="_blank" rel="noopener">Official Infosys sample PDF</a></p>';
+        }
         if (interview) {
           const [title, prompt, examples] = interview.task;
           const oral = interview.oral ? '<h3>Speaking practice</h3><p>' + escapeHtml(interview.oral) + '</p>' : '';

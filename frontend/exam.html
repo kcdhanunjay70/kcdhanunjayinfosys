@@ -1342,6 +1342,18 @@
       const practice = exam?.interviewPractice;
       panel.hidden = el("interviewPracticeLink").hidden = !practice;
       if (!practice) return;
+      if (practice.tasks?.length) {
+        panel.innerHTML = `<h2>HackWithInfy Sample-Pattern Coding Practice</h2>
+          <p>Try each problem in your editor. Your timed mock score comes from the MCQs below.</p>
+          ${practice.tasks.map((task, index) => `<div class="worked-example">
+            <h3>${index + 1}. ${escapeHtml(task.section)}</h3>
+            <p>${escapeHtml(task.prompt)}</p>
+            <p><strong>Sample input</strong> <code>${escapeHtml(task.sample.input)}</code></p>
+            <p><strong>Expected output</strong> <code>${escapeHtml(task.sample.expected_output)}</code></p>
+            <p lang="te">${escapeHtml(task.sample.explanation_te)}</p>
+          </div>`).join("")}`;
+        return;
+      }
       const [title, prompt, examples] = practice.task;
       panel.innerHTML = `
         <h2>Hands-on Coding Practice</h2>

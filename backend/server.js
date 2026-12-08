@@ -803,6 +803,11 @@ async function readExamPaper(exam,attempt,projection){
     if(!snapshot)throw new Error('Previous exam paper unavailable');
     return snapshot;
   }
+  if(exam.interview_sample_published_at&&attempt?.created_at<exam.interview_sample_published_at){
+    const snapshot=await c('software_interview_previous_papers').findOne({_id:exam.id+':pre-sample'});
+    if(!snapshot)throw new Error('Previous interview practice paper unavailable');
+    return snapshot;
+  }
   const beforeCutover=/^RRB NTPC \(CEN 08\/2026\) [–-] CBT Mock Test (?:0?[1-9]|10)$/.test(exam.title);
   const filter={exam_id:exam.id,...(beforeCutover?{paper_format:{$ne:'ntpc-cbt1'}}:{})};
   const questions=await c('questions').find(filter,{projection}).sort({created_at:1,_id:1}).limit(1000).toArray();
@@ -933,8 +938,10 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
   actualType: exam.type,
   questionRevision: exam.question_revision ?? 0,
   syllabus: examSyllabus(exam,questions),
-  ...(interview&&{interviewPractice:{track:interview.track,task:interview.task,oral:interview.oral,
-    workedExamples:interviewWorkedExamples(interview.task[0])}}),
+  ...(interview&&{interviewPractice:interview.tasks
+    ? {track:interview.track,tasks:interview.tasks}
+    : {track:interview.track,task:interview.task,oral:interview.oral,
+      workedExamples:interviewWorkedExamples(interview.task[0])}}),
   questions: questions.map(({
     id, question, options, questionTranslations, optionTranslations, questionImages, optionImages, topicHeading, sectionHeading, topicHeadingTranslations, sectionHeadingTranslations, marks
   }) => ({
@@ -1473,6 +1480,35 @@ async function upgradeFreeSoftwareInterviewMocks(){
   }));
 }
 await upgradeFreeSoftwareInterviewMocks();
+async function publishInfosysSampleMock(){
+  const migrationId='infosys-sample-pattern-mock-v1';
+  const migrations=c('content_migrations');
+  if(await migrations.findOne({_id:migrationId}))return;
+  const mock=JSON.parse(readFileSync(new URL('./infosys-sample-pattern-mock.json',import.meta.url),'utf8'));
+  await mongo.withSession(session=>session.withTransaction(async()=>{
+    if(await migrations.findOne({_id:migrationId},{session}))return;
+    const exams=c('exams');
+    const questions=c('questions');
+    const exam=await exams.findOne({id:'software-interview-infosys-01',mock:'01'},{session});
+    if(!exam||exam.is_archived||accessType(exam)!=='free')throw new Error('Infosys Mock 01 unavailable');
+    const filter={exam_id:exam.id};
+    const previous=await questions.find(filter,{session}).sort({created_at:1,_id:1}).toArray();
+    const next=mock.questions.map(item=>normalizeQuestion(item,exam.id));
+    const now=new Date();
+    await c('software_interview_previous_papers').insertOne({_id:exam.id+':pre-sample',exam,questions:previous},{session});
+    await questions.deleteMany(filter,{session});
+    await questions.insertMany(next,{session});
+    await exams.updateOne({_id:exam._id},{
+      $set:{title:'Infosys HackWithInfy 2026 Sample Pattern Mock 01',duration:mock.duration,
+        total_marks:next.length,question_count:next.length,interview_sample_published_at:now,
+        interview_practice:{track:'HackWithInfy 2026 sample-pattern practice',tasks:mock.coding_practice,
+          source:'https://www.infosys.com/careers/hackwithinfy/2026/sample-questions_hwi.pdf'}},
+      $inc:{question_revision:1},
+    },{session});
+    await migrations.insertOne({_id:migrationId,created_at:now},{session});
+  }));
+}
+await publishInfosysSampleMock();
 async function removeAiToolsMockContent(){
   const migrationId='remove-ai-tools-mock-content-v1';
   const migrations=c('content_migrations');
