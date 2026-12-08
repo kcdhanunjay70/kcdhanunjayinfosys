@@ -248,6 +248,10 @@
     #interviewPracticeLink[hidden] { display: none; }
     #interviewPractice { scroll-margin-top: calc(var(--exam-topbar-height, 0px) + var(--exam-paper-header-height, 0px) + 12px); }
     #interviewPractice h2, #interviewPractice h3 { margin: 0 0 8px; }
+    #interviewPractice .worked-example { border-top: 1px solid currentColor; padding-top: 12px; margin-top: 14px; }
+    #interviewPractice .worked-example p { margin: 6px 0; }
+    #interviewPractice code { overflow-wrap: anywhere; }
+    #interviewPractice pre { width: fit-content; padding: 8px 12px; border-radius: 6px; background: #101b2d; color: #fff; }
     .question-list {
       display: grid;
       gap: 14px;
@@ -1344,7 +1348,15 @@
         <h3>${escapeHtml(title)}</h3>
         <p>${escapeHtml(prompt)}</p>
         <h3>Sample Test Cases</h3>
-        <p>${escapeHtml(examples)}</p>
+        ${practice.workedExamples?.length ? practice.workedExamples.map(([input, output, why, telugu, grid], index) => `
+          <div class="worked-example">
+            <h4>Example ${index + 1}</h4>
+            <p><strong>Input</strong> <code>${escapeHtml(input)}</code></p>
+            ${grid ? `<pre aria-label="Worked grid path">${escapeHtml(grid)}</pre>` : ""}
+            <p><strong>Expected output</strong> <code>${escapeHtml(output)}</code></p>
+            <p>${escapeHtml(why)}</p>
+            <p lang="te">${escapeHtml(telugu)}</p>
+          </div>`).join("") : `<p>${escapeHtml(examples)}</p>`}
         <p>Compare your program output with the samples. Your mock score is based on the objective questions.</p>
         ${practice.oral ? `<h3>Speaking Practice</h3><p>${escapeHtml(practice.oral)}</p>` : ""}`;
     }

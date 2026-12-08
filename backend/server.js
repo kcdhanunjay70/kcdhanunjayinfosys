@@ -21,6 +21,7 @@ import {buildExamReview,getOwnedExamReview} from './exam-review.js';
 import {addTeluguAnswerFeedback, addTrilingualAnswerFeedback} from './telugu-answer-feedback.js';
 import {buildSoftwareInterviewMocks} from './software-interview-mocks.js';
 import {buildSoftwareInterviewFreePapers} from './software-interview-free-papers.js';
+import {interviewWorkedExamples} from './software-interview-examples.js';
 
 const {MONGODB_URI,JWT_SECRET,ADMIN_EMAIL,ADMIN_PASSWORD,PORT=3000}=process.env;
 if(!MONGODB_URI || !JWT_SECRET || JWT_SECRET.length<32) throw Error('Set MONGODB_URI and JWT_SECRET (32+ characters)');
@@ -932,7 +933,8 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
   actualType: exam.type,
   questionRevision: exam.question_revision ?? 0,
   syllabus: examSyllabus(exam,questions),
-  ...(interview&&{interviewPractice:{track:interview.track,task:interview.task,oral:interview.oral}}),
+  ...(interview&&{interviewPractice:{track:interview.track,task:interview.task,oral:interview.oral,
+    workedExamples:interviewWorkedExamples(interview.task[0])}}),
   questions: questions.map(({
     id, question, options, questionTranslations, optionTranslations, questionImages, optionImages, topicHeading, sectionHeading, topicHeadingTranslations, sectionHeadingTranslations, marks
   }) => ({
