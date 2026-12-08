@@ -705,11 +705,33 @@
       font-size: 1rem;
       line-height: 1.4;
     }
+    body.exam-before-start #questionList,
+    body.exam-before-start .sidebar,
+    body.exam-before-start #submitTop,
+    body.exam-focus .topbar .brand,
+    body.exam-focus .candidate-identity,
+    body.exam-focus .status-row > :not(#timer):not(#submitTop),
+    body.exam-focus .exam-paper-header,
+    body.exam-focus #message,
+    body.exam-focus #groupOneDetails,
+    body.exam-focus .sidebar {
+      display: none;
+    }
+    #startExam[hidden] { display: none; }
+    #startExam { margin: 0 18px 18px; min-height: 44px; }
+    body.exam-before-start .layout,
+    body.exam-focus .layout { grid-template-columns: minmax(0, 1fr); }
+    body.exam-focus .topbar,
+    body.exam-focus .status-row {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+    }
 </style>
 <script defer src="/student-session.js"></script>
 <link rel="stylesheet" href="/whatsapp-enquiry.css">
 </head>
-<body>
+<body class="exam-before-start">
   <header class="topbar">
     <div class="brand">
       <strong>KCDHANUNJAY INFOSYS</strong>
@@ -725,7 +747,7 @@
       <span class="pill" id="saveStatus" role="status" aria-live="polite">Connecting...</span>
       <button class="btn secondary" type="button" id="examHome">Student Home</button>
       <button class="btn secondary" type="button" id="examLogout">Logout</button>
-      <button class="btn" type="button" id="submitTop">Submit</button>
+      <button class="btn" type="button" id="submitTop" disabled>Submit</button>
     </div>
   </header>
 
@@ -749,6 +771,7 @@
       </header>
       <section class="result" id="resultBox" aria-label="Exam result" aria-live="polite" tabindex="-1" hidden></section>
       <div class="message" id="message">Loading questions and options...</div>
+      <button class="btn" id="startExam" type="button" hidden>Start Exam</button>
       <section id="groupOneDetails" class="message" hidden></section>
       <section id="interviewPractice" class="message" aria-label="Hands-on interview practice" hidden></section>
       <div class="question-list" id="questionList"></div>
@@ -834,6 +857,9 @@
     let timerHandle = null;
     let submitted = false;
     let examUnlocked = false;
+    let examStarted = false;
+    let startingExam = false;
+    let enteredFullscreen = false;
     let examDurationMinutes = 60;
     let serverAttemptId = null;
     let serverExpiresAt = null;
@@ -1030,23 +1056,65 @@
     function updateExamGate() {
       updateCandidateHeader();
       const ready = isValidStudentDetails(currentStudentDetails());
-      examUnlocked = ready;
+      examUnlocked = ready && examStarted;
       document.querySelectorAll(".option, .jump").forEach((button) => {
-        button.disabled = !ready || submitted;
+        button.disabled = !examUnlocked || submitted || submissionRequested;
       });
-      el("submitTop").disabled = !ready || submitted || !questions.length;
-      el("submitSide").disabled = !ready || submitted || !questions.length;
-      if (!ready) {
-        clearInterval(timerHandle);
-        timerHandle = null;
-        el("message").classList.remove("ready");
-        el("message").style.display = "block";
-        el("message").textContent = "Exam start kavadaniki mundu student name, valid email, mobile number enter cheyyandi.";
-      } else {
-        el("message").classList.add("ready");
-        el("message").style.display = "block";
-        el("message").textContent = "Student details saved. Exam started.";
-        if (questions.length && !timerHandle && remainingSeconds > 0) startTimer();
+      el("submitTop").disabled = !examUnlocked || submitted || !questions.length;
+      el("submitSide").disabled = el("submitTop").disabled;
+      const start = el("startExam");
+      start.hidden = examStarted || !questions.length;
+      start.disabled = !ready || startingExam;
+      if (!questions.length) return;
+      el("message").classList.toggle("ready", ready);
+      el("message").textContent = !ready
+        ? "Enter your name, valid email and mobile number to start."
+        : examStarted ? "Student details saved. Exam started." : "Choose your question language, then press Start Exam.";
+    }
+
+    async function startExam() {
+      if (examStarted || startingExam || !questions.length || !isValidStudentDetails(currentStudentDetails())) return;
+      startingExam = true;
+      const start = el("startExam");
+      start.textContent = "Starting…";
+      updateExamGate();
+
+      // Request fullscreen during the click, before waiting for the server.
+      const fullscreen = (async () => {
+        try {
+          await document.documentElement.requestFullscreen?.();
+          enteredFullscreen = document.fullscreenElement === document.documentElement;
+        } catch {
+          // Use the focused layout on browsers without fullscreen access.
+        }
+      })();
+
+      try {
+        await restoreExamSession();
+        if (!serverAttemptId) throw new Error("Please sign in to start this exam.");
+        await fullscreen;
+        examStarted = true;
+        document.body.classList.replace("exam-before-start", "exam-focus");
+        updateExamGate();
+        updateProgress();
+        window.scrollTo(0, 0);
+        startTimer();
+      } catch (error) {
+        updateExamGate();
+        el("message").textContent = error.message || "Unable to start the exam. Please retry.";
+        await fullscreen;
+        await leaveExamFullscreen();
+      } finally {
+        startingExam = false;
+        start.disabled = false;
+        start.textContent = "Start Exam";
+      }
+    }
+
+    async function leaveExamFullscreen() {
+      enteredFullscreen = false;
+      if (document.fullscreenElement === document.documentElement) {
+        await document.exitFullscreen().catch(() => {});
       }
     }
 
@@ -1628,7 +1696,6 @@
       ].filter(Boolean).join(" | ");
       remainingSeconds = examDurationMinutes * 60;
       el("timer").textContent = formatTime(remainingSeconds);
-      await restoreExamSession();
       renderLanguageControls();
       renderInterviewPractice();
       renderQuestions();
@@ -1652,7 +1719,7 @@
     }
 
     async function submitExam(reason = "Finished") {
-      if (!questions.length || submitted || submitting) return;
+      if (!examUnlocked || !questions.length || submitted || submitting) return;
       submitting = true;
       submissionRequested = true;
       retrySubmitReason = reason;
@@ -1730,6 +1797,8 @@
         const data = await response.json().catch(() => ({}));
         if (response.ok && data.success !== false) {
           submitted = true;
+          document.body.classList.remove("exam-focus");
+          await leaveExamFullscreen();
           const key = examBackupKey();
           if (key) localStorage.removeItem(key);
           showSaveStatus("Result saved");
@@ -1776,6 +1845,8 @@
             resultActions.append(reviewLink);
             resultBox.append(resultActions);
           }
+          resultBox.focus({ preventScroll: true });
+          resultBox.scrollIntoView({ block: "start" });
         } else {
           resultBox.innerHTML += `<span class="result-line">${escapeHtml(data.message || "Server did not confirm this result. Please retry submission.")}</span>`;
         }
@@ -1829,6 +1900,7 @@
       if (!submitted && serverAttemptId) saveExamAnswers().catch(() => {});
     });
     window.addEventListener("offline", () => { if (!submitted) showSaveStatus("Offline - saved locally"); });
+    el("startExam").addEventListener("click", startExam);
     el("submitTop").addEventListener("click", () => submitExam(submissionRequested ? retrySubmitReason : "Finished"));
     el("submitSide").addEventListener("click", () => submitExam(submissionRequested ? retrySubmitReason : "Finished"));
     applyStudentDetails();
@@ -1856,7 +1928,10 @@
       recordProctorActivity("contextmenu");
     });
     document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement) recordProctorActivity("fullscreen");
+      if (!document.fullscreenElement && enteredFullscreen) {
+        enteredFullscreen = false;
+        recordProctorActivity("fullscreen");
+      }
     });
 
     candidateReady.then(() => loadExam()).catch((err) => {
