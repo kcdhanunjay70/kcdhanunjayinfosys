@@ -757,6 +757,18 @@ function examCategoryFor(exam){
       }
       if (details.mockAccess) {
         const access = details.mockAccess.free ? 'FREE' : 'PAID (₹' + escapeHtml(details.mockAccess.feeInr) + ')';
+        const interview = details.interviewPractice;
+        if (interview) {
+          const [title, prompt, examples] = interview.task;
+          const oral = interview.oral ? '<h3>Speaking practice</h3><p>' + escapeHtml(interview.oral) + '</p>' : '';
+          return '<h3>' + escapeHtml(interview.track) + '</h3>' +
+            '<p><a href="' + escapeHtml(interview.source) + '" target="_blank" rel="noopener">Company hiring guide</a></p>' +
+            '<dl class="notification-fields"><dt>Mock exam access</dt><dd>' + access + '</dd></dl>' +
+            '<h3>Hands-on coding practice</h3><p><strong>' + escapeHtml(title) + '</strong></p><p>' +
+            escapeHtml(prompt) + '</p><p>' + escapeHtml(examples) +
+            '</p><p>Run this exercise in your editor and compare your output with the examples. The timed mock scores its objective questions.</p>' +
+            '<details><summary>Coding solution outline</summary><p>' + escapeHtml(interview.solutionOutline) + '</p></details>' + oral;
+        }
         const practice = category === 'BTech Software Interviews'
           ? '<p>KCDhanunjay Infosys interview practice for graduate software roles. The syllabus below describes the selected mock.</p>'
           : '';

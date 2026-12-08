@@ -20,6 +20,7 @@ import {registerPasswordRecovery} from './password-recovery.js';
 import {buildExamReview,getOwnedExamReview} from './exam-review.js';
 import {addTeluguAnswerFeedback, addTrilingualAnswerFeedback} from './telugu-answer-feedback.js';
 import {buildSoftwareInterviewMocks} from './software-interview-mocks.js';
+import {buildSoftwareInterviewFreePapers} from './software-interview-free-papers.js';
 
 const {MONGODB_URI,JWT_SECRET,ADMIN_EMAIL,ADMIN_PASSWORD,PORT=3000}=process.env;
 if(!MONGODB_URI || !JWT_SECRET || JWT_SECRET.length<32) throw Error('Set MONGODB_URI and JWT_SECRET (32+ characters)');
@@ -791,6 +792,11 @@ const previousRrbPaper=(examId,session)=>c('rrb_ntpc_previous_papers').findOne({
 const usesPreviousRrbPaper=(exam,attempt)=>Boolean(exam?.ntpc_cbt1_published_at&&attempt?.created_at
   &&attempt.created_at<exam.ntpc_cbt1_published_at);
 async function readExamPaper(exam,attempt,projection){
+  if(exam.interview_practice_published_at&&attempt?.created_at<exam.interview_practice_published_at){
+    const snapshot=await c('software_interview_previous_papers').findOne({_id:exam.id});
+    if(!snapshot)throw new Error('Previous interview practice paper unavailable');
+    return snapshot;
+  }
   if(usesPreviousRrbPaper(exam,attempt)){
     const snapshot=await previousRrbPaper(exam.id);
     if(!snapshot)throw new Error('Previous exam paper unavailable');
@@ -898,6 +904,7 @@ app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
     duration:paper.exam.duration,
     questionCount:paper.questions.length,
     syllabus:examSyllabus(paper.exam,paper.questions),
+    ...(paper.exam.interview_practice&&{interviewPractice:paper.exam.interview_practice}),
     notices:[...notices],
   });
 }));
@@ -1437,6 +1444,31 @@ async function installSoftwareInterviewMocks(){
   }));
 }
 await installSoftwareInterviewMocks();
+async function upgradeFreeSoftwareInterviewMocks(){
+  const migrationId='software-interview-free-first-six-v1';
+  const migrations=c('content_migrations');
+  if(await migrations.findOne({_id:migrationId}))return;
+  await mongo.withSession(session=>session.withTransaction(async()=>{
+    if(await migrations.findOne({_id:migrationId},{session}))return;
+    const exams=c('exams');
+    const questions=c('questions');
+    for(const {id:examId,duration,questions:items,...practice} of buildSoftwareInterviewFreePapers()){
+      const exam=await exams.findOne({id:examId,mock:'01',is_archived:{$ne:true}},{session});
+      if(!exam||!isSoftwareInterviewType(exam.type))throw new Error(`Missing free interview mock ${examId}`);
+      const previous=await questions.find({exam_id:examId},{session}).sort({created_at:1,_id:1}).toArray();
+      await c('software_interview_previous_papers').insertOne({_id:examId,exam,questions:previous},{session});
+      await questions.deleteMany({exam_id:examId},{session});
+      await questions.insertMany(items.map(item=>normalizeQuestion(item,examId)),{session});
+      await exams.updateOne({_id:exam._id},{
+        $set:{duration,question_count:items.length,total_marks:items.length,
+          interview_practice:practice,interview_practice_published_at:new Date()},
+        $inc:{question_revision:1},
+      },{session});
+    }
+    await migrations.insertOne({_id:migrationId,created_at:new Date()},{session});
+  }));
+}
+await upgradeFreeSoftwareInterviewMocks();
 async function removeAiToolsMockContent(){
   const migrationId='remove-ai-tools-mock-content-v1';
   const migrations=c('content_migrations');

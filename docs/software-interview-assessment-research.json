@@ -1,0 +1,131 @@
+{
+  "reviewedOn": "2026-12-08",
+  "companies": [
+    {
+      "company": "TCS",
+      "scope": "India All India NQT IT",
+      "publishedProcess": "Foundation numerical, verbal and reasoning (75 min). Advanced quantitative/reasoning and coding (115 min, including 90 min coding).",
+      "source": "https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring",
+      "practiceDesign": "Timed foundation and advanced sections plus executable coding."
+    },
+    {
+      "company": "Infosys",
+      "scope": "HackWithInfy 2026, Specialist Programmer pathway",
+      "publishedProcess": "Virtual coding qualifier and in-person coding contest can lead to pre-placement interviews.",
+      "source": "https://www.infosys.com/careers/hackwithinfy.html",
+      "practiceDesign": "Algorithmic programming problems with test cases, edge cases and constraints."
+    },
+    {
+      "company": "Wipro",
+      "scope": "Elite technical graduate hiring",
+      "publishedProcess": "Early Careers page identifies Elite. Detailed assessment structure was not verified.",
+      "source": "https://careers.wipro.com/content/Early-Careers/?locale=en_in",
+      "practiceDesign": "Graduate programming and reasoning practice, labelled as a practice design."
+    },
+    {
+      "company": "HCLTech",
+      "scope": "India AMP engineering graduates",
+      "publishedProcess": "Cognitive and coding tests followed by Versant for candidates who clear them.",
+      "source": "https://www.hcltech.com/careers/campus-hiring",
+      "practiceDesign": "Separate cognitive reasoning, coding and spoken English practice."
+    },
+    {
+      "company": "Tech Mahindra",
+      "scope": "Recruit Pro X",
+      "publishedProcess": "Official candidate manual shows an online assessment platform. Fixed engineering test sections were not verified.",
+      "source": "https://recruitprox.techmahindra.com/AboutUs/CandidateManual",
+      "practiceDesign": "Software fundamentals, debugging and communication practice with no claimed official timing."
+    },
+    {
+      "company": "Cognizant",
+      "scope": "India GenC",
+      "publishedProcess": "Assessments evaluate communication, aptitude and/or technical skills depending on the role.",
+      "source": "https://careers.cognizant.com/india-en/pathways-to-cognizant/genc-program",
+      "practiceDesign": "Communication, aptitude and role-specific technical sections, configurable by role."
+    },
+    {
+      "company": "Accenture",
+      "scope": "India technical assessments",
+      "publishedProcess": "Role-dependent technical assessments can include hands-on coding.",
+      "source": "https://www.accenture.com/in-en/careers/explore-careers/area-of-interest/journey-to-accenture",
+      "practiceDesign": "Coding tasks and troubleshooting practice, with published platform directions referenced."
+    },
+    {
+      "company": "Capgemini",
+      "scope": "India recruitment process",
+      "publishedProcess": "Assessment requirements depend on the role. Technical interviews are part of the recruiting process.",
+      "source": "https://www.capgemini.com/in-en/careers/join-capgemini/recruitment-process/",
+      "practiceDesign": "Role-specific software tasks and interview questions with a rubric."
+    },
+    {
+      "company": "IBM",
+      "scope": "IBM application process",
+      "publishedProcess": "Possible assessments include coding, video, English and work behaviours. The role determines which apply.",
+      "source": "https://www.ibm.com/careers/blog/assessment-faq",
+      "practiceDesign": "Coding and optional English or workplace scenario exercises."
+    },
+    {
+      "company": "Deloitte",
+      "scope": "Technology and consulting interview guidance",
+      "publishedProcess": "Mix of technical, behavioral and case-based interviews depending on the role.",
+      "source": "https://www.deloitte.com/us/en/careers/join-deloitte/recruiting-tips.html",
+      "practiceDesign": "Timed technology case plus written reasoning and behavioral rubric."
+    },
+    {
+      "company": "Amazon",
+      "scope": "University SDE online assessment",
+      "publishedProcess": "Coding and workstyles. Check the role and regional guide for additional components.",
+      "source": "https://www.amazon.jobs/content/en/how-we-hire/university/sde-oa",
+      "practiceDesign": "Timed coding and workstyle scenarios, with separate feedback."
+    },
+    {
+      "company": "Google",
+      "scope": "Student technical interview preparation",
+      "publishedProcess": "Google's student preparation material covers coding interviews. A fixed universal test pattern was not verified.",
+      "source": "https://services.google.com/fh/files/emails/virtualseriespdf.pdf#page=2",
+      "practiceDesign": "DSA coding with follow-up complexity and testing prompts."
+    },
+    {
+      "company": "Microsoft",
+      "scope": "Technical interview guidance",
+      "publishedProcess": "Role-specific problem solving, coding, testing and design.",
+      "source": "https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html",
+      "practiceDesign": "Code writing, test design and explaining trade-offs."
+    },
+    {
+      "company": "Adobe",
+      "scope": "Adobe hiring process",
+      "publishedProcess": "Technical candidates may include GitHub or a portfolio. Use the role-specific process for assessments.",
+      "source": "https://careers.adobe.com/us/en/hiring-process",
+      "practiceDesign": "Portfolio discussion, debugging and practical programming. These are proposed exercises."
+    },
+    {
+      "company": "Oracle",
+      "scope": "Early-career development engineering",
+      "publishedProcess": "Oracle publishes graduate development roles and technical interview preparation. Fixed India graduate paper was not verified.",
+      "source": "https://www.oracle.com/careers/students-grads/development-engineering/",
+      "practiceDesign": "Software development exercise with optional SQL or cloud track, depending on role."
+    },
+    {
+      "company": "SAP",
+      "scope": "SAP recruiting and assessment guidance",
+      "publishedProcess": "Technical, coding and psychometric assessments may be used.",
+      "source": "https://jobs.sap.com/en/how-we-hire/use-of-ai-in-the-recruiting-process/",
+      "practiceDesign": "Software engineering coding or enterprise technical case, selected by role."
+    },
+    {
+      "company": "Salesforce",
+      "scope": "India and Australia Futureforce",
+      "publishedProcess": "Graduate technical test can include MCQs and coding on CS fundamentals, data structures, algorithms and analytical questions.",
+      "source": "https://www.salesforce.com/company/careers/university-recruiting/india-australia/",
+      "practiceDesign": "Technical MCQs, executable coding and a live-coding-style follow-up."
+    },
+    {
+      "company": "NVIDIA",
+      "scope": "Technical hiring guidance",
+      "publishedProcess": "Technical candidates may get a coding exercise. Interviews vary by role and usually run 30–60 minutes each.",
+      "source": "https://www.nvidia.com/en-eu/about-nvidia/careers/how-we-hire/",
+      "practiceDesign": "Coding and debugging with a systems or parallelism track for relevant roles."
+    }
+  ]
+}
