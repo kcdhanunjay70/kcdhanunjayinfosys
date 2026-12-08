@@ -19,6 +19,7 @@ import {buildResultEmail} from './result-notifications.js';
 import {registerPasswordRecovery} from './password-recovery.js';
 import {buildExamReview,getOwnedExamReview} from './exam-review.js';
 import {addTeluguAnswerFeedback, addTrilingualAnswerFeedback} from './telugu-answer-feedback.js';
+import {buildSoftwareInterviewMocks} from './software-interview-mocks.js';
 
 const {MONGODB_URI,JWT_SECRET,ADMIN_EMAIL,ADMIN_PASSWORD,PORT=3000}=process.env;
 if(!MONGODB_URI || !JWT_SECRET || JWT_SECRET.length<32) throw Error('Set MONGODB_URI and JWT_SECRET (32+ characters)');
@@ -321,6 +322,8 @@ app.patch('/api/auth/change-password',auth,rate,asyncRoute(async(req,res)=>{
 const LEGACY_FREE_EXAM_ID='1abd5f62-531d-4d29-9881-a28c92a515b3';
 const dscSgtPaymentType='ap dsc sgt';
 const dscSgtFeeInr=10;
+const softwareInterviewFeeInr=12;
+const isSoftwareInterviewType=type=>String(type||'').startsWith('btech-software-interviews-');
 function mockAccessType(exam){
   const title=String(exam?.title||'');
   const marker=/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\b/i;
@@ -355,7 +358,7 @@ function isDscSocialGrandMock(exam){
   const title=clean(exam.title).replace(/[–—-]/g,' ').replace(/\s+/g,' ');
   return /^(?:AP )?DSC(?: 2026)? (?:SA|School Assistants?) Social(?: Studies)? (?:Grand )?Mock(?: Tests?| Exams?)? (?:0?[1-9]|10)(?: Trilingual)?$/i.test(title);
 }
-const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),access_policy:mockAccessType(e) ? 'mock-01' : null,...(accessType(e)==='paid'&&e.type===dscSgtPaymentType&&{fee_inr:dscSgtFeeInr}),is_archived:e.is_archived===true,created_at:e.created_at});
+const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),access_policy:mockAccessType(e) ? 'mock-01' : null,...(accessType(e)==='paid'&&e.type===dscSgtPaymentType&&{fee_inr:dscSgtFeeInr}),...(accessType(e)==='paid'&&isSoftwareInterviewType(e.type)&&{fee_inr:softwareInterviewFeeInr}),is_archived:e.is_archived===true,created_at:e.created_at});
 app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};e.access_type=accessType(e);await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
 secure('/api/admin/exams',async(req,res)=>res.json({exams:(await c('exams').find().sort({created_at:-1}).limit(500).toArray()).map(examPublic)}));
 app.patch('/api/admin/exams/:id/access',auth,admin,asyncRoute(async(req,res)=>{const access=clean(req.body?.access_type).toLowerCase();if(!['free','paid'].includes(access))return err(res,400,'access_type must be free or paid');const exam=await c('exams').findOne({id:req.params.id});if(!exam)return err(res,404,'Exam not found');const policy=mockAccessType(exam);if(policy&&policy!==access)return err(res,409,'Mock Test 01 is free. Other mocks require payment.');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{access_type:access,access_updated_at:new Date(),access_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,exam:examPublic(result)});}));
@@ -454,7 +457,13 @@ app.delete('/api/admin/exams/:id',auth,admin,asyncRoute(async(req,res)=>{
 }));
 app.get('/api/exams/catalog',auth,asyncRoute(async(req,res)=>{
   if(req.user.role!=='student'&&req.user.role!=='admin')return err(res,403,'Login required');
-  const exams=await c('exams').find(req.user.role==='admin'?{}:{is_archived:{$ne:true}}).sort({created_at:-1}).limit(500).toArray();
+  const visible=req.user.role==='admin'?{}:{is_archived:{$ne:true}};
+  const interviewTypes=/^btech-software-interviews-/;
+  const [otherExams,interviewExams]=await Promise.all([
+    c('exams').find({...visible,type:{$not:interviewTypes}}).sort({created_at:-1}).limit(500).toArray(),
+    c('exams').find({...visible,type:interviewTypes}).sort({created_at:-1}).toArray(),
+  ]);
+  const exams=[...otherExams,...interviewExams];
   const complimentary=hasComplimentaryAccess(req.user);
   res.json({success:true,exams:exams.map(exam=>{
     const details=examPublic(exam);
@@ -881,10 +890,11 @@ app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
   }
   const isDscSgtMock=paper.exam.type===dscSgtPaymentType&&
     /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(paper.exam.title);
-  const isFree=isDscSgtMock&&isFreeRegisteredExam(paper.exam,req.user);
+  const mockFee=isDscSgtMock?dscSgtFeeInr:isSoftwareInterviewType(paper.exam.type)?softwareInterviewFeeInr:null;
+  const isFree=mockFee!==null&&isFreeRegisteredExam(paper.exam,req.user);
   res.json({
     title:paper.exam.title,
-    ...(isDscSgtMock&&{mockAccess:{free:isFree,feeInr:isFree?0:dscSgtFeeInr}}),
+    ...(mockFee!==null&&{mockAccess:{free:isFree,feeInr:isFree?0:mockFee}}),
     duration:paper.exam.duration,
     questionCount:paper.questions.length,
     syllabus:examSyllabus(paper.exam,paper.questions),
@@ -1188,6 +1198,11 @@ const rrbPaymentTypes=new Set(['rrb ntpc cbt-1','rrb ntpc cbt-2']);
 const legacyCbt2PaymentType='general awareness 50, maths 35, reasoning 35';
 async function paymentTerms(key){
   if(key.exam_type===dscSgtPaymentType)return {amount:dscSgtFeeInr,title:key.exam_type};
+  if(isSoftwareInterviewType(key.exam_type)){
+    const exam=await c('exams').findOne({type:key.exam_type,mock:key.mock,is_archived:{$ne:true}});
+    if(!exam||accessType(exam)!=='paid')throw Object.assign(new Error('Paid exam unavailable'),{status:404});
+    return {amount:softwareInterviewFeeInr,title:exam.title};
+  }
   if(!rrbPaymentTypes.has(key.exam_type)){
     if(key.exam_type===legacyCbt2PaymentType&&!await c('exams').findOne({
       type:key.exam_type,mock:key.mock,access_type:'paid',is_archived:{$ne:true},
@@ -1402,4 +1417,24 @@ app.use('/api',(req,res)=>err(res,404,'API endpoint not found'));
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../frontend');app.use(staticWithWebp(root,{index:'index.html',dotfiles:'deny'}));
 app.get('*',(req,res)=>res.sendFile(path.join(root,'index.html')));
 app.use((e,req,res,next)=>{console.error(e);err(res,e.status|| (e.code==='LIMIT_FILE_SIZE'?413:500),e.status?e.message:'Request failed');});
+async function installSoftwareInterviewMocks(){
+  const migrationId='software-interview-mocks-v1';
+  const migrations=c('content_migrations');
+  if(await migrations.findOne({_id:migrationId}))return;
+  const papers=buildSoftwareInterviewMocks();
+  await mongo.withSession(session=>session.withTransaction(async()=>{
+    if(await migrations.findOne({_id:migrationId},{session}))return;
+    const now=new Date();
+    const exams=[];
+    const questions=[];
+    for(const {questions:items,...exam} of papers){
+      exams.push({...exam,question_count:items.length,created_at:now});
+      for(const item of items)questions.push(normalizeQuestion(item,exam.id));
+    }
+    await c('exams').insertMany(exams,{session});
+    await c('questions').insertMany(questions,{session});
+    await migrations.insertOne({_id:migrationId,created_at:now},{session});
+  }));
+}
+await installSoftwareInterviewMocks();
 http.listen(PORT,'0.0.0.0',()=>console.log(`KCDHANUNJAY frontend + API listening on ${PORT}`));

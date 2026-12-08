@@ -415,9 +415,18 @@ const examCategories=[
  ['AP Police SI',/\bsub-?inspectors?\b|\b(?:police|slprb|apslprb)(-[a-z0-9]+)*-si\b/],
  ['AP DSC SA',/\b(?:school-?assist(?:ant|atnt)s?|dsc-(?:\d{4}-)?sa|sa-math(?:s|ematics)?)\b/],
  ['AP DSC SGT',/\b(?:sgt|secondary-grade-teachers?)\b/],
- ['Bank Exams',/\b(?:banks?|banking|ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/]
+ ['Bank Exams',/\b(?:banks?|banking|ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/],
+ ['BTech Software Interviews',/^btech-software-interviews(?:-|$)/]
+];
+const interviewCompanies = [
+ ['tcs','TCS'], ['infosys','Infosys'], ['wipro','Wipro'], ['hcltech','HCLTech'],
+ ['tech-mahindra','Tech Mahindra'], ['cognizant','Cognizant'], ['accenture','Accenture'],
+ ['capgemini','Capgemini'], ['ibm','IBM'], ['deloitte','Deloitte'],
+ ['amazon','Amazon'], ['google','Google'], ['microsoft','Microsoft'], ['adobe','Adobe'],
+ ['oracle','Oracle'], ['sap','SAP'], ['salesforce','Salesforce'], ['nvidia','NVIDIA']
 ];
 function examCategoryFor(exam){
+ if(String(exam.type||'').startsWith('btech-software-interviews-'))return 'BTech Software Interviews';
  const fields=[exam.title,exam.type,exam.subject].map(field=>String(field||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
  if(fields.some(field=>/\b(?:ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/.test(field)))return 'Bank Exams';
  const stationMaster=examCategories.find(([label])=>label==='RRB Station Master');
@@ -753,7 +762,10 @@ function examCategoryFor(exam){
       }
       if (details.mockAccess) {
         const access = details.mockAccess.free ? 'FREE' : 'PAID (₹' + escapeHtml(details.mockAccess.feeInr) + ')';
-        return '<dl class="notification-fields"><dt>Mock exam access</dt><dd>' + access + '</dd></dl>';
+        const practice = category === 'BTech Software Interviews'
+          ? '<p>KCDhanunjay Infosys interview practice for graduate software roles. The syllabus below describes the selected mock.</p>'
+          : '';
+        return practice + '<dl class="notification-fields"><dt>Mock exam access</dt><dd>' + access + '</dd></dl>';
       }
       const title = details.title?.trim() || '';
       const isCbt2 = /^RRB NTPC 2026 [–-] CBT-2 Mock Test \d+$/i.test(title);
@@ -880,14 +892,19 @@ function showExamCategory(label, exams) {
  document.getElementById('examCategoryTitle').textContent = label;
  const bankButtons = document.getElementById('bankExamCategories');
  bankButtons.replaceChildren();
- bankButtons.hidden = label !== 'Bank Exams';
+ const isInterview = label === 'BTech Software Interviews';
+ bankButtons.hidden = label !== 'Bank Exams' && !isInterview;
+ bankButtons.setAttribute('aria-label', isInterview ? 'Software interview companies' : 'Bank exam types');
  if (bankButtons.hidden) {
   setExamOptions(exams);
   return;
  }
  setExamOptions(null);
- const byType = new Map(bankExamTypes.map(([name]) => [name, []]));
- for (const exam of exams) byType.get(bankExamType(exam)).push(exam);
+ const byType = isInterview
+  ? new Map(interviewCompanies.map(([slug,name])=>[name,exams.filter(exam=>exam.type===`btech-software-interviews-${slug}`)
+    .sort((a,b)=>Number(a.mock)-Number(b.mock))]))
+  : new Map(bankExamTypes.map(([name]) => [name, []]));
+ if (!isInterview) for (const exam of exams) byType.get(bankExamType(exam)).push(exam);
  for (const [name, matching] of byType) {
   const button = document.createElement('button');
   button.type = 'button';

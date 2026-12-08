@@ -4457,7 +4457,7 @@ function openWhatsAppDoubts(topic = "mock exam practice") {
 
         strip.innerHTML = quickContent
             .map(({ label }) => `<button class="quick-tab" type="button" aria-expanded="false" aria-controls="quickSyncPanel">${escapeHtml(label)}</button>`)
-            .join("");
+            .join("") + '<a class="quick-tab" href="/register.html">BTech Software Interviews</a>';
 
         const buttons = strip.querySelectorAll("button");
         buttons.forEach((button, index) => {
