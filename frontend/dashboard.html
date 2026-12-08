@@ -79,10 +79,12 @@
 #bankExamCategories button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #102038}
 .exam-category-panel h3{margin:0 0 12px}
 .portal .hero{background:linear-gradient(125deg,#113b70,#165a62)}
-.student-welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,22rem);align-items:center;gap:clamp(18px,3vw,36px)}
+.student-welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,23rem);align-items:center;gap:16px 24px;padding:clamp(14px,2.2vw,22px)}
 .student-welcome-details{overflow-wrap:anywhere}
-.student-welcome-links{display:grid;gap:8px;text-align:center}
-.student-welcome-links a{display:block;padding:9px 12px;border-radius:9px;background:#bfdbfe;color:#102038;font-weight:750;line-height:1.4;text-decoration:none}
+.student-welcome h1{font-size:clamp(24px,3.5vw,32px);margin-bottom:6px}
+.student-welcome-details p{margin:3px 0;font-size:14px}
+.student-welcome-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+.student-welcome-links a{display:grid;place-items:center;min-height:40px;padding:6px 8px;border-radius:8px;background:#bfdbfe;color:#102038;font-size:14px;font-weight:750;line-height:1.25;text-decoration:none}
 .student-welcome-links a:nth-of-type(2){background:#ddd6fe}
 .student-welcome-links a:nth-of-type(3){background:#a7f3d0}
 .student-welcome-links a:last-child{background:#fde68a}
@@ -126,16 +128,14 @@
 <section class="hero student-welcome">
  <div class="student-welcome-details">
   <h1>Welcome, <span id="studentName">Student</span>!</h1>
-  <p class="muted">Explore your courses, projects and mock examinations from one place.</p>
   <p><strong>Student ID:</strong> <span id="studentId">—</span></p>
   <p id="studentEmail" class="muted"></p>
  </div>
  <nav class="student-welcome-links" aria-label="Institute links">
-  <a href="https://sarvaindia.com/verifycentre.aspx?UID=4501" target="_blank" rel="noopener noreferrer">🔗 🌹 Courses – SARVA Centre 🌹</a>
-  <a href="/" target="_blank" rel="noopener noreferrer">🌹 Web Cloud – Visit Our Website 🌹</a>
-  <a href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener noreferrer">📢 Please Follow Our WhatsApp Channel</a>
-  <span aria-hidden="true">🌹🙏🌹🙏🌹🙏🌹</span>
-  <a class="whatsapp-enquiry" href="https://wa.me/919494705353?text=HI" target="_blank" rel="noopener">Send <strong>“HI”</strong> on WhatsApp to <strong>9494705353</strong> to learn about Central Government Certification Courses, Online Mobile/Desktop/Laptop Mock exams, and Online Training at <span class="whatsapp-institute-line"><strong>K.C. Dhanunjay Infosys Computer Institute.</strong></span></a>
+  <a href="https://sarvaindia.com/verifycentre.aspx?UID=4501" target="_blank" rel="noopener noreferrer">SARVA Courses</a>
+  <a href="/" target="_blank" rel="noopener noreferrer">Website</a>
+  <a href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
+  <a href="https://wa.me/919494705353?text=HI" target="_blank" rel="noopener" title="Send HI to 9494705353">WhatsApp Enquiry</a>
  </nav>
 </section>
 <section class="stats-grid" id="dashboardStats" aria-label="Student performance summary"><div class="stat-card"><span>Available Exams</span><strong id="statAvailable">-</strong></div><div class="stat-card"><span>Completed Attempts (Latest 100)</span><strong id="statCompleted">-</strong></div><div class="stat-card"><span>Average Score (Latest 100)</span><strong id="statAverage">-</strong></div><div class="stat-card"><span>Best Score (Latest 100)</span><strong id="statBest">-</strong></div></section>
