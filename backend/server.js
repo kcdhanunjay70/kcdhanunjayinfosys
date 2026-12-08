@@ -837,7 +837,36 @@ const syllabusLabels={
   'General Awareness':{te:'సాధారణ అవగాహన',hi:'सामान्य जागरूकता'},
   'General Intelligence and Reasoning':{te:'సాధారణ మేధస్సు మరియు తార్కిక శక్తి',hi:'सामान्य बुद्धिमत्ता और तर्कशक्ति'},
   'Exam content':{te:'పరీక్ష విషయవస్తువు',hi:'परीक्षा विषयवस्तु'},
+  'History and Culture':{te:'చరిత్ర మరియు సంస్కృతి',hi:'इतिहास और संस्कृति'},
+  'Indian History':{te:'భారతదేశ చరిత్ర',hi:'भारतीय इतिहास'},
+  'Geography':{te:'భూగోళశాస్త్రం',hi:'भूगोल'},
+  'Indian Society':{te:'భారతీయ సమాజం',hi:'भारतीय समाज'},
+  'Current Affairs':{te:'వర్తమాన వ్యవహారాలు',hi:'समसामयिकी'},
+  'Mental Ability':{te:'మానసిక సామర్థ్యం',hi:'मानसिक क्षमता'},
+  'General Studies':{te:'జనరల్ స్టడీస్',hi:'सामान्य अध्ययन'},
+  'General Science':{te:'సాధారణ విజ్ఞానశాస్త్రం',hi:'सामान्य विज्ञान'},
+  'Science and Technology':{te:'విజ్ఞానశాస్త్రం మరియు సాంకేతికత',hi:'विज्ञान और प्रौद्योगिकी'},
+  'Indian Polity':{te:'భారత రాజకీయ వ్యవస్థ',hi:'भारतीय राजव्यवस्था'},
+  'Economy':{te:'ఆర్థిక వ్యవస్థ',hi:'अर्थव्यवस्था'},
+  'Reasoning':{te:'తార్కిక సామర్థ్యం',hi:'तर्कशक्ति'},
+  'Quantitative Aptitude':{te:'పరిమాణాత్మక సామర్థ్యం',hi:'संख्यात्मक अभिक्षमता'},
+  'Numerical Ability':{te:'సంఖ్యాత్మక సామర్థ్యం',hi:'संख्यात्मक क्षमता'},
+  'Arithmetic (SSC standard)':{te:'అంకగణితం (SSC స్థాయి)',hi:'अंकगणित (SSC स्तर)'},
+  'Reasoning and Mental Ability':{te:'తార్కిక మరియు మానసిక సామర్థ్యం',hi:'तर्कशक्ति और मानसिक क्षमता'},
+  'General Mental and Psychological Abilities':{te:'సాధారణ మానసిక మరియు మనోవైజ్ఞానిక సామర్థ్యాలు',hi:'सामान्य मानसिक और मनोवैज्ञानिक क्षमताएँ'},
+  'Basic Science and Mathematics':{te:'ప్రాథమిక విజ్ఞానశాస్త్రం మరియు గణితం',hi:'बुनियादी विज्ञान और गणित'},
+  'Data Analysis and Interpretation':{te:'దత్తాంశ విశ్లేషణ మరియు వ్యాఖ్యానం',hi:'डेटा विश्लेषण और व्याख्या'},
+  'Logical Capability':{te:'తార్కిక సామర్థ్యం',hi:'तार्किक क्षमता'},
+  'Mental Reasoning':{te:'మానసిక తార్కిక సామర్థ్యం',hi:'मानसिक तर्कशक्ति'},
+  'Physics':{te:'భౌతికశాస్త్రం',hi:'भौतिकी'},
+  'Chemistry':{te:'రసాయనశాస్త్రం',hi:'रसायन विज्ञान'},
+  'Biology':{te:'జీవశాస్త్రం',hi:'जीवविज्ञान'},
+  'Computer Knowledge':{te:'కంప్యూటర్ పరిజ్ఞానం',hi:'कंप्यूटर ज्ञान'},
+  'Financial Awareness':{te:'ఆర్థిక అవగాహన',hi:'वित्तीय जागरूकता'},
+  'English Language':{te:'ఆంగ్ల భాష',hi:'अंग्रेज़ी भाषा'},
+  'Hindi Language':{te:'హిందీ భాష',hi:'हिंदी भाषा'},
 };
+const syllabusLabelsByName=new Map(Object.entries(syllabusLabels).map(([name,labels])=>[name.toLowerCase(),labels]));
 
 function examSyllabus(exam,questions,scoring){
   const title=clean(exam.title).replace(/[–—-]/g,' ').replace(/\s+/g,' ');
@@ -872,12 +901,12 @@ function examSyllabus(exam,questions,scoring){
     const heading=headingOf(q);
     section=starts.get(index)||clean(q.section)||heading||section;
     if(/^(?:general knowledge (?:and|&) current affairs|gk & current affairs)$/i.test(section))section=common[0];
-    if(!rows.has(section))rows.set(section,{title:section,translations:{...syllabusLabels[section]},questions:0,marks:0});
+    if(!rows.has(section))rows.set(section,{title:section,translations:{...syllabusLabelsByName.get(section.toLowerCase())},questions:0,marks:0});
     const row=rows.get(section);
-    if(heading&&q.sectionHeadingTranslations){
+    if(heading&&heading.toLowerCase()===section.toLowerCase()&&q.sectionHeadingTranslations){
       for(const lang of ['te','hi']){
         const label=clean(q.sectionHeadingTranslations[lang]);
-        if(label)row.translations[lang]=label;
+        if(label&&label.toLowerCase()!==section.toLowerCase())row.translations[lang]=label;
       }
     }
     row.questions++;

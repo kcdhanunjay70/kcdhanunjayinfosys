@@ -1718,6 +1718,81 @@
       return { rows, correctCount, total: rows.length };
     }
 
+    let savedExamResult;
+    const resultCopy = {
+      en: {
+        score: "Score", rank: "Rank", of: "of", proctor: "Proctor marks",
+        saved: "Result saved", already: "Result already saved", success: "Your exam was submitted successfully.",
+        share: "Send Result to Admin WhatsApp", prompt: "WhatsApp opens with your result message. Please press Send in WhatsApp.",
+        delivery: "Opening WhatsApp does not confirm that the message was sent.", review: "Review My Answers",
+      },
+      te: {
+        score: "స్కోరు", rank: "ర్యాంకు", of: "/", proctor: "పర్యవేక్షణ మార్కులు",
+        saved: "ఫలితం సేవ్ అయింది", already: "ఫలితం ఇప్పటికే సేవ్ అయింది", success: "మీ పరీక్ష విజయవంతంగా సమర్పించబడింది.",
+        share: "ఫలితాన్ని అడ్మిన్‌కు WhatsAppలో పంపండి", prompt: "మీ ఫలితంతో WhatsApp తెరుచుకుంటుంది. అక్కడ Send నొక్కండి.",
+        delivery: "WhatsApp తెరవడం వల్ల సందేశం పంపినట్లు నిర్ధారణ కాదు.", review: "నా జవాబులను చూడండి",
+      },
+      hi: {
+        score: "प्राप्तांक", rank: "रैंक", of: "/", proctor: "निगरानी अंक",
+        saved: "परिणाम सहेजा गया", already: "परिणाम पहले से सहेजा गया है", success: "आपकी परीक्षा सफलतापूर्वक जमा हो गई।",
+        share: "परिणाम एडमिन को WhatsApp पर भेजें", prompt: "आपका परिणाम संदेश WhatsApp में खुलेगा। वहाँ Send दबाएँ।",
+        delivery: "WhatsApp खुलने से संदेश भेजे जाने की पुष्टि नहीं होती।", review: "मेरे उत्तर देखें",
+      },
+    };
+
+    function renderSavedExamResult() {
+      const data = savedExamResult;
+      const resultBox = el("resultBox");
+      resultBox.lang = activeLanguage;
+      // The backend has saved and ranked the result before offering WhatsApp sharing.
+      const sectionScores = data.sectionScores || [];
+      const copy = resultCopy[activeLanguage] || resultCopy.en;
+      const paperLabels = new Map((exam?.syllabus?.sections || []).map(row => [row.title, row.translations]));
+      const subjectName = row => {
+        const savedLabel = row.translations?.[activeLanguage];
+        return savedLabel && savedLabel !== row.title
+          ? savedLabel : paperLabels.get(row.title)?.[activeLanguage] || row.title;
+      };
+      const [sectionTitle, subjectLabel, , marksLabel] = groupOneCopy[activeLanguage] || groupOneCopy.en;
+      const sectionMarkup = sectionScores.length ? `
+        <table class="section-scores">
+          <caption>${sectionTitle}</caption>
+          <thead><tr><th scope="col">${subjectLabel}</th><th scope="col">${marksLabel}</th></tr></thead>
+          <tbody>${sectionScores.map(row => `<tr><th scope="row">${escapeHtml(subjectName(row))}</th><td>${escapeHtml(row.score)}/${escapeHtml(row.total)}</td></tr>`).join("")}</tbody>
+        </table>` : "";
+      const resultMarkup = `
+        <span class="result-line">${copy.score}: ${escapeHtml(data.score)}/${escapeHtml(data.total)} (${escapeHtml(data.percentage)}%)</span>
+        <span class="result-line">${copy.rank}: ${escapeHtml(data.rank || "-")} ${copy.of} ${escapeHtml(data.participants || 1)}</span>
+        <span class="result-line">${copy.proctor}: ${escapeHtml(data.risk ?? riskScore)}/100</span>
+        <span class="result-line">${data.alreadySubmitted ? copy.already : copy.saved}</span>
+        ${sectionMarkup}
+      `;
+      const whatsappUrl = String(data.whatsappAdminUrl || "");
+      const isAdminWhatsApp = /^https:\/\/wa\.me\/919494705353\?text=/.test(whatsappUrl);
+      if (isAdminWhatsApp) {
+        resultBox.innerHTML = `
+          <span class="result-line">${copy.success}</span>
+          ${resultMarkup}
+          <a id="shareResultWhatsApp" class="btn" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0;padding:12px;background:#16a34a;color:white;border-radius:8px;text-decoration:none;font-weight:bold">${copy.share}</a>
+          <span class="result-line">${copy.prompt}</span>
+          <span class="result-line">${copy.delivery}</span>
+        `;
+      } else {
+        resultBox.innerHTML = resultMarkup;
+      }
+      if (data.reviewId) {
+        const reviewLink = document.createElement("a");
+        reviewLink.className = "btn";
+        reviewLink.href = `/exam-review.html?id=${encodeURIComponent(data.reviewId)}`;
+        reviewLink.textContent = copy.review;
+        if (sectionScores.length) reviewLink.href += "&filter=wrong";
+        const resultActions = document.createElement("div");
+        resultActions.className = "result-actions";
+        resultActions.append(reviewLink);
+        resultBox.append(resultActions);
+      }
+    }
+
     async function submitExam(reason = "Finished") {
       if (!examUnlocked || !questions.length || submitted || submitting) return;
       submitting = true;
@@ -1805,46 +1880,8 @@
           if (serverAttemptId) {
             fetch(`/api/exam/session/${encodeURIComponent(serverAttemptId)}/finish`, { method: "POST", headers: { Authorization: `Bearer ${examAuthToken()}` } }).catch(() => {});
           }
-          // The backend has saved and ranked the result before offering WhatsApp sharing.
-          const sectionScores = data.sectionScores || [];
-          const [sectionTitle, subjectLabel, , marksLabel] = groupOneCopy[activeLanguage] || groupOneCopy.en;
-          const sectionMarkup = sectionScores.length ? `
-            <table class="section-scores">
-              <caption>${sectionTitle}</caption>
-              <thead><tr><th scope="col">${subjectLabel}</th><th scope="col">${marksLabel}</th></tr></thead>
-              <tbody>${sectionScores.map(row => `<tr><th scope="row">${escapeHtml(row.translations?.[activeLanguage] || row.title)}</th><td>${escapeHtml(row.score)}/${escapeHtml(row.total)}</td></tr>`).join("")}</tbody>
-            </table>` : "";
-          const resultMarkup = `
-            <span class="result-line">Score: ${escapeHtml(data.score)}/${escapeHtml(data.total)} (${escapeHtml(data.percentage)}%)</span>
-            <span class="result-line">Rank: ${escapeHtml(data.rank || "-")} of ${escapeHtml(data.participants || 1)}</span>
-            <span class="result-line">Proctor marks: ${escapeHtml(data.risk ?? riskScore)}/100</span>
-            <span class="result-line">${escapeHtml(data.message || "Result submitted")}</span>
-            ${sectionMarkup}
-          `;
-          const whatsappUrl = String(data.whatsappAdminUrl || "");
-          const isAdminWhatsApp = /^https:\/\/wa\.me\/919494705353\?text=/.test(whatsappUrl);
-          if (isAdminWhatsApp) {
-            resultBox.innerHTML = `
-              <span class="result-line">Your exam was submitted successfully.</span>
-              ${resultMarkup}
-              <a id="shareResultWhatsApp" class="btn" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0;padding:12px;background:#16a34a;color:white;border-radius:8px;text-decoration:none;font-weight:bold">Send Result to Admin WhatsApp</a>
-              <span class="result-line">WhatsApp opens with your result message. Please press Send in WhatsApp.</span>
-              <span class="result-line">Opening WhatsApp does not confirm that the message was sent.</span>
-            `;
-          } else {
-            resultBox.innerHTML = resultMarkup;
-          }
-          if (data.reviewId) {
-            const reviewLink = document.createElement("a");
-            reviewLink.className = "btn";
-            reviewLink.href = `/exam-review.html?id=${encodeURIComponent(data.reviewId)}`;
-            reviewLink.textContent = "Review My Answers";
-            if (sectionScores.length) reviewLink.href += "&filter=wrong";
-            const resultActions = document.createElement("div");
-            resultActions.className = "result-actions";
-            resultActions.append(reviewLink);
-            resultBox.append(resultActions);
-          }
+          savedExamResult = data;
+          renderSavedExamResult();
           resultBox.focus({ preventScroll: true });
           resultBox.scrollIntoView({ block: "start" });
         } else {
@@ -1891,6 +1928,7 @@
         activeLanguage = languageButton.dataset.language;
         localStorage.setItem("kcd_exam_language", activeLanguage);
         renderLanguageControls();
+        if (savedExamResult) renderSavedExamResult();
         renderQuestions();
         updateProgress();
       }
