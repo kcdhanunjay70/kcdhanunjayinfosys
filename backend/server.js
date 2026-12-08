@@ -1437,4 +1437,31 @@ async function installSoftwareInterviewMocks(){
   }));
 }
 await installSoftwareInterviewMocks();
+async function removeAiToolsMockContent(){
+  const migrationId='remove-ai-tools-mock-content-v1';
+  const migrations=c('content_migrations');
+  if(await migrations.findOne({_id:migrationId}))return;
+  const category=/\bAI[ -]+Tools[ -]+and[ -]+Applications\b/i;
+  await mongo.withSession(session=>session.withTransaction(async()=>{
+    if(await migrations.findOne({_id:migrationId},{session}))return;
+    const exams=c('exams');
+    const matches=await exams.find({$or:[{type:category},{subject:category},{title:category}]},{session}).toArray();
+    let deleted=0,archived=0;
+    for(const exam of matches){
+      const linked=await c('results').findOne({exam_id:exam.id},{session})||
+        await c('sessions').findOne({exam_id:exam.id},{session})||
+        await c('payments').findOne({exam_type:exam.type,mock:exam.mock||''},{session});
+      if(linked||exam.id===LEGACY_FREE_EXAM_ID){
+        await exams.updateOne({_id:exam._id},{$set:{is_archived:true,archive_updated_at:new Date()}},{session});
+        archived++;
+      }else{
+        await c('questions').deleteMany({exam_id:exam.id},{session});
+        await exams.deleteOne({_id:exam._id},{session});
+        deleted++;
+      }
+    }
+    await migrations.insertOne({_id:migrationId,deleted,archived,created_at:new Date()},{session});
+  }));
+}
+await removeAiToolsMockContent();
 http.listen(PORT,'0.0.0.0',()=>console.log(`KCDHANUNJAY frontend + API listening on ${PORT}`));

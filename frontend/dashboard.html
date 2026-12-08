@@ -170,13 +170,10 @@
 'use strict';
 const token=localStorage.getItem('token');
 const checking=document.getElementById('checking');
-const aiMockCategory = 'AI Tools and Applications';
-const aiMocksRequested = new URLSearchParams(location.search).get('category') === 'ai-tools-and-applications';
 function goLogin(){
  localStorage.removeItem('token');
  localStorage.removeItem('user');
- const target = '/dashboard.html?category=ai-tools-and-applications#available-exams';
- location.replace(aiMocksRequested ? '/login.html?redirect='+encodeURIComponent(target) : '/login.html');
+ location.replace('/login.html');
 }
 if(!token){goLogin();return;}
 document.getElementById('logout').addEventListener('click',async function(){
@@ -400,7 +397,6 @@ async function loadMyResults(){
  }catch(error){status.textContent=error.message;}
 }
 const examCategories=[
- [aiMockCategory,/\bai[- ]tools[- ]and[- ]applications\b/],
  ['AP POLYCET',/\b(?:polycet|poly-cet)\b/],
  ['AP EAPCET',/\b(?:eapcet|eamcet|eap-cet)\b/],
  ['AP ICET',/\b(?:icet|i-cet)\b/],
@@ -431,7 +427,6 @@ function examCategoryFor(exam){
  if(fields.some(field=>/\b(?:ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/.test(field)))return 'Bank Exams';
  const stationMaster=examCategories.find(([label])=>label==='RRB Station Master');
  if(fields.some(field=>stationMaster[1].test(field)))return stationMaster[0];
- if(fields.some(field=>examCategories[0][1].test(field)))return aiMockCategory;
  for(const key of fields){
   const category=examCategories.find(([,pattern])=>pattern.test(key));
   if(category)return category[0];
@@ -953,7 +948,6 @@ async function loadAvailableExams(){
    grouped.get(label).push(exam);
   }
   for(const [label,exams] of grouped){
-   if(label===aiMockCategory)continue;
    const button=document.createElement('button');
    button.type='button';
    button.textContent=label;
@@ -969,10 +963,6 @@ async function loadAvailableExams(){
     panel.classList.toggle('hidden',!opening);
    });
    categories.appendChild(button);
-  }
-  if(aiMocksRequested){
-   showExamCategory(aiMockCategory,grouped.get(aiMockCategory));
-   panel.classList.remove('hidden');
   }
   status.hidden=true;
  }catch(error){status.textContent=error.message;}
