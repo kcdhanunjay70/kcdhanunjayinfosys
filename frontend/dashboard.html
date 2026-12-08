@@ -117,7 +117,29 @@
   50%{transform:translateX(3px)}
   75%{transform:translateX(-1px)}
 }
-@media(max-width:520px){.portal .nav a{padding-inline:13px}}
+@media(max-width:520px){
+ body{display:block}
+ .portal{width:100%;padding:14px 12px 44px}
+ .portal .top{gap:10px;margin-bottom:14px}
+ .portal .actions{gap:6px}
+ .portal .actions .logout{padding-inline:10px}
+ .portal .hero,.portal .section{padding:14px;border-radius:14px}
+ .portal .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+ .portal .stat-card{padding:12px 8px;overflow-wrap:anywhere}
+ .portal .stat-card span{font-size:13px}
+ .portal .nav{gap:8px;margin:14px 0}
+ .portal .nav a{flex:0 1 calc((100% - 8px)/2);min-width:0;padding-inline:8px;overflow-wrap:anywhere}
+ .portal .student-welcome-links a,.portal .exam-categories button{min-height:44px;overflow-wrap:anywhere}
+ .portal .exam-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .portal .exam-syllabus{margin:10px 0;padding:10px;overflow-wrap:anywhere}
+ .portal #examDetailsChoice{display:block;width:100%}
+ .portal #examDetailsChoice[hidden]{display:none}
+ .portal .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+ .portal .tile,.portal .profile-grid label,.portal .profile-grid input,.portal .results-wrap{min-width:0}
+ .portal .tile{overflow-wrap:anywhere}
+ .portal .profile-grid input,.portal #examDetailsChoice{font-size:16px}
+ .portal .analytics-chart,.portal .results-wrap{max-width:100%}
+}
 @media(prefers-reduced-motion:reduce){.portal .nav a{animation:none}}
 .portal .tile:hover{border-color:var(--section-accent,#67e8f9)}
 #profileSave,#refreshResults{background:var(--section-accent);color:#172438}
