@@ -925,12 +925,14 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  exam=paper.exam;
  const questions=paper.questions;
  if(!questions.length)return err(res,404,'This exam has no questions');
+ const interview=exam.interview_practice;
  res.json({
   success: true,
   ...examPublic(exam),
   actualType: exam.type,
   questionRevision: exam.question_revision ?? 0,
   syllabus: examSyllabus(exam,questions),
+  ...(interview&&{interviewPractice:{track:interview.track,task:interview.task,oral:interview.oral}}),
   questions: questions.map(({
     id, question, options, questionTranslations, optionTranslations, questionImages, optionImages, topicHeading, sectionHeading, topicHeadingTranslations, sectionHeadingTranslations, marks
   }) => ({
