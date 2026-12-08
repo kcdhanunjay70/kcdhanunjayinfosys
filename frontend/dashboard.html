@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Student Portal — KCDHANUNJAY INFOSYS</title>
 <link rel="stylesheet" href="/access.css">
+<link rel="stylesheet" href="/student-location.css">
 <style>
 :root{color-scheme:light}body{margin:0;min-height:100vh;background:linear-gradient(135deg,#078f9e,#12a7ad);font-family:system-ui,Arial,sans-serif;color:#fff}*{box-sizing:border-box}
 .portal{max-width:1150px;margin:auto;padding:24px 18px 65px}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:22px}.brand{font-weight:800;font-size:clamp(18px,2.5vw,26px);color:#fff;text-decoration:none}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pill{border:1px solid #ffffff70;border-radius:100px;padding:7px 12px;font-size:13px}.logout{background:#fff;color:#075c69;border:0;border-radius:10px;padding:10px 17px;cursor:pointer;font-weight:700}.hero,.section{background:#ffffff20;border:1px solid #ffffff45;border-radius:20px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 28px #00495824;backdrop-filter:blur(6px)}.hero h1{margin:0 0 8px;font-size:clamp(25px,4vw,37px)}.hero p{margin:6px 0}.muted{color:#e5fbff}.nav{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.nav a,.tile{color:#fff;text-decoration:none}.nav a{padding:10px 13px;border:1px solid #ffffff70;border-radius:10px;background:#034f6580;font-weight:650;font-size:14px}.nav a:hover,.tile:hover{background:#ffffff33}.section{margin-top:22px}.section h2{margin:0 0 16px;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.tile{display:block;padding:20px;border:1px solid #ffffff70;border-radius:14px;background:#07556b77;min-height:124px}.tile strong{display:block;font-size:18px;margin-bottom:10px}.tile span{font-size:14px;line-height:1.5;color:#e6f9fb}.status{padding:12px;border-radius:10px;background:#003e54a8;margin-top:15px}.results-table{width:100%;border-collapse:collapse;min-width:560px}.results-table th,.results-table td{padding:11px;text-align:left;border-bottom:1px solid #ffffff50}.results-wrap{overflow-x:auto}.results-table th{background:#034f6580}.hidden{display:none!important}a:focus-visible,button:focus-visible{outline:3px solid #ffe38c;outline-offset:3px}
@@ -167,7 +168,7 @@
 </section>
 <section class="stats-grid" id="dashboardStats" aria-label="Student performance summary"><div class="stat-card"><span>Available Exams</span><strong id="statAvailable">-</strong></div><div class="stat-card"><span>Completed Attempts (Latest 100)</span><strong id="statCompleted">-</strong></div><div class="stat-card"><span>Average Score (Latest 100)</span><strong id="statAverage">-</strong></div><div class="stat-card"><span>Best Score (Latest 100)</span><strong id="statBest">-</strong></div></section>
 <nav class="nav" aria-label="Student navigation"><a href="#available-exams">Available Exams</a><a href="#my-profile">My Profile</a><a href="#my-results">My Results</a><a href="/my-payments.html">My Payments</a><a href="/#contact">Contact</a></nav>
-<section class="section" id="my-profile" aria-labelledby="profileTitle"><h2 id="profileTitle">My Student Profile</h2><p class="muted">View and update your personal information.</p><form id="profileForm"><div class="profile-grid"><label>Full Name<input id="profileName" name="name" type="text" minlength="2" maxlength="100" autocomplete="name" required></label><label>Email Address<input id="profileEmail" name="email" type="email" maxlength="254" autocomplete="email" required></label><label>Mobile Number<input id="profilePhone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required></label><label>Current Password<input id="profileCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" minlength="8" required></label><label>Student ID<input id="profileStudentId" type="text" readonly></label><label>Username<input id="profileUsername" type="text" readonly></label></div><button class="logout" id="profileSave" type="submit">Save Changes</button><p id="profileStatus" class="muted" role="status" aria-live="polite"></p></form></section>
+<section class="section" id="my-profile" aria-labelledby="profileTitle"><h2 id="profileTitle">My Student Profile</h2><p class="muted">View and update your personal information.</p><form id="profileForm"><div class="profile-grid"><label>Full Name<input id="profileName" name="name" type="text" minlength="2" maxlength="100" autocomplete="name" required></label><label>Email Address<input id="profileEmail" name="email" type="email" maxlength="254" autocomplete="email" required></label><label>Mobile Number<input id="profilePhone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required></label><label>Current Password<input id="profileCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" minlength="8" required></label><label>Student ID<input id="profileStudentId" type="text" readonly></label><label>Username<input id="profileUsername" type="text" readonly></label></div><div data-student-location></div><button class="logout" id="profileSave" type="submit">Save Changes</button><p id="profileStatus" class="muted" role="status" aria-live="polite"></p></form></section>
 <section class="section" id="available-exams">
  <h2>AI-Proctored Online Mock Exams for Practice</h2>
  <p class="muted">Choose a category to see its free and paid exams.</p>
@@ -192,6 +193,7 @@
 <section class="section" id="my-results"><h2>My Results & Rankings</h2><p class="muted">Your latest 100 exam submissions, loaded securely from the database.</p><button class="logout" type="button" id="refreshResults">Refresh Results</button><p id="resultsStatus" role="status">Loading your results…</p><div class="results-wrap"><table class="results-table"><thead><tr><th>Exam</th><th>Marks</th><th>Percentage</th><th>Rank</th><th>Completed</th><th>Review</th></tr></thead><tbody id="myResultsRows"></tbody></table></div></section>
 </main></div>
 <div id="checking" role="status" style="max-width:500px;margin:20vh auto;padding:24px;text-align:center">Checking your student session…</div>
+<script src="/student-location.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1024,7 +1026,7 @@ document.getElementById('profileForm').addEventListener('submit',async function(
  if(name.length<2||name.length>100||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\d{10}$/.test(phone)){status.textContent='Please enter valid name, email and 10-digit mobile number.';return;}
  button.disabled=true;status.textContent='Saving profile changes...';
  try{
-  const response=await fetch('/api/profile',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,currentPassword})});
+  const response=await fetch('/api/profile',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,currentPassword,location:window.studentLocation?.value()})});
   const data=await response.json();
   if(response.status===401){goLogin();return;}
   if(!response.ok||!data.success||!data.user)throw new Error(data.message||'Unable to update profile');
@@ -1058,6 +1060,7 @@ document.getElementById('studentEmail').textContent=user.email||'';
 document.getElementById('profileName').value=user.name||'';
 document.getElementById('profileEmail').value=user.email||'';
 document.getElementById('profilePhone').value=user.phone||'';
+window.studentLocation?.set(user.location);
 document.getElementById('profileStudentId').value=user.id||'';
 document.getElementById('profileUsername').value=user.username||'';
 document.getElementById('portal').hidden=false;

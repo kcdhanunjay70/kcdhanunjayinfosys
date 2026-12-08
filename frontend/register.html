@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Registration</title>
     <link rel="stylesheet" href="/access.css">
+    <link rel="stylesheet" href="/student-location.css">
 </head>
 <body>
 
@@ -39,6 +40,8 @@
                     <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Minimum 8 characters">
                 </label>
 
+                <div data-student-location></div>
+
                 <div class="button-row">
                     <button type="submit">Register</button>
                     <a class="btn btn-secondary" id="loginLink" href="/login.html">Login</a>
@@ -60,7 +63,8 @@
     </main>
 
     <!-- ✅ MAIN SCRIPT -->
-    <script src="/access.js"></script>
+    <script src="/student-location.js"></script>
+    <script src="/access.js?v=student-location"></script>
 
     <!-- ✅ OPTIONAL: SHOW LOGIN REQUIRED MESSAGE -->
     <script>

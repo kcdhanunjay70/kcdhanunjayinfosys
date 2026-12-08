@@ -159,7 +159,7 @@ if (registerForm) {
         try {
             const data = await api("/api/auth/register", {
                 method: "POST",
-                body: JSON.stringify({ name, email, phone, password })
+                body: JSON.stringify({ name, email, phone, password, location: window.studentLocation?.value() })
             });
             if (!data.username) throw new Error("Registration completed, but Student ID was not returned. Contact support before retrying.");
             idText.textContent = data.username;

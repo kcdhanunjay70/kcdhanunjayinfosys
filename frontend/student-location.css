@@ -1,0 +1,32 @@
+.student-location {
+    min-inline-size: 0;
+    margin: 1rem 0;
+    padding: .75rem;
+    border: 1px solid currentColor;
+    border-radius: .75rem;
+}
+.student-location-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+}
+.student-location-grid label { min-inline-size: 0; }
+.student-location-grid input,
+.student-location-grid select {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: .25rem;
+    border: 1px solid #637886;
+    border-radius: .5rem;
+    padding: .5rem;
+    background: #fff;
+    color: #133a34;
+    font: inherit;
+}
+.student-location-grid select:disabled { background: #e6edf0; color: #435963; }
+.student-location [hidden] { display: none; }
+@media (max-width: 480px) {
+    .student-location-grid { grid-template-columns: minmax(0, 1fr); }
+}

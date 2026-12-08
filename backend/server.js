@@ -1,3 +1,4 @@
+import {registerLocations, validateLocation} from './student-locations.js';
 import {staticWithWebp} from './static-webp.js';
 import 'dotenv/config';
 import {readFileSync} from 'node:fs';
@@ -135,7 +136,8 @@ const err=(res,status,message,extra={})=>res.status(status).json({success:false,
 const id=()=>randomUUID();
 const iso=v=>v instanceof Date?v.toISOString():v;
 const uid=u=>String(u._id);
-const pub=u=>({id:uid(u),name:u.name,email:u.email,phone:u.phone||'',username:u.username,role:u.role});
+registerLocations(app,asyncRoute);
+const pub=u=>({id:uid(u),name:u.name,email:u.email,phone:u.phone||'',username:u.username,role:u.role,location:u.location||null});
 const loginLifetimeSeconds=12*60*60;
 const studentPresenceMs=150_000;
 const studentPageExitMs=10_000;
@@ -188,8 +190,8 @@ registerPasswordRecovery(app, {users:c('users'),secret:JWT_SECRET,sendEmail:send
 const clean=s=>String(s??'').trim();
 const validEmail=s=>/^\S+@\S+\.\S+$/.test(s);
 const validPhone=s=>/^\d{10}$/.test(s);
-const cleanUser=u=>({id:uid(u),name:u.name,email:u.email,phone:u.phone||'',username:u.username,is_active:u.is_active!==false,is_paid:false,paid_exams:[],password_status:'Set securely',created_at:iso(u.created_at)});
-async function createUser(body){const {name,email,phone,password}=body||{};if(clean(name).length<2||!validEmail(clean(email))||!validPhone(clean(phone))||typeof password!=='string'||password.length<8||password.length>128)throw Object.assign(new Error('Valid name, email, 10-digit mobile and password (8-128 characters) required'),{status:400});const u={name:clean(name),email:clean(email).toLowerCase(),phone:clean(phone),username:`student_${id().slice(0,12)}`,passwordHash:await bcrypt.hash(password,12),role:'student',is_active:true,created_at:new Date()};try{const r=await c('users').insertOne(u);u._id=r.insertedId;return u;}catch(e){if(e.code===11000)throw Object.assign(new Error('Email or mobile already registered'),{status:409});throw e;}}
+const cleanUser=u=>({id:uid(u),name:u.name,email:u.email,phone:u.phone||'',username:u.username,is_active:u.is_active!==false,is_paid:false,paid_exams:[],location:u.location||null,password_status:'Set securely',created_at:iso(u.created_at)});
+async function createUser(body){const {name,email,phone,password}=body||{};if(clean(name).length<2||!validEmail(clean(email))||!validPhone(clean(phone))||typeof password!=='string'||password.length<8||password.length>128)throw Object.assign(new Error('Valid name, email, 10-digit mobile and password (8-128 characters) required'),{status:400});const location=await validateLocation(body?.location);const u={name:clean(name),email:clean(email).toLowerCase(),phone:clean(phone),...(location?{location}:{}),username:`student_${id().slice(0,12)}`,passwordHash:await bcrypt.hash(password,12),role:'student',is_active:true,created_at:new Date()};try{const r=await c('users').insertOne(u);u._id=r.insertedId;return u;}catch(e){if(e.code===11000)throw Object.assign(new Error('Email or mobile already registered'),{status:409});throw e;}}
 app.get('/api/health',asyncRoute(async(req,res)=>{await db.command({ping:1});res.json({success:true,database:'connected'});}));
 app.post('/api/auth/register',rate,asyncRoute(async(req,res)=>{const u=await createUser(req.body);res.status(201).json({success:true,username:u.username});}));
 app.post('/api/auth/login',rate,asyncRoute(async(req,res)=>{
@@ -286,14 +288,15 @@ if(req.user.role==='admin'){
 }
   const body=req.body;
   if(!body||typeof body!=='object'||Array.isArray(body))return err(res,400,'Invalid profile data');
-  const allowed=['name','email','phone','currentPassword'];
+  const allowed=['name','email','phone','currentPassword','location'];
   const keys=Object.keys(body);
-  if(!keys.length||keys.some(k=>!allowed.includes(k)))return err(res,400,'Only name, email and phone can be updated');
+  if(!keys.length||keys.some(k=>!allowed.includes(k)))return err(res,400,'Only name, email, phone and location can be updated');
   if(typeof body.currentPassword!=='string'||!body.currentPassword)return err(res,400,'Current password required');
   if(!await bcrypt.compare(body.currentPassword,req.user.passwordHash))return err(res,403,'Incorrect current password');
   if(!keys.some(k=>k!=='currentPassword'))return err(res,400,'At least one profile field is required');
   const updates={};
-  for(const field of keys.filter(k=>k!=='currentPassword')){
+  if(keys.includes('location'))updates.location=await validateLocation(body.location);
+  for(const field of keys.filter(k=>k!=='currentPassword'&&k!=='location')){
     if(typeof body[field]!=='string')return err(res,400,'Invalid '+field);
     updates[field]=clean(body[field]);
   }

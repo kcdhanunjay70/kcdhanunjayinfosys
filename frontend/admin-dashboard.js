@@ -450,6 +450,7 @@ async function loadStudents(query = studentDateQuery) {
             <div class="muted">Login User ID: ${escapeHtml(s.username || "Legacy account (email/mobile login)")} | Email: ${escapeHtml(s.email || "-")} | Mobile: ${escapeHtml(s.phone || "-")}</div>
             <div class="muted">User ID: ${escapeHtml(s.id)} | Registered: ${escapeHtml(formatDate(s.created_at))}</div>
             <div class="muted">Password: ${escapeHtml(s.password_status || "Set securely")} (hidden for security)</div>
+            ${s.location ? `<div class="muted">Location: ${[s.location.village, s.location.area, s.location.district, s.location.state].map(escapeHtml).join(', ')}</div>` : ''}
             <div class="muted">Paid Exams: ${(s.paid_exams || []).map((exam) => {
                 const title = exam.exam_title || exam.exam_type || 'Unknown exam';
                 const mock = String(exam.mock ?? '').trim();
