@@ -608,6 +608,7 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
   )
 );
 const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
+  e.title === 'AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)' ||
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
