@@ -295,6 +295,15 @@
       display: grid;
       gap: 8px;
     }
+    .pdf-question-text, .pdf-option-text {
+      display: block;
+      white-space: pre-wrap;
+    }
+    .pdf-match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 1rem;
+    }
     .translation-line {
       display: grid;
       gap: 3px;
@@ -1342,6 +1351,19 @@
       return text;
     }
 
+    function formatDscJune13Text(value, matchingRows = false) {
+      const text = String(value || "").replace(
+        /([^\r\n]+?) +\/ +([^\r\n]+)/g,
+        (line, left, right) => /[A-Za-z]/.test(left) && !/[\u0c00-\u0c7f]/.test(left)
+          && /[\u0c00-\u0c7f]/.test(right) ? left + "\n" + right : line
+      );
+      return text.split(/\r?\n/).map(line => {
+        const row = matchingRows && line.match(/^(\s*(?:[ivx]+|\d+)[.)]\s+.+?)\s+\|\s+([a-z][.)]\s+.+)$/i);
+        if (!row) return formatTextHtml(line);
+        return `<span class="pdf-match-row"><span>${formatTextHtml(row[1])}</span><span>${formatTextHtml(row[2])}</span></span>`;
+      }).join("\n").replace(/<\/span>\n(?=<span class="pdf-match-row">)/g, "</span>");
+    }
+
     function languageOrder(question) {
       const keys = new Set([
         ...Object.keys(question.questionTranslations || {}),
@@ -1497,6 +1519,7 @@
     function renderQuestions() {
       let previousTopic;
       let previousSection;
+      const useDscPdfLayout = exam?.title?.trim() === "AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)";
       const sectionCounts = new Map(isApPoliceSiExam() || exam?.interviewPractice
         ? (exam.syllabus?.sections || []).map(row => [row.title, row.questions])
         : []);
@@ -1523,18 +1546,23 @@
           const text = translatedOptionText(question, optionIndex);
           const optionImages = Array.isArray(question.optionImages[optionIndex]) ? question.optionImages[optionIndex] : [];
           const optionBody = [
-            text ? formatTextHtml(text) : "",
+            text ? (useDscPdfLayout ? formatDscJune13Text(text) : formatTextHtml(text)) : "",
             !text && optionImages.length ? `<span class="image-only-note">Image option</span>` : "",
             renderImages(optionImages, `Option ${label} image`),
           ].filter(Boolean).join("");
           return `
             <button class="option" type="button" data-question-id="${escapeHtml(question.id)}" data-option="${escapeHtml(label)}">
               <span class="option-label">${escapeHtml(label)}</span>
-              <span class="option-text">${optionBody}</span>
+              <span class="option-text${useDscPdfLayout ? " pdf-option-text" : ""}">${optionBody}</span>
             </button>
           `;
         }).join("");
         const questionText = translatedQuestionText(question);
+        const questionBody = useDscPdfLayout
+          ? `<span class="pdf-question-text">${formatDscJune13Text(questionText, true)}</span>`
+          : question.questionHtml && activeLanguage === "en"
+            ? sanitizeQuestionHtml(question.questionHtml)
+            : formatTextHtml(questionText);
 
         return `
           ${headings}
@@ -1542,7 +1570,7 @@
             <div class="question-top">
               <span class="question-number">${index + 1}</span>
               <div class="question-text">
-                ${question.questionHtml && activeLanguage === "en" ? sanitizeQuestionHtml(question.questionHtml) : formatTextHtml(questionText)}
+                ${questionBody}
                 ${question.sourcePdf ? `<div class="source">${escapeHtml(question.sourcePdf)}</div>` : ""}
               </div>
             </div>
