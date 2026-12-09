@@ -611,6 +611,7 @@ const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June
   e.title === 'AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 18 June Shift 1 (Telugu Medium)' ||
   e.title === 'AP DSC SGT SP Telugu 2025 - 19 June Shift 2' ||
+  e.title === 'AP DSC SGT SP Telugu HH 2025 - 19 June Shift 2' ||
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
