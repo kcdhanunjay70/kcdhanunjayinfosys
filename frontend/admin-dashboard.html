@@ -265,6 +265,11 @@ button, .link-btn {
 <section class="card">
 <h3>Upload Questions JSON</h3>
 <select id="uploadExam"></select>
+<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+<button type="button" id="lockSelectedExam" class="danger">Lock Selected Exam</button>
+<button type="button" id="releaseSelectedExam" class="secondary">Release Selected Exam</button>
+</div>
+<p id="selectedExamLockStatus" role="status"></p>
 <input accept=".json,application/json" id="jsonFile" type="file"/>
 <a class="link-btn secondary" href="/api/admin/questions-template" onclick="return addAuthToTemplate(event)">Download JSON Template</a>
 <button type="button" id="uploadQuestionsButton" onclick="uploadQuestions()">Upload Questions</button>
@@ -344,6 +349,6 @@ button, .link-btn {
 <div class="list" id="examCompletions"></div>
 </section>
 </main>
-<script src="admin-dashboard.js?v=27"></script>
+<script src="admin-dashboard.js?v=28"></script>
 <a href="/admin-payments.html" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Payment Approvals</a><a href="/admin-results.html" style="position:fixed;bottom:70px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Exam Results</a></body>
 </html>

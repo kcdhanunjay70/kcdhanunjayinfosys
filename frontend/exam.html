@@ -1659,13 +1659,34 @@
       }
     }
 
+    async function checkAttemptStatus(attemptId) {
+      try {
+        const response = await fetch(`/api/exam/session/${encodeURIComponent(attemptId)}/status`, {
+          headers: { Authorization: `Bearer ${examAuthToken()}` },
+          cache: "no-store",
+        });
+        if (!response.ok || attemptId !== serverAttemptId) return;
+        const { status } = await response.json();
+        if (status === "closed_by_admin") {
+          examStarted = false;
+          clearInterval(timerHandle);
+          alert("This exam was closed for maintenance. Your last saved answers were retained.");
+          window.location.replace("/dashboard.html");
+        }
+      } catch {
+        // Retry on the next timer check.
+      }
+    }
+
     function startTimer(durationMinutes = examDurationMinutes) {
       if (!examUnlocked) return;
       if (!serverExpiresAt && !remainingSeconds) remainingSeconds = Math.max(1, Number(durationMinutes || 60)) * 60;
       if (serverExpiresAt && serverExpiresAt <= Date.now()) { submitExam("Time completed"); return; }
       el("timer").textContent = formatTime(remainingSeconds);
       clearInterval(timerHandle);
+      let statusTicks = 0;
       timerHandle = setInterval(() => {
+        if (serverAttemptId && ++statusTicks % 10 === 0) void checkAttemptStatus(serverAttemptId);
         remainingSeconds = serverExpiresAt ? Math.max(0, Math.ceil((serverExpiresAt - Date.now()) / 1000)) : remainingSeconds - 1;
         el("timer").textContent = formatTime(remainingSeconds);
         if (remainingSeconds <= 0) {

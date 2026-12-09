@@ -954,6 +954,32 @@ app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
     notices:[...notices],
   });
 }));
+app.patch('/api/admin/exams/:id/lock',auth,admin,asyncRoute(async(req,res)=>{
+ const locked=req.body?.locked;
+ if(typeof locked!=='boolean')return err(res,400,'locked must be boolean');
+ const examId=req.params.id;
+ const session=mongo.startSession();
+ try {
+   const closed=await session.withTransaction(async()=>{
+     const exam=await c('exams').findOneAndUpdate({id:examId},{$set:{is_locked:locked}},
+       {session,returnDocument:'after'});
+     if(!exam)throw Object.assign(new Error('Exam not found'),{status:404});
+     if(!locked)return 0;
+     const now=new Date();
+     const result=await c('sessions').updateMany({exam_id:examId,status:'active',expires_at:{$gt:now}},
+       {$set:{status:'closed_by_admin',closed_at:now}},{session});
+     return result.modifiedCount;
+   });
+   res.json({success:true,locked,closed});
+ } finally {
+   await session.endSession();
+ }
+}));
+app.get('/api/exam/session/:id/status',auth,asyncRoute(async(req,res)=>{
+ const attempt=await c('sessions').findOne({id:req.params.id,user_id:uid(req.user)},{projection:{status:1}});
+ if(!attempt)return err(res,404,'Session not found');
+ res.json({status:attempt.status});
+}));
 app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  const {type='',mock='',access='sample'}=req.query;
  const examId=clean(req.query.exam_id);
@@ -962,6 +988,7 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  if(!exam)return err(res,404,'Exam not found');if(exam.is_archived===true && req.user?.role!=='admin')return err(res,404,'Exam not found');
  // Every published exam follows its database setting, regardless of URL access=free/sample/paid.
  if(!req.user)return err(res,401,'Registered student login required');
+ if(exam.is_locked===true)return err(res,423,'This exam is locked for maintenance.');
  const attempt=await c('sessions').findOne({
    user_id:uid(req.user),exam_id:exam.id,status:'active',expires_at:{$gt:new Date()},
  });
@@ -1021,6 +1048,7 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
       const current=await c('exams').findOneAndUpdate(filter,{$inc:{attempt_start_revision:1}},
         {session,returnDocument:'after'});
       if(!current) throw Object.assign(new Error('Exam changed. Refresh and try again.'),{status:409});
+      if(current.is_locked===true)throw Object.assign(new Error('This exam is locked for maintenance.'),{status:423});
       const now=new Date();
       attempt=await c('sessions').findOne({user_id:uid(req.user),exam_id:examId,status:'active',expires_at:{$gt:now}},{session});
       const snapshot=usesPreviousRrbPaper(current,attempt)?await previousRrbPaper(examId,session):null;

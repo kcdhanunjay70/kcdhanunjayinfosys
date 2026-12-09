@@ -97,6 +97,31 @@ async function addQuestion() {
     }
 }
 
+async function setSelectedExamLock(locked) {
+    const select = document.getElementById("uploadExam");
+    if (!select.value) return alert("Choose an exam first.");
+    const title = select.selectedOptions[0].textContent;
+    if (locked && !confirm(`Lock ${title} and close its running attempts? Saved answers will be retained. Students can start a new attempt after release.`)) return;
+    const buttons = ["lockSelectedExam", "releaseSelectedExam"].map(id => document.getElementById(id));
+    const status = document.getElementById("selectedExamLockStatus");
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+        const result = await api(`/api/admin/exams/${encodeURIComponent(select.value)}/lock`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ locked })
+        });
+        status.textContent = locked ? `${title} locked. Attempts closed: ${result.closed}.` : `${title} released.`;
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        buttons.forEach(button => { button.disabled = false; });
+    }
+}
+
+document.getElementById("lockSelectedExam").addEventListener("click", () => setSelectedExamLock(true));
+document.getElementById("releaseSelectedExam").addEventListener("click", () => setSelectedExamLock(false));
+
 async function uploadQuestions(replaceExisting = false) {
     const examSelect = document.getElementById("uploadExam");
     const examId = examSelect.value;
