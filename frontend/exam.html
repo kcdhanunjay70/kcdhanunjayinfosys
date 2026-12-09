@@ -1360,10 +1360,35 @@
         (line, left, right) => /[A-Za-z]/.test(left) && !/[\u0c00-\u0c7f]/.test(left)
           && /[\u0c00-\u0c7f]/.test(right) ? left + "\n" + right : line
       );
-      return text.split(/\r?\n/).map(line => {
-        const row = matchingRows && line.match(/^(\s*(?:[ivx]+|\d+|[a-z\u0c05-\u0c14])[.)]\s+.+?)\s+\|\s+((?:[ivx]+|[a-z\u0c15-\u0c39])[.)]\s+.+)$/i);
-        if (!row) return formatTextHtml(line);
-        return `<span class="pdf-match-row"><span>${formatTextHtml(row[1])}</span><span>${formatTextHtml(row[2])}</span></span>`;
+      const lines = text.split(/\r?\n/);
+      const label = /^(?:[ivx]+|\d+|[a-z\u0c05-\u0c39]|[\u0905-\u0939][\u093e-\u094d]*)[.)]\s+\S/i;
+      const formatted = [];
+      for (let i = 0; i < lines.length; i++) {
+        const left = lines[i].split(/;\s+/);
+        if (matchingRows && left.length >= 3 && label.test(left[0])) {
+          const right = (lines[i + 1] || "").split(/;\s+/);
+          if (right.length === left.length && right.every(part => label.test(part))) {
+            const romanLabels = ["i", "ii", "iii", "iv", "v"];
+            formatted.push(...left.map((part, index) => {
+              const item = /^i\.\s/i.test(left[0]) && romanLabels[index] && !label.test(part)
+                ? romanLabels[index] + ". " + part
+                : part;
+              return item + "  |  " + right[index];
+            }));
+            i++;
+          } else if (left.every(part => label.test(part))) {
+            formatted.push(...left);
+          } else {
+            formatted.push(lines[i]);
+          }
+        } else {
+          formatted.push(lines[i]);
+        }
+      }
+      return formatted.map(line => {
+        const row = matchingRows && line.split(/\s+\|\s+/);
+        if (!row || row.length !== 2 || !row.every(part => part.trim()) || !row.some(part => label.test(part))) return formatTextHtml(line);
+        return `<span class="pdf-match-row"><span>${formatTextHtml(row[0])}</span><span>${formatTextHtml(row[1])}</span></span>`;
       }).join("\n").replace(/<\/span>\n(?=<span class="pdf-match-row">)/g, "</span>");
     }
 
@@ -1521,6 +1546,7 @@
       let previousTopic;
       let previousSection;
       const useDscPdfLayout = [
+        "AP DSC SGT 2025 - 19 June Shift 1",
         "AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)",
         "AP DSC SGT SP Telugu 2025 - 19 June Shift 2",
       ].includes(exam?.title?.trim());
