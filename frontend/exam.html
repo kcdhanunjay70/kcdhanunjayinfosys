@@ -1354,14 +1354,14 @@
       return text;
     }
 
-    function formatDscJune13Text(value, matchingRows = false) {
+    function formatDscPdfText(value, matchingRows = false) {
       const text = String(value || "").replace(
         /([^\r\n]+?) +\/ +([^\r\n]+)/g,
         (line, left, right) => /[A-Za-z]/.test(left) && !/[\u0c00-\u0c7f]/.test(left)
           && /[\u0c00-\u0c7f]/.test(right) ? left + "\n" + right : line
       );
       return text.split(/\r?\n/).map(line => {
-        const row = matchingRows && line.match(/^(\s*(?:[ivx]+|\d+)[.)]\s+.+?)\s+\|\s+([a-z][.)]\s+.+)$/i);
+        const row = matchingRows && line.match(/^(\s*(?:[ivx]+|\d+|[a-z\u0c05-\u0c14])[.)]\s+.+?)\s+\|\s+((?:[ivx]+|[a-z\u0c15-\u0c39])[.)]\s+.+)$/i);
         if (!row) return formatTextHtml(line);
         return `<span class="pdf-match-row"><span>${formatTextHtml(row[1])}</span><span>${formatTextHtml(row[2])}</span></span>`;
       }).join("\n").replace(/<\/span>\n(?=<span class="pdf-match-row">)/g, "</span>");
@@ -1522,7 +1522,10 @@
     function renderQuestions() {
       let previousTopic;
       let previousSection;
-      const useDscPdfLayout = exam?.title?.trim() === "AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)";
+      const useDscPdfLayout = [
+        "AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)",
+        "AP DSC SGT SP Telugu 2025 - 19 June Shift 2",
+      ].includes(exam?.title?.trim());
       const sectionCounts = new Map(isApPoliceSiExam() || exam?.interviewPractice
         ? (exam.syllabus?.sections || []).map(row => [row.title, row.questions])
         : []);
@@ -1549,7 +1552,7 @@
           const text = translatedOptionText(question, optionIndex);
           const optionImages = Array.isArray(question.optionImages[optionIndex]) ? question.optionImages[optionIndex] : [];
           const optionBody = [
-            text ? (useDscPdfLayout ? formatDscJune13Text(text) : formatTextHtml(text)) : "",
+            text ? (useDscPdfLayout ? formatDscPdfText(text) : formatTextHtml(text)) : "",
             !text && optionImages.length ? `<span class="image-only-note">Image option</span>` : "",
             renderImages(optionImages, `Option ${label} image`),
           ].filter(Boolean).join("");
@@ -1562,7 +1565,7 @@
         }).join("");
         const questionText = translatedQuestionText(question);
         const questionBody = useDscPdfLayout
-          ? `<span class="pdf-question-text">${formatDscJune13Text(questionText, true)}</span>`
+          ? `<span class="pdf-question-text">${formatDscPdfText(questionText, true)}</span>`
           : question.questionHtml && activeLanguage === "en"
             ? sanitizeQuestionHtml(question.questionHtml)
             : formatTextHtml(questionText);
