@@ -719,7 +719,7 @@
     body.exam-before-start #submitTop,
     body.exam-focus .topbar .brand,
     body.exam-focus .candidate-identity,
-    body.exam-focus .status-row > :not(#timer):not(#submitTop),
+    body.exam-focus .status-row > :not(#timer):not(#answeredPill):not(#pendingPill):not(#submitTop),
     body.exam-focus .exam-paper-header,
     body.exam-focus #message,
     body.exam-focus #groupOneDetails,
@@ -730,10 +730,12 @@
     #startExam { margin: 0 18px 18px; min-height: 44px; }
     body.exam-before-start .layout,
     body.exam-focus .layout { grid-template-columns: minmax(0, 1fr); }
+    #pendingPill { display: none; }
+    body.exam-focus #pendingPill { display: inline-block; }
     body.exam-focus .topbar,
     body.exam-focus .status-row {
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       justify-content: flex-end;
     }
 </style>
@@ -753,6 +755,7 @@
     <div class="status-row">
       <span class="pill" id="timer">--:--</span>
       <span class="pill" id="answeredPill">Answered 0/0</span>
+      <span class="pill" id="pendingPill">Pending 0</span>
       <span class="pill" id="saveStatus" role="status" aria-live="polite">Connecting...</span>
       <button class="btn secondary" type="button" id="examHome">Student Home</button>
       <button class="btn secondary" type="button" id="examLogout">Logout</button>
@@ -1587,10 +1590,11 @@
     }
 
     function updateProgress() {
-      const answered = Object.keys(answers).length;
+      const answered = questions.filter(question => Boolean(answers[question.id])).length;
       const total = questions.length;
       const percentage = total ? (answered / total) * 100 : 0;
       el("answeredPill").textContent = `Answered ${answered}/${total}`;
+      el("pendingPill").textContent = `Pending ${total - answered}`;
       el("progressText").textContent = `${answered} of ${total} answered`;
       el("progressBar").style.width = `${percentage}%`;
 
