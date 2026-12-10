@@ -630,7 +630,8 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
   )
 );
 const june18Shift2 = clean(e.title) === june18Shift2Title;
-const halfMark=june18Shift2 || isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
+const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 December Shift 1' ||
+  isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 18 June Shift 1 (Telugu Medium)' ||
