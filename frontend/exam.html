@@ -739,47 +739,59 @@
       justify-content: flex-end;
     }
 
-    /* Use the light palette before and during an attempt. */
-    body:is(.exam-before-start, .exam-focus) {
+    /* Use the light palette throughout the exam and result. */
+    body:is(.exam-before-start, .exam-focus, .exam-result) {
       color-scheme: light;
       color: #17283e;
       background: #eef3fa;
     }
-    :is(.exam-before-start, .exam-focus) :is(.topbar, .paper, .question-card) {
+    :is(.exam-before-start, .exam-focus, .exam-result) :is(.topbar, .paper, .sidebar, .question-card) {
       background: #fff;
       border-color: #b9c9dc;
       box-shadow: 0 3px 12px #15284112;
     }
-    .exam-before-start :is(.exam-paper-header, .paper-head),
-    :is(.exam-before-start, .exam-focus) :is(.candidate-identity, .pill, .btn.secondary, .language-btn:not(.active), #groupOneDetails, .option) {
+    :is(.exam-before-start, .exam-result) :is(.exam-paper-header, .paper-head),
+    :is(.exam-before-start, .exam-focus, .exam-result) :is(.candidate-identity, .pill, .btn.secondary, .language-btn:not(.active), #groupOneDetails, .option) {
       color: #17283e;
       background: #f1f6fd;
       border-color: #b0c3db;
     }
-    :is(.exam-before-start, .exam-focus) :is(.brand span, .candidate-label, .candidate-identity strong, .subtext, .muted, .question-text, .source, .language-tag, .image-only-note, #groupOneDetails a) {
+    :is(.exam-before-start, .exam-focus, .exam-result) :is(.brand span, .candidate-label, .candidate-identity strong, .subtext, .muted, .question-text, .source, .language-tag, .image-only-note, #groupOneDetails a) {
       color: #294968;
     }
-    :is(.exam-before-start, .exam-focus) .message {
+    :is(.exam-before-start, .exam-focus, .exam-result) .message {
       color: #604300;
       background: #fff7df;
       border-color: #cba75f;
     }
-    :is(.exam-before-start, .exam-focus) .message.ready {
+    :is(.exam-before-start, .exam-focus, .exam-result) .message.ready {
       color: #12482e;
       background: #eaf8ef;
       border-color: #83b99b;
     }
-    .exam-before-start #groupOneDetails :is(th, td) { border-color: #cedaea; }
+    :is(.exam-before-start, .exam-result) #groupOneDetails :is(th, td) { border-color: #cedaea; }
     .exam-focus .option:hover:not(.selected) { background: #e3eefc; }
-    .exam-focus .option.selected {
+    :is(.exam-focus, .exam-result) .option.selected {
       color: #123d27;
       background: #dbf4e5;
       border-color: #4b916d;
     }
-    :is(.exam-before-start, .exam-focus) :is(button, a):focus-visible {
+    :is(.exam-before-start, .exam-focus, .exam-result) :is(button, a):focus-visible {
       outline: 2px solid #1857ad;
       outline-offset: 2px;
     }
+    .exam-result :is(.student-box input, .jump:not(.answered)) {
+      color: #17283e;
+      background: #f1f6fd;
+      border-color: #b0c3db;
+    }
+    .exam-result .student-box input::placeholder { color: #52677e; }
+    .exam-result .proctor-panel {
+      background: #fff7df;
+      border-color: #cba75f;
+    }
+    .exam-result :is(.proctor-head, .proctor-list) { color: #604300; }
+    .exam-result :is(.bar, .risk-meter) { background: #dce5ef; }
 </style>
 <script defer src="/student-session.js"></script>
 <link rel="stylesheet" href="/whatsapp-enquiry.css">
@@ -1997,7 +2009,7 @@
         const data = await response.json().catch(() => ({}));
         if (response.ok && data.success !== false) {
           submitted = true;
-          document.body.classList.remove("exam-focus");
+          document.body.classList.replace("exam-focus", "exam-result");
           await leaveExamFullscreen();
           const key = examBackupKey();
           if (key) localStorage.removeItem(key);
