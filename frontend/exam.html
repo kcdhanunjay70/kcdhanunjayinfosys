@@ -713,7 +713,7 @@
     body.exam-before-start #submitTop,
     body.exam-focus .topbar .brand,
     body.exam-focus .candidate-identity,
-    body.exam-focus .status-row > :not(#timer):not(#answeredPill):not(#pendingPill):not(#submitTop),
+    body.exam-focus .status-row > :not(#timer):not(#answeredPill):not(#pendingPill):not(#examMarksPill):not(#submitTop),
     body.exam-focus .exam-paper-header,
     body.exam-focus #message,
     body.exam-focus #groupOneDetails,
@@ -724,7 +724,7 @@
     #startExam { margin: 0 18px 18px; min-height: 44px; }
     body.exam-before-start .layout,
     body.exam-focus .layout { grid-template-columns: minmax(0, 1fr); }
-    #pendingPill { display: none; }
+    #examMarksPill[hidden], body:not(.exam-focus) #examMarksPill, #pendingPill { display: none; }
     body.exam-focus #pendingPill { display: inline-block; }
     body.exam-focus .topbar,
     body.exam-focus .status-row {
@@ -810,6 +810,7 @@
       <span class="pill" id="timer">--:--</span>
       <span class="pill" id="answeredPill">Answered 0/0</span>
       <span class="pill" id="pendingPill">Pending 0</span>
+      <span class="pill" id="examMarksPill" hidden></span>
       <span class="pill" id="saveStatus" role="status" aria-live="polite">Connecting...</span>
       <button class="btn secondary" type="button" id="examHome">Student Home</button>
       <button class="btn secondary" type="button" id="examLogout">Logout</button>
@@ -1408,7 +1409,9 @@
       return text;
     }
 
-    function formatDscPdfText(value, matchingRows = false) {
+    const pgtZoologyTitle = "AP DSC PGT Zoology 2018 - 30 December Shift 1";
+
+    function formatDscPdfText(value, matchingRows = false, zoologyRows = false) {
       const text = String(value || "").replace(
         /([^\r\n]+?) +\/ +([^\r\n]+)/g,
         (line, left, right) => /[A-Za-z]/.test(left) && !/[\u0c00-\u0c7f]/.test(left)
@@ -1440,8 +1443,12 @@
         }
       }
       return formatted.map(line => {
-        const row = matchingRows && line.split(/\s+\|\s+/);
-        if (!row || row.length !== 2 || !row.every(part => part.trim()) || !row.some(part => label.test(part))) return formatTextHtml(line);
+        const row = matchingRows && line.split(zoologyRows ? /\s*\|\s*/ : /\s+\|\s+/);
+        if (!row || row.length !== 2) return formatTextHtml(line);
+        const numbered = row.some(part => label.test(part));
+        const zoologyHeader = zoologyRows && row.every(part => /^List\s*[-–]?\s*[12]$/i.test(part.trim()));
+        const zoologyExtraRight = zoologyRows && !row[0].trim() && label.test(row[1]);
+        if (!zoologyHeader && !zoologyExtraRight && (!numbered || !row.every(part => part.trim()))) return formatTextHtml(line);
         return `<span class="pdf-match-row"><span>${formatTextHtml(row[0])}</span><span>${formatTextHtml(row[1])}</span></span>`;
       }).join("\n").replace(/<\/span>\n(?=<span class="pdf-match-row">)/g, "</span>");
     }
@@ -1599,9 +1606,9 @@
     function renderQuestions() {
       let previousTopic;
       let previousSection;
-      const useDscPdfLayout = [
+      const useZoologyLayout = exam?.title?.trim() === pgtZoologyTitle;
+      const useDscPdfLayout = useZoologyLayout || [
         "AP DSC SGT 2026 New Mock Test 1",
-        "AP DSC PGT Zoology 2018 - 30 December Shift 1",
         "AP DSC SGT 2025 - 19 June Shift 1",
         "AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)",
         "AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)",
@@ -1649,7 +1656,7 @@
         }).join("");
         const questionText = translatedQuestionText(question);
         const questionBody = useDscPdfLayout
-          ? `<span class="pdf-question-text">${formatDscPdfText(questionText, true)}</span>`
+          ? `<span class="pdf-question-text">${formatDscPdfText(questionText, true, useZoologyLayout)}</span>`
           : question.questionHtml && activeLanguage === "en"
             ? sanitizeQuestionHtml(question.questionHtml)
             : formatTextHtml(questionText);
@@ -1827,12 +1834,19 @@
         ? "DSC Mathematics School Assistants"
         : examType);
       examDurationMinutes = Math.max(1, Number(data.duration) || 60);
+      const zoologyMarks = data.title?.trim() === pgtZoologyTitle
+        ? Number(data.syllabus?.totalMarks ?? data.total_marks)
+        : NaN;
+      const marksLabel = Number.isFinite(zoologyMarks) && zoologyMarks > 0 ? `Total Marks: ${zoologyMarks}` : "";
+      el("examMarksPill").textContent = marksLabel;
+      el("examMarksPill").hidden = !marksLabel;
       el("examMeta").textContent = [
         examTypeLabel,
         data.mock ? `Mock ${data.mock}` : "",
         data.shift || "",
         `Duration: ${examDurationMinutes} mins`,
         `Questions: ${questions.length}`,
+        marksLabel,
       ].filter(Boolean).join(" | ");
       remainingSeconds = examDurationMinutes * 60;
       el("timer").textContent = formatTime(remainingSeconds);
