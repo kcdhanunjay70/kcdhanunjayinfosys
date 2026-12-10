@@ -377,6 +377,29 @@
       background: #bae6fd;
       font-weight: 900;
     }
+    .booklet-b-matching {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.35rem 0.75rem;
+      margin: 0.5rem 0;
+      white-space: normal;
+    }
+    .booklet-b-matching > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .booklet-b-matching > span:nth-child(-n+2) {
+      font-weight: 700;
+    }
+    .booklet-b-diagram {
+      max-width: 100%;
+      overflow-x: auto;
+      font-family: monospace;
+      white-space: pre;
+    }
+    .options.booklet-b-options {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .option-text {
       min-width: 0;
       line-height: 1.35;
@@ -1505,6 +1528,31 @@
       }).join("\n").replace(/<\/span>\n(?=<span class="pdf-match-row">)/g, "</span>");
     }
 
+    const bookletBLayoutQuestions = new Set([63, 64, 65, 79, 81, 110, 116, 118, 127, 130, 133, 140, 160, 169, 173, 181, 184, 188]);
+
+    function formatBookletBQuestion(value) {
+      const lines = String(value).split(/\r?\n/);
+      const firstRow = lines.findIndex((line) => line.includes("|"));
+      if (firstRow !== -1) {
+        let endRow = firstRow;
+        while (endRow < lines.length && lines[endRow].includes("|")) endRow++;
+        const cells = lines.slice(firstRow, endRow).flatMap((line) =>
+          line.split(/\s*\|\s*/, 2).map((cell) => `<span>${formatTextHtml(cell.trim())}</span>`)
+        ).join("");
+        return [
+          formatTextHtml(lines.slice(0, firstRow).join("\n")),
+          `<div class="booklet-b-matching">${cells}</div>`,
+          formatTextHtml(lines.slice(endRow).join("\n")),
+        ].join("");
+      }
+      const diagramStart = lines.findIndex((line) => line.startsWith("┌"));
+      if (diagramStart !== -1) {
+        return formatTextHtml(lines.slice(0, diagramStart).join("\n").trimEnd())
+          + `<pre class="booklet-b-diagram">${escapeHtml(lines.slice(diagramStart).join("\n"))}</pre>`;
+      }
+      return lines.map(formatTextHtml).join("<br>");
+    }
+
     function languageOrder(question) {
       const keys = new Set([
         ...Object.keys(question.questionTranslations || {}),
@@ -1713,7 +1761,11 @@
           `;
         }).join("");
         const displayText = zoologyAnswerMatrix ? questionText.replace(/\nA B C D\s*$/, "") : questionText;
-        const questionBody = useDscPdfLayout
+        const useBookletBLayout = exam?.title?.trim() === "AP Police Constable 2025 - 01 June Mains Booklet B"
+          && bookletBLayoutQuestions.has(index + 1);
+        const questionBody = useBookletBLayout
+          ? formatBookletBQuestion(questionText)
+          : useDscPdfLayout
           ? `<div class="pdf-question-text">${useZoologyLayout ? formatZoologyQuestion(displayText, index + 1) : formatDscPdfText(questionText, true)}</div>`
           : question.questionHtml && activeLanguage === "en"
             ? sanitizeQuestionHtml(question.questionHtml)
@@ -1731,7 +1783,7 @@
             </div>
             ${renderImages(question.questionImages, `Question ${index + 1} image`)}
             ${zoologyAnswerMatrix ? `<div class="zoology-answer-grid zoology-answer-heading">${zoologyAnswerCells(["A", "B", "C", "D"])}</div>` : ""}
-            <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}">${options}</div>
+            <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${options}</div>
           </article>
         `;
       }).join("");
