@@ -514,8 +514,13 @@ const june18Shift2Overrides = new Map([
   ['39226614158', { awardAll: false, correctAnswers: ['B', 'C'] }],
 ]);
 
-function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, june18Shift2 = false) {
-  const officialKey = june18Shift2 ? june18Shift2Overrides.get(clean(b.sourceQuestionId)) : undefined;
+const constableBookletBTitle = 'AP Police Constable 2025 - 01 June Mains Booklet B';
+const constableBookletBOverrides = new Map([
+  ['AP-PC-2025-06-01-B-89', { awardAll: false, correctAnswers: ['B', 'D'] }],
+]);
+
+function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides) {
+  const officialKey = officialOverrides?.get(clean(b.sourceQuestionId));
   if (b.officialScoring !== undefined && (!officialKey ||
       b.officialScoring !== (officialKey.awardAll ? 'award_all' : 'accept_any_listed') ||
       JSON.stringify(b.officialCorrectAnswers) !== JSON.stringify(officialKey.correctAnswers))) {
@@ -629,7 +634,10 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
     )
   )
 );
-const june18Shift2 = clean(e.title) === june18Shift2Title;
+const examTitle = clean(e.title);
+const june18Shift2 = examTitle === june18Shift2Title;
+const officialOverrides = june18Shift2 ? june18Shift2Overrides
+  : examTitle === constableBookletBTitle ? constableBookletBOverrides : undefined;
 const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 December Shift 1' ||
   isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
@@ -640,7 +648,12 @@ const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
-  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,june18Shift2);
+  if (officialOverrides === constableBookletBOverrides &&
+      (clean(q.sourceQuestionId) === 'AP-PC-2025-06-01-B-89' || q.officialScoring !== undefined) &&
+      (index !== 88 || Number(q.questionNumber) !== 89 || clean(q.sourceQuestionId) !== 'AP-PC-2025-06-01-B-89')) {
+    throw Object.assign(new Error('The Booklet B official scoring rule applies only to question 89'), {status:400});
+  }
+  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,officialOverrides);
 
   for(const lang of ['te','hi']){
     const questionText=q.questionTranslations?.[lang] ?? q['question_'+lang];
@@ -654,7 +667,10 @@ const qs=items.map((q,index)=>{
       optionTexts.length===4 &&
       optionTexts.every(x=>typeof x==='string' && x.trim());
 
-    if((requiredBatchLanguages.includes(lang) || hasQuestion || hasOptions) &&
+    const requiresTranslation = officialOverrides === constableBookletBOverrides
+      ? examLanguages.includes(lang)
+      : requiredBatchLanguages.includes(lang);
+    if((requiresTranslation || hasQuestion || hasOptions) &&
       (!hasQuestion ||
        !hasOptions ||
        !normalized.questionTranslations?.[lang] ||
