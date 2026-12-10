@@ -738,6 +738,48 @@
       flex-wrap: wrap;
       justify-content: flex-end;
     }
+
+    /* Use the light palette before and during an attempt. */
+    body:is(.exam-before-start, .exam-focus) {
+      color-scheme: light;
+      color: #17283e;
+      background: #eef3fa;
+    }
+    :is(.exam-before-start, .exam-focus) :is(.topbar, .paper, .question-card) {
+      background: #fff;
+      border-color: #b9c9dc;
+      box-shadow: 0 3px 12px #15284112;
+    }
+    .exam-before-start :is(.exam-paper-header, .paper-head),
+    :is(.exam-before-start, .exam-focus) :is(.candidate-identity, .pill, .btn.secondary, .language-btn:not(.active), #groupOneDetails, .option) {
+      color: #17283e;
+      background: #f1f6fd;
+      border-color: #b0c3db;
+    }
+    :is(.exam-before-start, .exam-focus) :is(.brand span, .candidate-label, .candidate-identity strong, .subtext, .muted, .question-text, .source, .language-tag, .image-only-note, #groupOneDetails a) {
+      color: #294968;
+    }
+    :is(.exam-before-start, .exam-focus) .message {
+      color: #604300;
+      background: #fff7df;
+      border-color: #cba75f;
+    }
+    :is(.exam-before-start, .exam-focus) .message.ready {
+      color: #12482e;
+      background: #eaf8ef;
+      border-color: #83b99b;
+    }
+    .exam-before-start #groupOneDetails :is(th, td) { border-color: #cedaea; }
+    .exam-focus .option:hover:not(.selected) { background: #e3eefc; }
+    .exam-focus .option.selected {
+      color: #123d27;
+      background: #dbf4e5;
+      border-color: #4b916d;
+    }
+    :is(.exam-before-start, .exam-focus) :is(button, a):focus-visible {
+      outline: 2px solid #1857ad;
+      outline-offset: 2px;
+    }
 </style>
 <script defer src="/student-session.js"></script>
 <link rel="stylesheet" href="/whatsapp-enquiry.css">
@@ -1547,6 +1589,7 @@
       let previousSection;
       const useDscPdfLayout = [
         "AP DSC SGT 2025 - 19 June Shift 1",
+        "AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)",
         "AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)",
         "AP DSC SGT 2025 - 18 June Shift 1 (Telugu Medium)",
         "AP DSC SGT SP Telugu 2025 - 19 June Shift 2",
