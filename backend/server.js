@@ -608,6 +608,7 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
   )
 );
 const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
+  e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 18 June Shift 1 (Telugu Medium)' ||
   e.title === 'AP DSC SGT SP Telugu 2025 - 19 June Shift 2' ||
