@@ -301,7 +301,10 @@
     }
     .options.zoology-pdf-options { grid-template-columns: minmax(0, 1fr); }
     .zoology-pdf-table { border-collapse: collapse; white-space: normal; width: 100%; }
-    .zoology-pdf-table :is(th, td) { padding: 0.2rem 0.5rem; text-align: left; }
+    .zoology-pdf-table :is(th, td) { border: 1px solid currentColor; padding: 0.2rem 0.5rem; text-align: left; }
+    .zoology-pdf-table th { text-align: center; }
+    .zoology-answer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; }
+    .zoology-answer-heading { margin: 0 11px 0.25rem 49px; font-weight: 700; }
     .pdf-match-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1420,7 +1423,7 @@
       91: "Study the following and identify the correct combinations:\nS.No. Group Feature Example\nI Cyclostomata Without Jaws Lamprey\nII Pisces Branchial heart Caecilian\nIII Crocodilia Foramen ovale Crocodile\nIV Mammalia Corpus callosum Rabbit",
       105: "The following are the white blood cells found in human beings.\nA. Neutrophils\nB. Monocytes\nC. Lymphocytes\nD. Esinophils\nE. Basophils\nArrange them in ascending order based on their number per cu.mm.\nof blood.",
       108: "Ratio of black and white Guinea pigs formed when a pure black\n(dominant) Guinea pig and a pure white (recessive) Guinea pig are\ncrossed",
-      119: "Following are blood vessels of kidney in man\na. Renal vein b. Renal artery\nc. Peritubular net d. Afferent arteriole\ne. Efferent arteriole\nArrange them in correct sequence in order of blood flow",
+      119: "Following are blood vessels of kidney in man\na. Renal vein\nb. Renal artery\nc. Peritubular net\nd. Afferent arteriole\ne. Efferent arteriole\nArrange them in correct sequence in order of blood flow",
       128: "During muscle contraction.\nI. A – band remains same\nII. I – band elongates\nIII. H – zone may disappear\nIV. A – band shortens\nAmong the above, incorrect statements are"
     };
     const zoologySourceTables = {
@@ -1428,12 +1431,29 @@
       91: [["S.No.", "Group", "Feature", "Example"], ["I", "Cyclostomata", "Without Jaws", "Lamprey"], ["II", "Pisces", "Branchial heart", "Caecilian"], ["III", "Crocodilia", "Foramen ovale", "Crocodile"], ["IV", "Mammalia", "Corpus callosum", "Rabbit"]]
     };
 
+    function zoologyAnswerCells(cells) {
+      return cells.map(cell => `<span>${escapeHtml(cell)}</span>`).join("");
+    }
+
     function formatZoologyQuestion(value, number) {
       const stem = zoologySourceStems[number];
       const flatten = text => text.replace(/\s+/g, " ").trim();
       if (!stem || flatten(value) !== flatten(stem)) return formatDscPdfText(value, true, true);
       const table = zoologySourceTables[number];
-      if (!table) return formatDscPdfText(stem, true, true);
+      if (!table) {
+        const lines = stem.split("\n");
+        if (number === 105 || number === 119) {
+          const items = lines.slice(1, 6);
+          return formatDscPdfText([
+            lines[0], "", items.slice(0, 2).join(" | "),
+            items.slice(2, 4).join(" | "), items[4] + " | ", "", lines.slice(6).join(" "),
+          ].join("\n"), true, true);
+        }
+        if (number === 71 || number === 128) {
+          return formatDscPdfText([lines[0], "", ...lines.slice(1, -1), "", lines.at(-1)].join("\n"), true, true);
+        }
+        return formatDscPdfText(stem, true, true);
+      }
 
       const [headers, ...rows] = table;
       const heading = formatTextHtml(stem.split("\n")[0]);
@@ -1479,8 +1499,8 @@
         if (!row || row.length !== 2) return formatTextHtml(line);
         const numbered = row.some(part => label.test(part));
         const zoologyHeader = zoologyRows && row.every(part => /^List\s*[-–]?\s*[12]$/i.test(part.trim()));
-        const zoologyExtraRight = zoologyRows && !row[0].trim() && label.test(row[1]);
-        if (!zoologyHeader && !zoologyExtraRight && (!numbered || !row.every(part => part.trim()))) return formatTextHtml(line);
+        const zoologyUnpaired = zoologyRows && row.some(part => !part.trim()) && numbered;
+        if (!zoologyHeader && !zoologyUnpaired && (!numbered || !row.every(part => part.trim()))) return formatTextHtml(line);
         return `<span class="pdf-match-row"><span>${formatTextHtml(row[0])}</span><span>${formatTextHtml(row[1])}</span></span>`;
       }).join("\n").replace(/<\/span>\n(?=<span class="pdf-match-row">)/g, "</span>");
     }
@@ -1671,11 +1691,17 @@
         ].join("");
         previousTopic = topic;
         previousSection = section;
+        const questionText = translatedQuestionText(question);
+        const zoologyAnswerMatrix = useZoologyLayout && /(?:^|\n)A B C D\s*$/.test(questionText)
+          && question.options.length === 4
+          && question.options.every(option => /^(?:[IVX]+\s+){3}[IVX]+$/i.test(option.trim()));
         const options = question.optionLabels.map((label, optionIndex) => {
           const text = translatedOptionText(question, optionIndex);
           const optionImages = Array.isArray(question.optionImages[optionIndex]) ? question.optionImages[optionIndex] : [];
           const optionBody = [
-            text ? (useDscPdfLayout ? formatDscPdfText(text) : formatTextHtml(text)) : "",
+            zoologyAnswerMatrix && /^(?:[IVX]+\s+){3}[IVX]+$/i.test(text.trim())
+              ? `<span class="zoology-answer-grid">${zoologyAnswerCells(text.trim().split(/\s+/))}</span>`
+              : text ? (useDscPdfLayout ? formatDscPdfText(text) : formatTextHtml(text)) : "",
             !text && optionImages.length ? `<span class="image-only-note">Image option</span>` : "",
             renderImages(optionImages, `Option ${label} image`),
           ].filter(Boolean).join("");
@@ -1686,9 +1712,9 @@
             </button>
           `;
         }).join("");
-        const questionText = translatedQuestionText(question);
+        const displayText = zoologyAnswerMatrix ? questionText.replace(/\nA B C D\s*$/, "") : questionText;
         const questionBody = useDscPdfLayout
-          ? `<div class="pdf-question-text">${useZoologyLayout ? formatZoologyQuestion(questionText, index + 1) : formatDscPdfText(questionText, true)}</div>`
+          ? `<div class="pdf-question-text">${useZoologyLayout ? formatZoologyQuestion(displayText, index + 1) : formatDscPdfText(questionText, true)}</div>`
           : question.questionHtml && activeLanguage === "en"
             ? sanitizeQuestionHtml(question.questionHtml)
             : formatTextHtml(questionText);
@@ -1704,6 +1730,7 @@
               </div>
             </div>
             ${renderImages(question.questionImages, `Question ${index + 1} image`)}
+            ${zoologyAnswerMatrix ? `<div class="zoology-answer-grid zoology-answer-heading">${zoologyAnswerCells(["A", "B", "C", "D"])}</div>` : ""}
             <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}">${options}</div>
           </article>
         `;
