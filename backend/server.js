@@ -18,7 +18,7 @@ import compression from 'compression';
 import nodemailer from 'nodemailer';
 import {buildResultEmail} from './result-notifications.js';
 import {registerPasswordRecovery} from './password-recovery.js';
-import {buildExamReview,getOwnedExamReview} from './exam-review.js';
+import {buildExamReview,getOwnedExamReview,questionOutcome} from './exam-review.js';
 import {addTeluguAnswerFeedback, addTrilingualAnswerFeedback} from './telugu-answer-feedback.js';
 import {buildSoftwareInterviewMocks} from './software-interview-mocks.js';
 import {buildSoftwareInterviewFreePapers} from './software-interview-free-papers.js';
@@ -508,7 +508,19 @@ function normalizeHeadingTranslations(value) {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
-function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false) {
+const june18Shift2Title = 'AP DSC SGT 2025 - 18 June Shift 2 (Telugu Medium)';
+const june18Shift2Overrides = new Map([
+  ['39226614034', { awardAll: true, correctAnswers: ['A', 'B', 'C', 'D'] }],
+  ['39226614158', { awardAll: false, correctAnswers: ['B', 'C'] }],
+]);
+
+function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, june18Shift2 = false) {
+  const officialKey = june18Shift2 ? june18Shift2Overrides.get(clean(b.sourceQuestionId)) : undefined;
+  if (b.officialScoring !== undefined && (!officialKey ||
+      b.officialScoring !== (officialKey.awardAll ? 'award_all' : 'accept_any_listed') ||
+      JSON.stringify(b.officialCorrectAnswers) !== JSON.stringify(officialKey.correctAnswers))) {
+    throw Object.assign(new Error('Question does not match the official scoring rule for this paper'), { status: 400 });
+  }
   const opts = Array.isArray(b.options)
     ? b.options
     : [b.option_a, b.option_b, b.option_c, b.option_d];
@@ -548,7 +560,7 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
     !clean(b.question) ||
     options.length !== 4 ||
     options.some((x, i) => !x && !optionImages[i].length) ||
-    !answer
+    (!answer && !officialKey)
   ) {
     throw Object.assign(
       new Error('Each question needs question, four options (text or images), and correct_answer A/B/C/D'),
@@ -595,7 +607,8 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
     options,
     questionTranslations: Object.fromEntries(['en','te','hi'].filter(k => typeof (b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k])) === 'string' && (b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k])).trim()).map(k => [k, clean(b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k]))])),
     optionTranslations: Object.fromEntries(['en','te','hi'].map(k => [k, b.optionTranslations?.[k] ?? (k === 'en' ? options : ['a','b','c','d'].map(letter => b['option_' + letter + '_' + k]))]).filter(([k,v]) => Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'string' && x.trim())).map(([k,v]) => [k, v.map(clean)])),
-    correct_answer: answer,
+    correct_answer: officialKey ? null : answer,
+    ...(officialKey && { officialKey, sourceQuestionId: clean(b.sourceQuestionId) }),
     explanation: typeof b.explanation === 'string' ? b.explanation.trim() : '',
     ...(typeof (b.explanationTe ?? b.explanation_te) === 'string' &&
       clean(b.explanationTe ?? b.explanation_te) && {explanationTe: clean(b.explanationTe ?? b.explanation_te)}),
@@ -616,7 +629,8 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
     )
   )
 );
-const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
+const june18Shift2 = clean(e.title) === june18Shift2Title;
+const halfMark=june18Shift2 || isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 18 June Shift 1 (Telugu Medium)' ||
@@ -625,7 +639,7 @@ const halfMark=isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
-  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks);
+  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,june18Shift2);
 
   for(const lang of ['te','hi']){
     const questionText=q.questionTranslations?.[lang] ?? q['question_'+lang];
@@ -682,6 +696,7 @@ try{
         const stored = byQuestion.get(q.question);
         if (!stored || JSON.stringify(stored.options) !== JSON.stringify(q.options) ||
             stored.correct_answer !== q.correct_answer || Number(stored.marks || 1) !== q.marks ||
+            JSON.stringify(stored.officialKey) !== JSON.stringify(q.officialKey) ||
             clean(stored.sectionHeading) !== clean(q.sectionHeading)) {
           throw Object.assign(new Error('Translation update cannot change the English questions, answers, marks, or sections'), {status:409});
         }
@@ -937,7 +952,8 @@ function examSyllabus(exam,questions,scoring){
     row.marks+=marks;
     if(scoring){
       const answer=scoring.answers[q.id];
-      const awarded=/^[A-D]$/.test(answer||'') ? (answer===q.correct_answer ? marks : -scoring.wrongAnswerPenalty) : 0;
+      const outcome=questionOutcome(q,answer);
+      const awarded=outcome.status==='correct' ? marks : outcome.status==='wrong' ? -scoring.wrongAnswerPenalty : 0;
       row.score=(row.score ?? 0)+awarded;
     }
   }
@@ -1144,16 +1160,14 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   let answered = 0;
 
   for (const q of qs) {
-  if (/^[A-D]$/.test(answers[q.id] || '')) {
-    answered++;
-
-    if (answers[q.id] === q.correct_answer) {
+    const outcome = questionOutcome(q, answers[q.id]);
+    if (outcome.selected !== null) answered++;
+    if (outcome.status === 'correct') {
       correctMarks += Number(q.marks) > 0 ? Number(q.marks) : 1;
-    } else {
+    } else if (outcome.status === 'wrong') {
       wrong++;
     }
   }
-}
 
 const score = wrongAnswerPenalty ? Number((correctMarks - wrong * wrongAnswerPenalty).toFixed(2)) : correctMarks;
 const maximumMarks = qs.reduce(

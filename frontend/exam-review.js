@@ -33,13 +33,15 @@ function renderQuestion(row) {
         node('p', row.questionTranslations[lang] || row.question, 'review-text')
     );
     addImages(card, row.questionImages, `Question ${row.number}`);
+    const correctAnswers = row.correctAnswers || (row.correctAnswer ? [row.correctAnswer] : []);
     const choices = node('ul', '', 'review-options');
     labels.forEach((label, index) => {
         const markers = [];
         if (label === row.selected) markers.push('Your answer');
-        if (label === row.correctAnswer) markers.push('Correct answer');
+        const isCorrect = !row.awardAll && correctAnswers.includes(label);
+        if (isCorrect) markers.push('Correct answer');
         const option = node('li', '', 'review-option');
-        option.dataset.correct = String(label === row.correctAnswer);
+        option.dataset.correct = String(isCorrect);
         option.dataset.selected = String(label === row.selected);
         option.append(node('strong', `${label}${markers.length ? ' · ' + markers.join(' · ') : ''}`));
         const content = row.optionTranslations[lang]?.[index] || row.options[index];
@@ -49,7 +51,8 @@ function renderQuestion(row) {
     });
     card.append(choices);
     if (row.selected === null) card.append(node('p', 'You skipped this question.'));
-    if (!row.correctAnswer) card.append(node('p', 'The answer key is unavailable for this question.'));
+    if (row.awardAll) card.append(node('p', 'Dropped in the final key. Everyone receives full credit.'));
+    if (!correctAnswers.length) card.append(node('p', 'The answer key is unavailable for this question.'));
     if (row.status === 'wrong' && row.correctAnswer) {
         const index = labels.indexOf(row.correctAnswer);
         const answer = row.optionTranslations.te?.[index] || row.options[index];

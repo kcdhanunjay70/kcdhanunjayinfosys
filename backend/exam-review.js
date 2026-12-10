@@ -13,12 +13,20 @@ const imagePaths = values => Array.isArray(values) ? values.filter(value =>
   !value.includes('..')
 ) : [];
 
+export function questionOutcome(question, answer) {
+  const selected = labels.includes(answer) ? answer : null;
+  const correctAnswers = question.officialKey?.correctAnswers ??
+    (labels.includes(question.correct_answer) ? [question.correct_answer] : []);
+  const awardAll = question.officialKey?.awardAll === true;
+  const status = awardAll ? 'correct'
+    : selected === null ? 'skipped' : correctAnswers.includes(selected) ? 'correct' : 'wrong';
+  return { selected, correctAnswers, status, awardAll };
+}
+
 export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
   const counts = { correct: 0, wrong: 0, skipped: 0 };
   const rows = questions.map((q, index) => {
-    const selected = labels.includes(answers?.[q.id]) ? answers[q.id] : null;
-    const correctAnswer = text(q.correct_answer);
-    const status = selected === null ? 'skipped' : selected === correctAnswer ? 'correct' : 'wrong';
+    const { selected, correctAnswers, status, awardAll } = questionOutcome(q, answers?.[q.id]);
     const marks = Number(q.marks) > 0 ? Number(q.marks) : 1;
     counts[status]++;
     return {
@@ -30,7 +38,8 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
       questionImages: imagePaths(q.questionImages),
       optionImages: labels.map((_, i) => imagePaths(q.optionImages?.[i])),
       selected,
-      correctAnswer: labels.includes(correctAnswer) ? correctAnswer : null,
+      correctAnswer: correctAnswers.length === 1 ? correctAnswers[0] : null,
+      ...(q.officialKey && { correctAnswers, awardAll }),
       status,
       marks,
       awarded: status === 'correct' ? marks : status === 'wrong' && wrongAnswerPenalty
