@@ -377,6 +377,46 @@
       background: #bae6fd;
       font-weight: 900;
     }
+    .prelims-a-circuit {
+      width: 100%;
+      margin: 16px 0;
+      text-align: center;
+    }
+
+    .prelims-a-circuit img {
+      display: block;
+      width: 100%;
+      max-width: 650px;
+      height: auto;
+      margin: 0 auto;
+      background: white;
+      border-radius: 6px;
+    }
+
+    .prelims-a-match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(128,128,128,.2);
+      align-items: start;
+    }
+
+    .prelims-a-match-row > span,
+    .prelims-a-line {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 480px) {
+      .prelims-a-match-row {
+        gap: 8px;
+        font-size: 0.95em;
+      }
+    }
+
     .booklet-b-matching {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1546,6 +1586,25 @@
       }).join("\n").replace(/<\/span>\n(?=<span class="pdf-match-row">)/g, "</span>");
     }
 
+    function formatPrelimsSetAQuestion(value) {
+      const lines = String(value).split(/\r?\n/);
+
+      return lines.map(line => {
+        const cells = line.split(/\s*\|\s*/);
+
+        if (cells.length === 2 && cells.every(c => c.trim())) {
+          return '<div class="prelims-a-match-row">' +
+            cells.map(c => '<span>' +
+              formatTextHtml(c.trim()) +
+              '</span>').join('') + '</div>';
+        }
+
+        return '<div class="prelims-a-line">' +
+          (formatTextHtml(line) || '&nbsp;') +
+          '</div>';
+      }).join('');
+    }
+
     const bookletBLayoutQuestions = new Set([63, 64, 65, 79, 81, 110, 116, 118, 119, 120, 127, 130, 133, 140, 160, 168, 169, 173, 181, 184, 188]);
 
     function formatBookletBQuestion(value, questionNumber) {
@@ -1781,7 +1840,12 @@
         const displayText = zoologyAnswerMatrix ? questionText.replace(/\nA B C D\s*$/, "") : questionText;
         const useBookletBLayout = exam?.title?.trim() === "AP Police Constable 2025 - 01 June Mains Booklet B"
           && bookletBLayoutQuestions.has(index + 1);
-        const questionBody = useBookletBLayout
+        const usePrelimsSetALayout =
+          exam?.title?.trim() === "AP Police Constable 2023 - Prelims Set A";
+
+        const questionBody = usePrelimsSetALayout
+          ? formatPrelimsSetAQuestion(questionText)
+          : useBookletBLayout
           ? formatBookletBQuestion(questionText, index + 1)
           : useDscPdfLayout
           ? `<div class="pdf-question-text">${useZoologyLayout ? formatZoologyQuestion(displayText, index + 1) : formatDscPdfText(questionText, true)}</div>`
@@ -1799,7 +1863,7 @@
                 ${question.sourcePdf ? `<div class="source">${escapeHtml(question.sourcePdf)}</div>` : ""}
               </div>
             </div>
-            ${renderImages(question.questionImages, `Question ${index + 1} image`)}
+            ${usePrelimsSetALayout && index + 1 === 82 ? `<div class="prelims-a-circuit"><img src="/assets/constable-2023/q82.png" alt="Question 82 circuit diagram"></div>` : renderImages(question.questionImages, `Question ${index + 1} image`)}
             ${zoologyAnswerMatrix ? `<div class="zoology-answer-grid zoology-answer-heading">${zoologyAnswerCells(["A", "B", "C", "D"])}</div>` : ""}
             <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${options}</div>
           </article>
