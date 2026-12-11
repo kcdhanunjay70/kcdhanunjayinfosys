@@ -391,6 +391,24 @@
     .booklet-b-matching > span:nth-child(-n+2) {
       font-weight: 700;
     }
+    .booklet-b-matching.booklet-b-chronology > span {
+      font-weight: inherit;
+    }
+
+    @media (max-width: 480px) {
+      .booklet-b-matching {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        font-size: 0.95em;
+      }
+
+      .booklet-b-matching > span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+      }
+    }
+
     .booklet-b-diagram {
       max-width: 100%;
       overflow-x: auto;
@@ -1528,9 +1546,9 @@
       }).join("\n").replace(/<\/span>\n(?=<span class="pdf-match-row">)/g, "</span>");
     }
 
-    const bookletBLayoutQuestions = new Set([63, 64, 65, 79, 81, 110, 116, 118, 127, 130, 133, 140, 160, 169, 173, 181, 184, 188]);
+    const bookletBLayoutQuestions = new Set([63, 64, 65, 79, 81, 110, 116, 118, 119, 120, 127, 130, 133, 140, 160, 168, 169, 173, 181, 184, 188]);
 
-    function formatBookletBQuestion(value) {
+    function formatBookletBQuestion(value, questionNumber) {
       const lines = String(value).split(/\r?\n/);
       const firstRow = lines.findIndex((line) => line.includes("|"));
       if (firstRow !== -1) {
@@ -1541,7 +1559,7 @@
         ).join("");
         return [
           formatTextHtml(lines.slice(0, firstRow).join("\n")),
-          `<div class="booklet-b-matching">${cells}</div>`,
+          `<div class="booklet-b-matching${questionNumber === 119 ? " booklet-b-chronology" : ""}">${cells}</div>`,
           formatTextHtml(lines.slice(endRow).join("\n")),
         ].join("");
       }
@@ -1764,7 +1782,7 @@
         const useBookletBLayout = exam?.title?.trim() === "AP Police Constable 2025 - 01 June Mains Booklet B"
           && bookletBLayoutQuestions.has(index + 1);
         const questionBody = useBookletBLayout
-          ? formatBookletBQuestion(questionText)
+          ? formatBookletBQuestion(questionText, index + 1)
           : useDscPdfLayout
           ? `<div class="pdf-question-text">${useZoologyLayout ? formatZoologyQuestion(displayText, index + 1) : formatDscPdfText(questionText, true)}</div>`
           : question.questionHtml && activeLanguage === "en"
