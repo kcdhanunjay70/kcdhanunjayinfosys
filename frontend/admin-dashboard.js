@@ -820,5 +820,59 @@ async function init() {
     await loadSection(loadAlerts, "Cheating alerts");
     await loadSection(loadCompletions, "Exam completions");
 }
+const examFormatSelect = document.getElementById("newExamFormat");
+const jeeConfigPanel = document.getElementById("jeeExamConfig");
 
+const examSubjectField = document.getElementById("subject");
+const examDurationField = document.getElementById("duration");
+const examMarksField = document.getElementById("total_marks");
+
+let standardExamValues = null;
+
+function updateExamFormatConfiguration() {
+    const isJee = examFormatSelect.value === "jee main";
+
+    if (isJee) {
+        if (!standardExamValues) {
+            standardExamValues = {
+                subject: examSubjectField.value,
+                duration: examDurationField.value,
+                marks: examMarksField.value
+            };
+        }
+
+        examSubjectField.value = "JEE Main";
+        examDurationField.value = "180";
+        examMarksField.value = "300";
+
+        examSubjectField.readOnly = true;
+        examDurationField.readOnly = true;
+        examMarksField.readOnly = true;
+
+        examMarksField.placeholder = "Maximum Marks";
+
+    } else {
+        if (standardExamValues) {
+            examSubjectField.value = standardExamValues.subject;
+            examDurationField.value = standardExamValues.duration;
+            examMarksField.value = standardExamValues.marks;
+            standardExamValues = null;
+        }
+
+        examSubjectField.readOnly = false;
+        examDurationField.readOnly = false;
+        examMarksField.readOnly = false;
+
+        examMarksField.placeholder = "Questions / Total Marks";
+    }
+
+    jeeConfigPanel.hidden = !isJee;
+}
+
+examFormatSelect.addEventListener(
+    "change",
+    updateExamFormatConfiguration
+);
+
+updateExamFormatConfiguration();
 init();
