@@ -1298,7 +1298,7 @@ const maximumMarks = qs.reduce(
   });
 }));
 
-app.get('/api/results/admin/history',auth,admin,asyncRoute(async(req,res)=>{const rows=await c('results').find({},{projection:{review:0}}).sort({created_at:-1}).limit(100).toArray();const examIds=[...new Set(rows.map(r=>r.exam_id).filter(Boolean))];const scores=examIds.length?await c('results').find({exam_id:{$in:examIds}},{projection:{exam_id:1,score:1}}).toArray():[];const byExam=new Map();for(const r of scores){if(!byExam.has(r.exam_id))byExam.set(r.exam_id,[]);byExam.get(r.exam_id).push(Number(r.score)||0);}res.json({results:rows.map(r=>({studentId:r.studentId,exam:r.exam,score:r.score,percentage:r.percentage,rank:1+(byExam.get(r.exam_id)||[]).filter(score=>score>Number(r.score||0)).length,completedAt:r.created_at}))});}));
+app.get('/api/results/admin/history',auth,admin,asyncRoute(async(req,res)=>{const rows=await c('results').find({},{projection:{review:0}}).sort({created_at:-1}).limit(100).toArray();const examIds=[...new Set(rows.map(r=>r.exam_id).filter(Boolean))];const scores=examIds.length?await c('results').find({exam_id:{$in:examIds}},{projection:{exam_id:1,score:1}}).toArray():[];const byExam=new Map();for(const r of scores){if(!byExam.has(r.exam_id))byExam.set(r.exam_id,[]);byExam.get(r.exam_id).push(Number(r.score)||0);}res.json({results:rows.map(r=>({id:r.id,reviewAvailable:r.reviewAvailable===true,studentId:r.studentId,exam:r.exam,score:r.score,percentage:r.percentage,rank:1+(byExam.get(r.exam_id)||[]).filter(score=>score>Number(r.score||0)).length,completedAt:r.created_at}))});}));
 // Student-owned result history. Never trust a student ID supplied by the browser.
 app.get('/api/results/my-history',auth,asyncRoute(async(req,res)=>{
   if(req.user.role!=='student')return err(res,403,'Student access required');
@@ -1315,12 +1315,49 @@ app.get('/api/results/my-history',auth,asyncRoute(async(req,res)=>{
 }));
 app.get('/api/results/:id/review',auth,asyncRoute(async(req,res)=>{
   res.set('Cache-Control','no-store');
-  if(req.user.role!=='student')return err(res,403,'Student access required');
-  const result=await getOwnedExamReview(c('results'),req.params.id,uid(req.user));
-  if(!result)return err(res,404,'Result not found');
-  if(!result.review)return err(res,404,'Question review is unavailable for this attempt.');
+
+  const role = req.user.role;
+
+  if(role !== 'student' && role !== 'admin'){
+    return err(res,403,'Student or admin access required');
+  }
+
+  const result = role === 'admin'
+    ? await c('results').findOne(
+        {id:req.params.id},
+        {
+          projection:{
+            _id:0,
+            exam:1,
+            score:1,
+            total:1,
+            percentage:1,
+            created_at:1,
+            review:1
+          }
+        }
+      )
+    : await getOwnedExamReview(
+        c('results'),
+        req.params.id,
+        uid(req.user)
+      );
+
+  if(!result){
+    return err(res,404,'Result not found');
+  }
+
+  if(!result.review){
+    return err(res,404,'Question review is unavailable for this attempt.');
+  }
+
   addTrilingualAnswerFeedback(result.review);
-  res.json({success:true,result});
+
+  res.json({
+    success:true,
+    viewerRole:role,
+    result
+  });
 }));
 const fee=()=>{const n=Number(process.env.EXAM_FEE_INR||10);return Number.isFinite(n)&&n>=0?n:10;};
 const rrbPaymentTypes=new Set(['rrb ntpc cbt-1','rrb ntpc cbt-2']);

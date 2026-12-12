@@ -95,7 +95,14 @@ function showLogin() {
 async function loadReview() {
     const id = new URLSearchParams(location.search).get('id');
     if (!id) throw new Error('Open an exam review from My Results.');
-    const token = localStorage.getItem('token');
+    const adminMode = new URLSearchParams(location.search)
+    .get('mode') === 'admin';
+
+    const token = adminMode
+    ? localStorage.getItem('adminToken') ||
+      localStorage.getItem('token')
+    : localStorage.getItem('token') ||
+      localStorage.getItem('studentToken');
     if (!token) return showLogin();
     const response = await fetch(`/api/results/${encodeURIComponent(id)}/review`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -105,6 +112,12 @@ async function loadReview() {
     const data = await response.json();
     if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load this review.');
     const { result } = data;
+    const backLink = document.querySelector('.topbar .nav-link');
+
+    if (backLink && data.viewerRole === 'admin') {
+    backLink.href = '/admin-results.html';
+    backLink.textContent = 'Back to Admin Results';
+    }
     const { counts, rows } = result.review;
     const available = Object.entries(languageLabels).filter(([lang]) => lang === 'en' ||
         rows.some(row => row.questionTranslations[lang] || row.optionTranslations[lang] || row.explanationTranslations?.[lang]));
@@ -119,7 +132,12 @@ async function loadReview() {
             ? visible.map(renderQuestion)
             : [node('p', 'No questions match this filter.')]));
     }
-    if (new URLSearchParams(location.search).get('filter') === 'wrong') filter.value = 'wrong';
+    const requestedFilter = new URLSearchParams(location.search)
+    .get('filter');
+
+if (['all', 'correct', 'wrong', 'skipped'].includes(requestedFilter)) {
+    filter.value = requestedFilter;
+}
     filter.addEventListener('change', render);
     language.addEventListener('change', render);
     render();
