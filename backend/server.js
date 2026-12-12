@@ -519,6 +519,12 @@ const constableBookletBOverrides = new Map([
   ['AP-PC-2025-06-01-B-89', { awardAll: false, correctAnswers: ['B', 'D'] }],
 ]);
 
+const jeeApril3Shift2Title = 'JEE Main 2025 - 3 April Shift 2 (Domestic)';
+const jeeApril3Shift2QuestionId = '34757797';
+const jeeApril3Shift2Overrides = new Map([
+  [jeeApril3Shift2QuestionId, { awardAll: false, correctAnswers: ['38', '-38'] }],
+]);
+
 function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides) {
   const officialKey = officialOverrides?.get(clean(b.sourceQuestionId));
   if (b.officialScoring !== undefined && (!officialKey ||
@@ -636,7 +642,8 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
 const examTitle = clean(e.title);
 const june18Shift2 = examTitle === june18Shift2Title;
 const officialOverrides = june18Shift2 ? june18Shift2Overrides
-  : examTitle === constableBookletBTitle ? constableBookletBOverrides : undefined;
+  : examTitle === constableBookletBTitle ? constableBookletBOverrides
+  : examTitle === jeeApril3Shift2Title && e.type === 'jee main' ? jeeApril3Shift2Overrides : undefined;
 const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 December Shift 1' ||
   isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
@@ -647,6 +654,11 @@ const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
+  if (officialOverrides === jeeApril3Shift2Overrides &&
+      (index === 21 || clean(q.sourceQuestionId) === jeeApril3Shift2QuestionId || q.officialScoring !== undefined) &&
+      (index !== 21 || Number(q.questionNumber) !== 22 || clean(q.sourceQuestionId) !== jeeApril3Shift2QuestionId || q.question_type !== 'NUMERICAL')) {
+    throw Object.assign(new Error('The 3 April Shift 2 official rule requires numerical question 22 with NTA ID 34757797'), {status:400});
+  }
   if (officialOverrides === constableBookletBOverrides &&
       (clean(q.sourceQuestionId) === 'AP-PC-2025-06-01-B-89' || q.officialScoring !== undefined) &&
       (index !== 88 || Number(q.questionNumber) !== 89 || clean(q.sourceQuestionId) !== 'AP-PC-2025-06-01-B-89')) {
