@@ -18,7 +18,7 @@ import compression from 'compression';
 import nodemailer from 'nodemailer';
 import {buildResultEmail} from './result-notifications.js';
 import {registerPasswordRecovery} from './password-recovery.js';
-import {buildExamReview,getOwnedExamReview,questionOutcome} from './exam-review.js';
+import {buildExamReview,getOwnedExamReview,questionOutcome,normalizeExamAnswer} from './exam-review.js';
 import {addTeluguAnswerFeedback, addTrilingualAnswerFeedback} from './telugu-answer-feedback.js';
 import {buildSoftwareInterviewMocks} from './software-interview-mocks.js';
 import {buildSoftwareInterviewFreePapers} from './software-interview-free-papers.js';
@@ -526,17 +526,16 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
       JSON.stringify(b.officialCorrectAnswers) !== JSON.stringify(officialKey.correctAnswers))) {
     throw Object.assign(new Error('Question does not match the official scoring rule for this paper'), { status: 400 });
   }
-  const opts = Array.isArray(b.options)
+  const numerical = b.question_type === 'NUMERICAL';
+  const opts = numerical ? [] : Array.isArray(b.options)
     ? b.options
     : [b.option_a, b.option_b, b.option_c, b.option_d];
 
   const options = opts.map(clean);
 
-  const raw = clean(
-    b.correct_answer || b.answer || b.correctAnswer
-  ).toUpperCase();
+  const raw = clean(numerical ? (b.correct_answer ?? b.answer ?? b.correctAnswer) : (b.correct_answer || b.answer || b.correctAnswer)).toUpperCase();
 
-  const answer = /^[A-D]$/.test(raw)
+  const answer = numerical ? normalizeExamAnswer({question_type:'NUMERICAL'}, raw) : /^[A-D]$/.test(raw)
     ? raw
     : /^[0-3]$/.test(raw) ? 'ABCD'[Number(raw)] : '';
 
@@ -563,12 +562,11 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
 
   if (
     !clean(b.question) ||
-    options.length !== 4 ||
-    options.some((x, i) => !x && !optionImages[i].length) ||
+    (!numerical && (options.length !== 4 || options.some((x, i) => !x && !optionImages[i].length))) ||
     (!answer && !officialKey)
   ) {
     throw Object.assign(
-      new Error('Each question needs question, four options (text or images), and correct_answer A/B/C/D'),
+      new Error('Each question needs text and a valid answer: four options with A/B/C/D, or NUMERICAL with an integer'),
       { status: 400 }
     );
   }
@@ -610,6 +608,7 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
     topicHeadingTranslations: normalizeHeadingTranslations(b.topicHeadingTranslations),
     sectionHeadingTranslations: normalizeHeadingTranslations(b.sectionHeadingTranslations),
     options,
+    ...(numerical && {question_type:'NUMERICAL'}),
     questionTranslations: Object.fromEntries(['en','te','hi'].filter(k => typeof (b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k])) === 'string' && (b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k])).trim()).map(k => [k, clean(b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k]))])),
     optionTranslations: Object.fromEntries(['en','te','hi'].map(k => [k, b.optionTranslations?.[k] ?? (k === 'en' ? options : ['a','b','c','d'].map(letter => b['option_' + letter + '_' + k]))]).filter(([k,v]) => Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'string' && x.trim())).map(([k,v]) => [k, v.map(clean)])),
     correct_answer: officialKey ? null : answer,
@@ -653,7 +652,9 @@ const qs=items.map((q,index)=>{
       (index !== 88 || Number(q.questionNumber) !== 89 || clean(q.sourceQuestionId) !== 'AP-PC-2025-06-01-B-89')) {
     throw Object.assign(new Error('The Booklet B official scoring rule applies only to question 89'), {status:400});
   }
+  if(q.question_type === 'NUMERICAL' && e.type !== 'jee main') throw Object.assign(new Error('Numerical questions require exam type jee main'),{status:400});
   const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,officialOverrides);
+  if(e.type === 'jee main' && normalized.marks !== 4) throw Object.assign(new Error('JEE Main questions require marks: 4'),{status:400});
 
   for(const lang of ['te','hi']){
     const questionText=q.questionTranslations?.[lang] ?? q['question_'+lang];
@@ -671,14 +672,11 @@ const qs=items.map((q,index)=>{
       ? examLanguages.includes(lang)
       : requiredBatchLanguages.includes(lang);
     if((requiresTranslation || hasQuestion || hasOptions) &&
-      (!hasQuestion ||
-       !hasOptions ||
-       !normalized.questionTranslations?.[lang] ||
+      (!hasQuestion || !normalized.questionTranslations?.[lang] ||
+       (normalized.question_type !== 'NUMERICAL' && (!hasOptions ||
        !Array.isArray(normalized.optionTranslations?.[lang]) ||
        normalized.optionTranslations[lang].length!==4 ||
-       normalized.optionTranslations[lang].some(x=>
-         typeof x!=='string' || !x.trim()
-       ))){
+       normalized.optionTranslations[lang].some(x=>typeof x!=='string' || !x.trim()))))){
       throw Object.assign(
         new Error('Question '+(index+1)+': '+lang+' translations incomplete'),
         {status:400}
@@ -712,7 +710,7 @@ try{
       const operations = qs.map(q=>{
         const stored = byQuestion.get(q.question);
         if (!stored || JSON.stringify(stored.options) !== JSON.stringify(q.options) ||
-            stored.correct_answer !== q.correct_answer || Number(stored.marks || 1) !== q.marks ||
+            (stored.question_type || 'MCQ') !== (q.question_type || 'MCQ') || stored.correct_answer !== q.correct_answer || Number(stored.marks || 1) !== q.marks ||
             JSON.stringify(stored.officialKey) !== JSON.stringify(q.officialKey) ||
             clean(stored.sectionHeading) !== clean(q.sectionHeading)) {
           throw Object.assign(new Error('Translation update cannot change the English questions, answers, marks, or sections'), {status:409});
@@ -1056,7 +1054,7 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
     : {track:interview.track,task:interview.task,oral:interview.oral,
       workedExamples:interviewWorkedExamples(interview.task[0])}}),
   questions: questions.map(({
-    id, question, options, questionTranslations, optionTranslations, questionImages, optionImages, topicHeading, sectionHeading, topicHeadingTranslations, sectionHeadingTranslations, marks
+    id, question, options, questionTranslations, optionTranslations, questionImages, optionImages, topicHeading, sectionHeading, topicHeadingTranslations, sectionHeadingTranslations, marks, question_type
   }) => ({
     id,
     question,
@@ -1070,7 +1068,8 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
     marks: marks || 1,
     questionTranslations: questionTranslations || {},
     optionTranslations: optionTranslations || {},
-    optionLabels: ['A', 'B', 'C', 'D'],
+    ...(question_type === 'NUMERICAL' && {question_type}),
+    optionLabels: question_type === 'NUMERICAL' ? [] : ['A', 'B', 'C', 'D'],
     ...(exam.id === LEGACY_FREE_EXAM_ID
       ? (ARE_TRANSLATIONS[question] || {})
       : {})
@@ -1119,9 +1118,9 @@ app.put('/api/exam/session/:id/answers',auth,asyncRoute(async(req,res)=>{
  if(!Number.isSafeInteger(revision)||revision<1)return err(res,400,'Valid answer revision required');
  const exam=await c('exams').findOne({id:s.exam_id});
  if(!exam)return err(res,404,'Exam not found');
- const paper=await readExamPaper(exam,s,{id:1});
- const validIds=new Set(paper.questions.map(q=>q.id));
- const answers={};for(const [k,v] of Object.entries(req.body.answers||{})){if(validIds.has(k)&&/^[A-D]$/.test(v))answers[k]=v;}
+ const paper=await readExamPaper(exam,s,{id:1,question_type:1});
+ const validIds=new Map(paper.questions.map(q=>[q.id,q]));
+ const answers={};for(const [k,v] of Object.entries(req.body.answers||{})){const q=validIds.get(k);if(q){const answer=normalizeExamAnswer(q,v);if(answer!==null)answers[k]=answer;}}
  // An older in-flight request must never replace a newer answer snapshot.
  const updated=await c('sessions').updateOne({id:s.id,user_id:uid(req.user),status:'active',expires_at:{$gt:new Date()},$or:[{answer_revision:{$lt:revision}},{answer_revision:{$exists:false}}]},{$set:{answers,answer_revision:revision}});
  if(!updated.modifiedCount){const latest=await c('sessions').findOne({id:s.id,user_id:uid(req.user)});if(!latest||latest.status!=='active'||latest.expires_at<=new Date())return err(res,409,'Session expired or unavailable');return res.json({success:true,stale:true,answerRevision:latest.answer_revision||0});}
@@ -1171,7 +1170,7 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   const answers = s.answers;
   const hasOneThirdPenalty = paper.exam.wrong_answer_penalty === 'one-third' ||
     paper.exam.type === 'rrb station master cbt';
-  const wrongAnswerPenalty = hasOneThirdPenalty ? 1 / 3 : 0;
+  const wrongAnswerPenalty = paper.exam.type === 'jee main' ? 1 : hasOneThirdPenalty ? 1 / 3 : 0;
   let correctMarks = 0;
   let wrong = 0;
   let answered = 0;

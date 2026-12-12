@@ -64,6 +64,7 @@ async function createExam() {
             body: JSON.stringify({
                 title: document.getElementById("title").value,
                 subject: document.getElementById("subject").value,
+                ...(document.getElementById('newExamFormat').value && {type: document.getElementById('newExamFormat').value}),
                 duration: document.getElementById("duration").value,
                 total_marks: document.getElementById("total_marks").value || 0,
                 access_type: document.getElementById("newExamAccess").value

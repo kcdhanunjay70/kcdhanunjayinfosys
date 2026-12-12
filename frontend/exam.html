@@ -1197,11 +1197,13 @@
       if (!Number.isFinite(serverExpiresAt)) throw new Error("Invalid server deadline");
       syncedRevision = Number(data.answerRevision) || 0;
       answerRevision = syncedRevision;
-      const validIds = new Set(questions.map(q => q.id));
-      for (const [key, value] of Object.entries(data.answers || {})) if (validIds.has(key) && /^[A-D]$/.test(value)) answers[key] = value;
+      const validIds = new Map(questions.map(q => [q.id,q]));
+      const validAnswer = (key,value) => validIds.has(key) && (validIds.get(key).question_type === 'NUMERICAL' ? /^-?\d{1,15}$/.test(String(value)) : /^[A-D]$/.test(value));
+      for (const [key, value] of Object.entries(data.answers || {})) if (validAnswer(key,value)) answers[key] = String(value);
       const backup = readAnswerBackup();
       if (backup && Number(backup.expiresAt) === serverExpiresAt && Number(backup.revision) > syncedRevision) {
-        for (const [key, value] of Object.entries(backup.answers || {})) if (validIds.has(key) && /^[A-D]$/.test(value)) answers[key] = value;
+        for (const key of Object.keys(answers)) delete answers[key];
+        for (const [key, value] of Object.entries(backup.answers || {})) if (validAnswer(key,value)) answers[key] = String(value);
         answerRevision = Number(backup.revision);
         showSaveStatus("Recovered local answers");
         saveExamAnswers().catch(() => {});
@@ -1317,7 +1319,7 @@
       updateCandidateHeader();
       const ready = isValidStudentDetails(currentStudentDetails());
       examUnlocked = ready && examStarted;
-      document.querySelectorAll(".option, .jump").forEach((button) => {
+      document.querySelectorAll(".option, .jump, .numerical-answer").forEach((button) => {
         button.disabled = !examUnlocked || submitted || submissionRequested;
       });
       el("submitTop").disabled = !examUnlocked || submitted || !questions.length;
@@ -1971,7 +1973,7 @@
             </div>
             ${usePrelimsSetALayout && index + 1 === 82 ? `<div class="prelims-a-circuit"><img src="/assets/constable-2023/q82.png" alt="Question 82 circuit diagram"></div>` : renderImages(question.questionImages, `Question ${index + 1} image`)}
             ${zoologyAnswerMatrix ? `<div class="zoology-answer-grid zoology-answer-heading">${zoologyAnswerCells(["A", "B", "C", "D"])}</div>` : ""}
-            <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${options}</div>
+            <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${question.question_type === 'NUMERICAL' ? `<label>Numerical answer <input class="numerical-answer" data-numerical-id="${escapeHtml(question.id)}" type="text" inputmode="text" maxlength="16" autocomplete="off" value="${escapeHtml(answers[question.id] || '')}" placeholder="Enter integer"></label><small>Clear the field to skip.</small>` : options}</div>
           </article>
         `;
       }).join("");
@@ -1993,6 +1995,8 @@
 
       questions.forEach((question, index) => {
         const selected = answers[question.id];
+        const input = document.querySelector(`[data-numerical-id="${CSS.escape(question.id)}"]`);
+        if (input && document.activeElement !== input) input.value = selected || "";
         document.querySelectorAll(`[data-question-id="${CSS.escape(question.id)}"]`).forEach((button) => {
           button.classList.toggle("selected", button.dataset.option === selected);
         });
@@ -2332,7 +2336,8 @@
         return;
       }
       const resultBox = el("resultBox");
-      resultBox.textContent = "Submitting your exam…";
+      const isJeeMain = (exam.actualType || requestedType) === "jee main";
+      resultBox.textContent = isJeeMain ? "Calculating your score…" : "Submitting your exam…";
       resultBox.hidden = false;
       resultBox.focus({ preventScroll: true });
       resultBox.scrollIntoView({ block: "start" });
@@ -2351,7 +2356,8 @@
 
       const result = calculateResult();
       const percentage = result.total ? ((result.correctCount / result.total) * 100).toFixed(2) : "0.00";
-      resultBox.innerHTML = questions.some(question => question.marks === 0.5)
+      const waitsForServerScore = isJeeMain || questions.some(question => question.marks === 0.5);
+      resultBox.innerHTML = waitsForServerScore
         ? '<span class="result-line">Calculating your score…</span>'
         : `
         <span class="result-line">Score: ${result.correctCount}/${result.total} (${percentage}%)</span>
@@ -2420,9 +2426,11 @@
             resultBox.scrollIntoView({ block: "start" });
           }
         } else {
+          if (waitsForServerScore) resultBox.textContent = "";
           resultBox.innerHTML += `<span class="result-line">${escapeHtml(data.message || "Server did not confirm this result. Please retry submission.")}</span>`;
         }
       } catch {
+        if (waitsForServerScore) resultBox.textContent = "";
         resultBox.innerHTML += `<span class="result-line">Server confirmation unavailable. Retry when connected; do not start another attempt.</span>`;
       } finally {
         submitting = false;
@@ -2435,6 +2443,16 @@
       }
     }
 
+    document.addEventListener("input", (event) => {
+      const input = event.target.closest('.numerical-answer');
+      if (!input || !examUnlocked || submitted || submissionRequested || input.disabled) return;
+      const value = input.value.trim();
+      if (!/^-?\d{0,15}$/.test(value)) { input.value = answers[input.dataset.numericalId] || ''; return; }
+      if (/^-?\d{1,15}$/.test(value)) answers[input.dataset.numericalId] = value;
+      else delete answers[input.dataset.numericalId];
+      queueExamAutosave();
+      updateProgress();
+    });
     document.addEventListener("click", (event) => {
       const option = event.target.closest(".option");
       if (option) {

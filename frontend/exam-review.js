@@ -35,7 +35,9 @@ function renderQuestion(row) {
     addImages(card, row.questionImages, `Question ${row.number}`);
     const correctAnswers = row.correctAnswers || (row.correctAnswer ? [row.correctAnswer] : []);
     const choices = node('ul', '', 'review-options');
-    labels.forEach((label, index) => {
+    if (row.question_type === 'NUMERICAL') {
+        card.append(node('p', `Your answer: ${row.selected ?? 'Unattempted'}`), node('p', `Correct answer: ${correctAnswers.join(', ') || 'Unavailable'}`));
+    } else labels.forEach((label, index) => {
         const markers = [];
         if (label === row.selected) markers.push('Your answer');
         const isCorrect = !row.awardAll && correctAnswers.includes(label);
@@ -49,11 +51,11 @@ function renderQuestion(row) {
         addImages(option, row.optionImages[index], `Option ${label}`);
         choices.append(option);
     });
-    card.append(choices);
+    if (row.question_type !== 'NUMERICAL') card.append(choices);
     if (row.selected === null) card.append(node('p', 'You skipped this question.'));
     if (row.awardAll) card.append(node('p', 'Dropped in the final key. Everyone receives full credit.'));
     if (!correctAnswers.length) card.append(node('p', 'The answer key is unavailable for this question.'));
-    if (row.status === 'wrong' && row.correctAnswer) {
+    if (row.question_type !== 'NUMERICAL' && row.status === 'wrong' && row.correctAnswer) {
         const index = labels.indexOf(row.correctAnswer);
         const answer = row.optionTranslations.te?.[index] || row.options[index];
         const correct = node('p', `సరైన జవాబు: ${row.correctAnswer}${answer ? ' — ' + answer : ''}`, 'review-text');

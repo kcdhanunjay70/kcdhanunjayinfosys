@@ -13,10 +13,17 @@ const imagePaths = values => Array.isArray(values) ? values.filter(value =>
   !value.includes('..')
 ) : [];
 
+export function normalizeExamAnswer(question, answer) {
+  if (question.question_type !== 'NUMERICAL') return labels.includes(answer) ? answer : null;
+  if (typeof answer !== 'string' && typeof answer !== 'number') return null;
+  const raw = String(answer).trim();
+  return /^-?\d{1,15}$/.test(raw) && Number.isSafeInteger(Number(raw)) ? String(Number(raw)) : null;
+}
+
 export function questionOutcome(question, answer) {
-  const selected = labels.includes(answer) ? answer : null;
+  const selected = normalizeExamAnswer(question, answer);
   const correctAnswers = question.officialKey?.correctAnswers ??
-    (labels.includes(question.correct_answer) ? [question.correct_answer] : []);
+    (normalizeExamAnswer(question, question.correct_answer) !== null ? [normalizeExamAnswer(question, question.correct_answer)] : []);
   const awardAll = question.officialKey?.awardAll === true;
   const status = awardAll ? 'correct'
     : selected === null ? 'skipped' : correctAnswers.includes(selected) ? 'correct' : 'wrong';
@@ -31,6 +38,7 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
     counts[status]++;
     return {
       number: index + 1,
+      ...(q.question_type === 'NUMERICAL' && {question_type: 'NUMERICAL'}),
       question: text(q.question),
       options: options(q.options),
       questionTranslations: languageValues(q.questionTranslations, text),
