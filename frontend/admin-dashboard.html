@@ -258,7 +258,7 @@ button, .link-btn {
 <input id="duration" placeholder="Exam Time / Duration (mins)" type="number"/>
 <input id="total_marks" placeholder="Questions / Total Marks" type="number"/>
 <label for="newExamFormat">Exam format</label>
-<select id="newExamFormat"><option value="">Existing / standard</option><option value="jee main">JEE Main (+4 / -1)</option><option value="jee main barch">JEE Main - B.Arch (Paper 2A)</option><option value="jee main bplanning">JEE Main - B.Planning (Paper 2B)</option><option value="jee main combined">JEE Main - Combined B.Arch + B.Planning</option></select>
+<select id="newExamFormat"><option value="">Existing / standard</option><option value="jee main">JEE Main (+4 / -1)</option><option value="jee main barch">JEE Main - B.Arch (Paper 2A)</option><option value="jee main bplanning">JEE Main - B.Planning (Paper 2B)</option><option value="jee main combined">JEE Main - Combined B.Arch + B.Planning</option><option value="gate da 2026">GATE DA 2026</option></select>
 <div id="jeeExamConfig" hidden
      style="padding:12px;margin:12px 0;border:1px solid #64748b;border-radius:8px;line-height:1.8">
 
@@ -323,6 +323,13 @@ button, .link-btn {
     <hr>
     <strong>Drawing: 2 offline questions &middot; 100 marks</strong><br>
     Drawing is assessed separately from the online score.
+</div>
+<div id="gateDAConfig" hidden class="muted">
+    <strong>GATE DA 2026</strong>
+    <p>65 questions · 180 minutes · 100 marks</p>
+    <p>General Aptitude: 15 marks · Technical: 85 marks</p>
+    <p>33 MCQ · 14 MSQ · 18 NAT</p>
+    <p>Wrong MCQ: −1/3 or −2/3 by weight. MSQ and NAT have no negative marking.</p>
 </div>
 <label for="newExamAccess">Exam Access</label>
 <p class="muted">Mock Test 01 is free. Other mocks use paid access automatically.</p>
@@ -416,6 +423,6 @@ button, .link-btn {
 <div class="list" id="examCompletions"></div>
 </section>
 </main>
-<script src="admin-dashboard.js?v=32"></script>
+<script src="admin-dashboard.js?v=33"></script>
 <a href="/admin-payments.html" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Payment Approvals</a><a href="/admin-results.html" style="position:fixed;bottom:70px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Exam Results</a></body>
 </html>

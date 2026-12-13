@@ -1205,7 +1205,9 @@
       syncedRevision = Number(data.answerRevision) || 0;
       answerRevision = syncedRevision;
       const validIds = new Map(questions.map(q => [q.id,q]));
-      const validAnswer = (key,value) => validIds.has(key) && (validIds.get(key).question_type === 'NUMERICAL' ? /^-?\d{1,15}$/.test(String(value)) : /^[A-D]$/.test(value));
+      const validAnswer = (key,value) => validIds.has(key) && (validIds.get(key).question_type === 'MSQ'
+        ? /^(?=.+)[A-D]{1,4}$/.test(String(value)) && new Set(String(value)).size === String(value).length
+        : validIds.get(key).question_type === 'NAT' ? validGateDecimal(String(value)) : validIds.get(key).question_type === 'NUMERICAL' ? /^-?\d{1,15}$/.test(String(value)) : /^[A-D]$/.test(value));
       for (const [key, value] of Object.entries(data.answers || {})) if (validAnswer(key,value)) answers[key] = String(value);
       const backup = readAnswerBackup();
       if (backup && Number(backup.expiresAt) === serverExpiresAt && Number(backup.revision) > syncedRevision) {
@@ -1867,6 +1869,10 @@
       return translated || english || question.options[optionIndex] || "";
     }
 
+    function validGateDecimal(value) {
+      return value.length <= 24 && /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) && Number.isFinite(Number(value));
+    }
+
     function normalizeQuestion(question, index) {
       const labels = Array.isArray(question.optionLabels) && question.optionLabels.length
         ? question.optionLabels
@@ -1946,7 +1952,7 @@
             renderImages(optionImages, `Option ${label} image`),
           ].filter(Boolean).join("");
           return `
-            <button class="option" type="button" data-question-id="${escapeHtml(question.id)}" data-option="${escapeHtml(label)}">
+            <button class="option" type="button" data-question-id="${escapeHtml(question.id)}" data-option="${escapeHtml(label)}"${question.question_type === "MSQ" ? ' data-msq aria-pressed="false"' : ""}>
               <span class="option-label">${useZoologyLayout ? optionIndex + 1 : escapeHtml(label)}</span>
               <span class="option-text${useDscPdfLayout ? " pdf-option-text" : ""}">${optionBody}</span>
             </button>
@@ -1980,7 +1986,7 @@
             </div>
             ${usePrelimsSetALayout && index + 1 === 82 ? `<div class="prelims-a-circuit"><img src="/assets/constable-2023/q82.png" alt="Question 82 circuit diagram"></div>` : renderImages(question.questionImages, `Question ${index + 1} image`)}
             ${zoologyAnswerMatrix ? `<div class="zoology-answer-grid zoology-answer-heading">${zoologyAnswerCells(["A", "B", "C", "D"])}</div>` : ""}
-            <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${question.question_type === 'NUMERICAL' ? `<label>Numerical answer <input class="numerical-answer" data-numerical-id="${escapeHtml(question.id)}" type="text" inputmode="text" maxlength="16" autocomplete="off" value="${escapeHtml(answers[question.id] || '')}" placeholder="Enter integer"></label><small>Clear the field to skip.</small>` : options}</div>
+            <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${['NUMERICAL','NAT'].includes(question.question_type) ? `<label>Numerical answer <input class="numerical-answer" data-numerical-id="${escapeHtml(question.id)}" type="text" inputmode="${question.question_type === 'NAT' ? 'decimal' : 'text'}" maxlength="${question.question_type === 'NAT' ? 24 : 16}" ${question.question_type === 'NAT' ? 'data-nat' : ''} autocomplete="off" value="${escapeHtml(answers[question.id] || '')}" placeholder="${question.question_type === 'NAT' ? 'Enter a number' : 'Enter integer'}"></label><small>Clear the field to skip.</small>` : (question.question_type === "MSQ" ? '<small>Select all correct options. Click again to deselect.</small>' : "") + options}</div>
           </article>
         `;
       }).join("");
@@ -2005,7 +2011,10 @@
         const input = document.querySelector(`[data-numerical-id="${CSS.escape(question.id)}"]`);
         if (input && document.activeElement !== input) input.value = selected || "";
         document.querySelectorAll(`[data-question-id="${CSS.escape(question.id)}"]`).forEach((button) => {
-          button.classList.toggle("selected", button.dataset.option === selected);
+          const multiple = question.question_type === "MSQ";
+          const pressed = multiple ? !!selected?.includes(button.dataset.option) : button.dataset.option === selected;
+          button.classList.toggle("selected", pressed);
+          if (multiple) button.setAttribute("aria-pressed", String(pressed));
         });
         const jump = document.querySelector(`[data-jump="${index + 1}"]`);
         if (jump) jump.classList.toggle("answered", Boolean(selected));
@@ -2464,8 +2473,10 @@
       const input = event.target.closest('.numerical-answer');
       if (!input || !examUnlocked || submitted || submissionRequested || input.disabled) return;
       const value = input.value.trim();
-      if (!/^-?\d{0,15}$/.test(value)) { input.value = answers[input.dataset.numericalId] || ''; return; }
-      if (/^-?\d{1,15}$/.test(value)) answers[input.dataset.numericalId] = value;
+      const nat = input.hasAttribute("data-nat");
+      const allowed = nat ? /^-?(?:\d*(?:\.\d*)?)$/.test(value) : /^-?\d{0,15}$/.test(value);
+      if (!allowed) { input.value = answers[input.dataset.numericalId] || ''; return; }
+      if (nat ? validGateDecimal(value) : /^-?\d{1,15}$/.test(value)) answers[input.dataset.numericalId] = value;
       else delete answers[input.dataset.numericalId];
       queueExamAutosave();
       updateProgress();
@@ -2477,7 +2488,16 @@
           updateExamGate();
           return;
         }
-        answers[option.dataset.questionId] = option.dataset.option;
+        const key = option.dataset.questionId;
+        const label = option.dataset.option;
+        if (option.hasAttribute("data-msq")) {
+          const current = answers[key] || "";
+          const next = current.includes(label) ? current.replace(label, "") : [...current, label].sort().join("");
+          if (next) answers[key] = next;
+          else delete answers[key];
+        } else {
+          answers[key] = label;
+        }
         queueExamAutosave();
         updateProgress();
         return;

@@ -844,8 +844,9 @@ function updateExamFormatConfiguration() {
     const isBPlanning = format === jeeBPlanningFormat;
     const isCombined = format === jeeCombinedFormat;
     const isJee = jeePaperFormats.has(format);
+    const isGate = format === "gate da 2026";
 
-    if (isJee) {
+    if (isJee || isGate) {
         if (!standardExamValues) {
             standardExamValues = {
                 subject: examSubjectField.value,
@@ -854,9 +855,9 @@ function updateExamFormatConfiguration() {
             };
         }
 
-        examSubjectField.value = "JEE Main";
+        examSubjectField.value = isGate ? "GATE DA" : "JEE Main";
         examDurationField.value = isCombined ? "210" : "180";
-        examMarksField.value = isBPlanning || isCombined ? "400" : "300";
+        examMarksField.value = isGate ? "100" : isBPlanning || isCombined ? "400" : "300";
 
         examSubjectField.readOnly = true;
         examDurationField.readOnly = true;
@@ -882,6 +883,7 @@ function updateExamFormatConfiguration() {
     jeeConfigPanel.hidden = format !== "jee main";
     jeeBPlanningConfigPanel.hidden = !isBPlanning;
     jeeCombinedConfigPanel.hidden = !isCombined;
+    document.getElementById("gateDAConfig").hidden = !isGate;
     jeeBArchConfigPanel.hidden = !isBArch;
 }
 

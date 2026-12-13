@@ -14,6 +14,16 @@ const imagePaths = values => Array.isArray(values) ? values.filter(value =>
 ) : [];
 
 export function normalizeExamAnswer(question, answer) {
+  if (question.question_type === 'MSQ') {
+    if (typeof answer !== 'string' || !/^[A-D]{1,4}$/.test(answer)) return null;
+    const selected = [...new Set(answer)].sort().join('');
+    return selected.length === answer.length ? selected : null;
+  }
+  if (question.question_type === 'NAT') {
+    if (typeof answer !== 'string' && typeof answer !== 'number') return null;
+    const raw = String(answer).trim();
+    return raw.length <= 24 && /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) && Number.isFinite(Number(raw)) ? raw : null;
+  }
   if (question.question_type !== 'NUMERICAL') return labels.includes(answer) ? answer : null;
   if (typeof answer !== 'string' && typeof answer !== 'number') return null;
   const raw = String(answer).trim();
@@ -22,18 +32,33 @@ export function normalizeExamAnswer(question, answer) {
 
 export function questionOutcome(question, answer) {
   const selected = normalizeExamAnswer(question, answer);
-  const correctAnswers = question.officialKey?.correctAnswers ??
+  const correctAnswers = question.correctOptions ?? question.officialKey?.correctAnswers ??
     (normalizeExamAnswer(question, question.correct_answer) !== null ? [normalizeExamAnswer(question, question.correct_answer)] : []);
   const awardAll = question.officialKey?.awardAll === true;
   const acceptNonnegativeInteger = question.question_type === 'NUMERICAL' &&
     question.officialKey?.acceptNonnegativeInteger === true;
-  const accepted = selected !== null &&
-    (acceptNonnegativeInteger ? Number(selected) >= 0 : correctAnswers.includes(selected));
+  let accepted = false;
+  if (selected !== null) {
+    if (question.question_type === 'MSQ') {
+      accepted = selected === correctAnswers.join('');
+    } else if (question.question_type === 'NAT') {
+      const range = question.acceptedRange;
+      accepted = !!range && Number(selected) >= Number(range.min) && Number(selected) <= Number(range.max);
+    } else {
+      accepted = acceptNonnegativeInteger ? Number(selected) >= 0 : correctAnswers.includes(selected);
+    }
+  }
   const status = awardAll ? 'correct' : selected === null ? 'skipped' : accepted ? 'correct' : 'wrong';
   return { selected, correctAnswers, status, awardAll, acceptNonnegativeInteger };
 }
 
-export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
+// Use integral thirds for GATE totals and round only at the display boundary.
+export function gateScoreThirds(question, status) {
+  if (status === 'correct') return question.marks * 3;
+  return status === 'wrong' && question.question_type === 'MCQ' ? -question.marks : 0;
+}
+
+export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate = false) {
   const counts = { correct: 0, wrong: 0, skipped: 0 };
   const rows = questions.map((q, index) => {
     const { selected, correctAnswers, status, awardAll, acceptNonnegativeInteger } = questionOutcome(q, answers?.[q.id]);
@@ -41,7 +66,7 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
     counts[status]++;
     return {
       number: index + 1,
-      ...(q.question_type === 'NUMERICAL' && {question_type: 'NUMERICAL'}),
+      ...(q.question_type && {question_type: q.question_type}),
       question: text(q.question),
       options: options(q.options),
       questionTranslations: languageValues(q.questionTranslations, text),
@@ -51,10 +76,12 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
       selected,
       correctAnswer: correctAnswers.length === 1 ? correctAnswers[0] : null,
       ...(q.officialKey && { correctAnswers, awardAll }),
+      ...(q.question_type === 'MSQ' && { correctAnswers }),
+      ...(q.question_type === 'NAT' && { acceptedRange: q.acceptedRange }),
       ...(acceptNonnegativeInteger && { acceptNonnegativeInteger }),
       status,
       marks,
-      awarded: status === 'correct' ? marks : status === 'wrong' && wrongAnswerPenalty
+      awarded: gate ? Number((gateScoreThirds(q, status) / 3).toFixed(2)) : status === 'correct' ? marks : status === 'wrong' && wrongAnswerPenalty
         ? -Number(wrongAnswerPenalty.toFixed(2)) : 0,
       explanation: text(q.explanation),
     };

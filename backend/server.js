@@ -18,7 +18,7 @@ import compression from 'compression';
 import nodemailer from 'nodemailer';
 import {buildResultEmail} from './result-notifications.js';
 import {registerPasswordRecovery} from './password-recovery.js';
-import {buildExamReview,getOwnedExamReview,questionOutcome,normalizeExamAnswer} from './exam-review.js';
+import {buildExamReview,getOwnedExamReview,questionOutcome,normalizeExamAnswer,gateScoreThirds} from './exam-review.js';
 import {addTeluguAnswerFeedback, addTrilingualAnswerFeedback} from './telugu-answer-feedback.js';
 import {buildSoftwareInterviewMocks} from './software-interview-mocks.js';
 import {buildSoftwareInterviewFreePapers} from './software-interview-free-papers.js';
@@ -584,7 +584,7 @@ const jeeCombinedApr9Overrides = new Map([
   [jeeCombinedApr9DroppedId, { awardAll: true, correctAnswers: ['A', 'B', 'C', 'D'] }],
 ]);
 
-function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides) {
+function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides, gate = false) {
   const officialKey = officialOverrides?.get(clean(b.sourceQuestionId));
   const officialScoring = officialKey?.awardAll ? 'award_all'
     : officialKey?.acceptNonnegativeInteger ? 'accept_nonnegative_integer' : 'accept_any_listed';
@@ -594,7 +594,22 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
     throw Object.assign(new Error('Question does not match the official scoring rule for this paper'), { status: 400 });
   }
   const numerical = b.question_type === 'NUMERICAL';
-  const opts = numerical ? [] : Array.isArray(b.options)
+  const nat = gate && b.question_type === 'NAT';
+  const msq = gate && b.question_type === 'MSQ';
+  const hasOptions = !numerical && !nat;
+  let gateKey;
+  if (msq && Array.isArray(b.correctOptions) && b.correctOptions.every(option => /^[A-D]$/.test(option))) {
+    const options = normalizeExamAnswer(b, b.correctOptions.join(''));
+    if (options) gateKey = {correctOptions: [...options]};
+  }
+  if (nat && b.acceptedRange?.inclusive === true) {
+    const min = normalizeExamAnswer(b, b.acceptedRange.min);
+    const max = normalizeExamAnswer(b, b.acceptedRange.max);
+    if (min !== null && max !== null && Number(min) <= Number(max)) {
+      gateKey = {acceptedRange: {min, max, inclusive: true}};
+    }
+  }
+  const opts = !hasOptions ? [] : Array.isArray(b.options)
     ? b.options
     : [b.option_a, b.option_b, b.option_c, b.option_d];
 
@@ -629,8 +644,8 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
 
   if (
     !clean(b.question) ||
-    (!numerical && (options.length !== 4 || options.some((x, i) => !x && !optionImages[i].length))) ||
-    (!answer && !officialKey)
+    (hasOptions && (options.length !== 4 || options.some((x, i) => !x && !optionImages[i].length))) ||
+    ((nat || msq) ? !gateKey : (!answer && !officialKey))
   ) {
     throw Object.assign(
       new Error('Each question needs text and a valid answer: four options with A/B/C/D, or NUMERICAL with an integer'),
@@ -675,10 +690,10 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
     topicHeadingTranslations: normalizeHeadingTranslations(b.topicHeadingTranslations),
     sectionHeadingTranslations: normalizeHeadingTranslations(b.sectionHeadingTranslations),
     options,
-    ...(numerical && {question_type:'NUMERICAL'}),
+    ...(gate ? {question_type:b.question_type, ...gateKey} : numerical ? {question_type:'NUMERICAL'} : {}),
     questionTranslations: Object.fromEntries(['en','te','hi'].filter(k => typeof (b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k])) === 'string' && (b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k])).trim()).map(k => [k, clean(b.questionTranslations?.[k] ?? (k === 'en' ? b.question : b['question_' + k]))])),
     optionTranslations: Object.fromEntries(['en','te','hi'].map(k => [k, b.optionTranslations?.[k] ?? (k === 'en' ? options : ['a','b','c','d'].map(letter => b['option_' + letter + '_' + k]))]).filter(([k,v]) => Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'string' && x.trim())).map(([k,v]) => [k, v.map(clean)])),
-    correct_answer: officialKey ? null : answer,
+    correct_answer: officialKey || nat || msq ? null : answer,
     ...(officialKey && { officialKey, sourceQuestionId: clean(b.sourceQuestionId) }),
     explanation: typeof b.explanation === 'string' ? b.explanation.trim() : '',
     ...(typeof (b.explanationTe ?? b.explanation_te) === 'string' &&
@@ -701,6 +716,24 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
   )
 );
 const examTitle = clean(e.title);
+const isGateDA = e.type === 'gate da 2026';
+if (isGateDA) {
+  if (items.length !== 65 || Number(e.total_marks) !== 100 || Number(e.duration) !== 180 || translationsOnly) {
+    throw Object.assign(new Error('GATE DA requires the complete 65-question paper, 180 minutes and 100 marks'), {status:400});
+  }
+  items.forEach((q, index) => {
+    const n = index + 1;
+    const section = n <= 10 ? 'GA' : 'DA';
+    const marks = n <= 5 || (n >= 11 && n <= 35) ? 1 : 2;
+    const type = (n >= 23 && n <= 28) || (n >= 47 && n <= 54) ? 'MSQ'
+      : (n >= 29 && n <= 35) || n >= 55 ? 'NAT' : 'MCQ';
+    if (!q || q.questionNumber !== n || q.section !== section ||
+        q.sectionHeading !== (section === 'GA' ? 'General Aptitude' : 'Data Science & Artificial Intelligence') ||
+        q.marks !== marks || q.question_type !== type) {
+      throw Object.assign(new Error('Invalid GATE DA number, section, marks or type at question '+n), {status:400});
+    }
+  });
+}
 const june18Shift2 = examTitle === june18Shift2Title;
 const officialOverrides = june18Shift2 ? june18Shift2Overrides
   : examTitle === constableBookletBTitle ? constableBookletBOverrides
@@ -789,7 +822,7 @@ const qs=items.map((q,index)=>{
     throw Object.assign(new Error('The Booklet B official scoring rule applies only to question 89'), {status:400});
   }
   if(q.question_type === 'NUMERICAL' && e.type !== 'jee main') throw Object.assign(new Error('Numerical questions require exam type jee main'),{status:400});
-  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,officialOverrides);
+  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,officialOverrides,isGateDA);
   if(e.type === 'jee main' && normalized.marks !== 4) throw Object.assign(new Error('JEE Main questions require marks: 4'),{status:400});
 
   for(const lang of ['te','hi']){
@@ -865,6 +898,13 @@ try{
       return;
     }
 
+    if (isGateDA && !replaceExisting) {
+      // Claim the empty exam inside the transaction to reject duplicate paper uploads.
+      const claimed = await c('exams').updateOne({id:examId,question_count:0}, {$set:{question_count:qs.length}}, {session});
+      if (!claimed.matchedCount || await questionsCollection.findOne({exam_id:examId}, {session,projection:{_id:1}})) {
+        throw Object.assign(new Error('GATE DA already has questions. Use Replace Questions.'), {status:409});
+      }
+    }
     if (replaceExisting) {
       const updated = await c('exams').updateOne({id:examId}, {
         $set:{question_count:qs.length},
@@ -916,7 +956,7 @@ try{
       }
     }
 
-    if (!replaceExisting) {
+    if (!replaceExisting && !isGateDA) {
       const updated=await c('exams').updateOne(
         {id:examId},
         {$inc:{question_count:qs.length}},
@@ -935,7 +975,7 @@ try{
 app.post('/api/admin/add-questions',auth,admin,asyncRoute(async(req,res)=>{const count=await insertQuestions(clean(req.body.exam_id),[req.body]);res.json({success:true,count});}));
 app.post('/api/admin/bulk-questions',auth,admin,asyncRoute(async(req,res)=>{let items;try{items=JSON.parse(req.body.bulk_text||'');}catch{return err(res,400,'Bulk questions must be a JSON array');}const count=await insertQuestions(clean(req.body.exam_id),items);res.json({success:true,message:`${count} questions added`,count});}));
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:2*1024*1024},fileFilter:(req,file,cb)=>cb(null,file.mimetype==='application/json'||file.originalname.toLowerCase().endsWith('.json'))});
-app.post('/api/admin/upload-questions',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{if(!req.file)return err(res,400,'JSON file required');let items;try{items=JSON.parse(req.file.buffer.toString('utf8'));}catch{return err(res,400,'Invalid JSON file');}const replaceExisting=req.body.mode==='replace';const examId=clean(req.body.exam_id);if(replaceExisting&&examId===LEGACY_FREE_EXAM_ID)return err(res,409,'Legacy free exam is protected');const count=await insertQuestions(examId,items,{replaceExisting});res.json({success:true,message:count+(replaceExisting?' questions replaced':' questions uploaded'),count});}));
+app.post('/api/admin/upload-questions',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{if(!req.file)return err(res,400,'JSON file required');let items;try{items=JSON.parse(req.file.buffer.toString('utf8'));}catch{return err(res,400,'Invalid JSON file');}const replaceExisting=req.body.mode==='replace';const examId=clean(req.body.exam_id);if(replaceExisting&&examId===LEGACY_FREE_EXAM_ID)return err(res,409,'Legacy free exam is protected');const count=await insertQuestions(examId,Array.isArray(items) ? items : items?.questions,{replaceExisting});res.json({success:true,message:count+(replaceExisting?' questions replaced':' questions uploaded'),count});}));
 app.post('/api/admin/question-translations',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{
   if(!req.file)return err(res,400,'JSON file required');
   let items;
@@ -1104,7 +1144,7 @@ function examSyllabus(exam,questions,scoring){
     if(scoring){
       const answer=scoring.answers[q.id];
       const outcome=questionOutcome(q,answer);
-      const awarded=outcome.status==='correct' ? marks : outcome.status==='wrong' ? -scoring.wrongAnswerPenalty : 0;
+      const awarded=scoring.gate ? gateScoreThirds(q,outcome.status) / 3 : outcome.status==='correct' ? marks : outcome.status==='wrong' ? -scoring.wrongAnswerPenalty : 0;
       row.score=(row.score ?? 0)+awarded;
     }
   }
@@ -1204,8 +1244,8 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
     marks: marks || 1,
     questionTranslations: questionTranslations || {},
     optionTranslations: optionTranslations || {},
-    ...(question_type === 'NUMERICAL' && {question_type}),
-    optionLabels: question_type === 'NUMERICAL' ? [] : ['A', 'B', 'C', 'D'],
+    ...(question_type && {question_type}),
+    optionLabels: ['NUMERICAL','NAT'].includes(question_type) ? [] : ['A', 'B', 'C', 'D'],
     ...(exam.id === LEGACY_FREE_EXAM_ID
       ? (ARE_TRANSLATIONS[question] || {})
       : {})
@@ -1307,12 +1347,15 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   const hasOneThirdPenalty = paper.exam.wrong_answer_penalty === 'one-third' ||
     paper.exam.type === 'rrb station master cbt';
   const wrongAnswerPenalty = paper.exam.type === 'jee main' ? 1 : hasOneThirdPenalty ? 1 / 3 : 0;
+  const gate = paper.exam.type === 'gate da 2026';
+  let gateTotalThirds = 0;
   let correctMarks = 0;
   let wrong = 0;
   let answered = 0;
 
   for (const q of qs) {
     const outcome = questionOutcome(q, answers[q.id]);
+    if (gate) gateTotalThirds += gateScoreThirds(q, outcome.status);
     if (outcome.selected !== null) answered++;
     if (outcome.status === 'correct') {
       correctMarks += Number(q.marks) > 0 ? Number(q.marks) : 1;
@@ -1321,7 +1364,7 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
     }
   }
 
-const score = wrongAnswerPenalty ? Number((correctMarks - wrong * wrongAnswerPenalty).toFixed(2)) : correctMarks;
+const score = gate ? Number((gateTotalThirds / 3).toFixed(2)) : wrongAnswerPenalty ? Number((correctMarks - wrong * wrongAnswerPenalty).toFixed(2)) : correctMarks;
 const maximumMarks = qs.reduce(
   (sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 1),
   0
@@ -1329,9 +1372,9 @@ const maximumMarks = qs.reduce(
 
   const review = buildExamReview(qs.map(q => exam.id === LEGACY_FREE_EXAM_ID
     ? {...q,...(ARE_TRANSLATIONS[q.question]||{})}
-    : q), answers, wrongAnswerPenalty);
+    : q), answers, wrongAnswerPenalty, gate);
   addTeluguAnswerFeedback(review, qs);
-  const sectionScores = examSyllabus(paper.exam, qs, {answers,wrongAnswerPenalty}).sections.map(row => ({
+  const sectionScores = examSyllabus(paper.exam, qs, {answers,wrongAnswerPenalty,gate}).sections.map(row => ({
     title: row.title,
     translations: row.translations,
     score: Number(row.score.toFixed(2)),
