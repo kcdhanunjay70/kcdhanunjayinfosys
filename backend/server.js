@@ -707,7 +707,7 @@ const qs=items.map((q,index)=>{
   if (officialOverrides === jee2026April8Shift2Overrides &&
       (index === 34 || clean(q.sourceQuestionId) === jee2026April8Shift2QuestionId || q.officialScoring !== undefined) &&
       (index !== 34 || Number(q.questionNumber) !== 35 || clean(q.sourceQuestionId) !== jee2026April8Shift2QuestionId || q.question_type === 'NUMERICAL')) {
-    throw Object.assign(new Error('The 2026 8 April Shift 2 official rule requires MCQ 35 with NTA ID 6911211235'), {status:400});
+    throw Object.assign(new Error('The 2026 8 April Shift 2 official rule requires MCQ 35 with NTA ID 691121560'), {status:400});
   }
   if (officialOverrides === jee2026April6Shift2Overrides &&
       (index === 44 || clean(q.sourceQuestionId) === jee2026April6Shift2QuestionId || q.officialScoring !== undefined) &&
