@@ -1018,6 +1018,13 @@
           <h1 id="examTitle">Loading mock exam...</h1>
           <p class="subtext" id="examMeta">Please wait while questions are loaded.</p>
         </div>
+        <nav class="message" id="barchDrawingPractice" aria-label="Drawing Practice" hidden>
+          <strong>Drawing Practice</strong> · 100 marks · Complete on paper
+          <div class="language-row">
+            <a class="btn secondary" href="/assets/jee-main-2025-jan30-shift2-barch/drawing.html#q76" target="_blank" rel="noopener">Open Q76</a>
+            <a class="btn secondary" href="/assets/jee-main-2025-jan30-shift2-barch/drawing.html#q77" target="_blank" rel="noopener">Open Q77</a>
+          </div>
+        </nav>
         <div class="exam-tools">
           <div class="language-tools">
             <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
@@ -2130,6 +2137,8 @@
       if (!questions.length) throw new Error("No questions found for this mock exam");
 
       el("examTitle").textContent = data.title || "Mock Exam";
+      el("barchDrawingPractice").hidden =
+        data.title?.trim() !== "JEE Main 2025 - 30 January Shift 2 (B.Arch) - Objective Practice";
       const examType = data.actualType || requestedType;
       const examTypeLabel = data.interviewPractice?.track || (/^RRB NTPC 2026 [–-] CBT-[12] Mock Test /i.test(data.title)
         ? data.subject
