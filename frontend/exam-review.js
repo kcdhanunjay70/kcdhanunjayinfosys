@@ -20,7 +20,7 @@ function addImages(parent, paths, label) {
         const image = node('img');
         image.alt = `${label} image ${index + 1}`;
         image.loading = 'lazy';
-        image.src = path;
+        image.src = path.startsWith("/assets/gate-da-2026/") ? `${path}?v=clean-2` : path;
         parent.append(image);
     });
 }
