@@ -535,6 +535,12 @@ const jeeApril8Shift2Overrides = new Map([
   [jeeApril8Shift2QuestionId, { awardAll: false, correctAnswers: ['A', 'D'] }],
 ]);
 
+const jeeJanuary28Shift1Title = 'JEE Main 2025 - 28 January Shift 1';
+const jeeJanuary28Shift1QuestionId = '7364751565';
+const jeeJanuary28Shift1Overrides = new Map([
+  [jeeJanuary28Shift1QuestionId, { awardAll: false, correctAnswers: ['A', 'D'] }],
+]);
+
 function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides) {
   const officialKey = officialOverrides?.get(clean(b.sourceQuestionId));
   if (b.officialScoring !== undefined && (!officialKey ||
@@ -655,7 +661,8 @@ const officialOverrides = june18Shift2 ? june18Shift2Overrides
   : examTitle === constableBookletBTitle ? constableBookletBOverrides
   : examTitle === jeeApril3Shift2Title && e.type === 'jee main' ? jeeApril3Shift2Overrides
   : examTitle === jeeApril3Shift1Title && e.type === 'jee main' ? jeeApril3Shift1Overrides
-  : examTitle === jeeApril8Shift2Title && e.type === 'jee main' ? jeeApril8Shift2Overrides : undefined;
+  : examTitle === jeeApril8Shift2Title && e.type === 'jee main' ? jeeApril8Shift2Overrides
+  : examTitle === jeeJanuary28Shift1Title && e.type === 'jee main' ? jeeJanuary28Shift1Overrides : undefined;
 const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 December Shift 1' ||
   isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
@@ -666,6 +673,11 @@ const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
+  if (officialOverrides === jeeJanuary28Shift1Overrides &&
+      (index === 64 || clean(q.sourceQuestionId) === jeeJanuary28Shift1QuestionId || q.officialScoring !== undefined) &&
+      (index !== 64 || Number(q.questionNumber) !== 65 || clean(q.sourceQuestionId) !== jeeJanuary28Shift1QuestionId || q.question_type === 'NUMERICAL')) {
+    throw Object.assign(new Error('The 28 January Shift 1 official rule requires MCQ 65 with NTA ID 7364751565'), {status:400});
+  }
   if (officialOverrides === jeeApril8Shift2Overrides &&
       (index === 54 || clean(q.sourceQuestionId) === jeeApril8Shift2QuestionId || q.officialScoring !== undefined) &&
       (index !== 54 || Number(q.questionNumber) !== 55 || clean(q.sourceQuestionId) !== jeeApril8Shift2QuestionId || q.question_type === 'NUMERICAL')) {
