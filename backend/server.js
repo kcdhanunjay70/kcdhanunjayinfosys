@@ -346,9 +346,10 @@ const isDscSgtExam=exam=> {
 };
 const softwareInterviewFeeInr=12;
 const isSoftwareInterviewType=type=>String(type||'').startsWith('btech-software-interviews-');
+const isSupportedGateDA = type => type === 'gate da 2025' || type === 'gate da 2026';
 function mockAccessType(exam){
   if(isDscSgtExam(exam))return 'free';
-  if(exam?.type === 'gate da 2026') return null;
+  if(isSupportedGateDA(exam?.type)) return null;
   const title=String(exam?.title||'');
   const marker=/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\b/i;
   const match=title.match(/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\s*[-–—:#]?\s*(\d+)\b/i);
@@ -717,7 +718,7 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
   )
 );
 const examTitle = clean(e.title);
-const isGateDA = e.type === 'gate da 2026';
+const isGateDA = isSupportedGateDA(e.type);
 if (isGateDA) {
   if (items.length !== 65 || Number(e.total_marks) !== 100 || Number(e.duration) !== 180 || translationsOnly) {
     throw Object.assign(new Error('GATE DA requires the complete 65-question paper, 180 minutes and 100 marks'), {status:400});
@@ -726,8 +727,10 @@ if (isGateDA) {
     const n = index + 1;
     const section = n <= 10 ? 'GA' : 'DA';
     const marks = n <= 5 || (n >= 11 && n <= 35) ? 1 : 2;
-    const type = (n >= 23 && n <= 28) || (n >= 47 && n <= 54) ? 'MSQ'
-      : (n >= 29 && n <= 35) || n >= 55 ? 'NAT' : 'MCQ';
+    const ranges = e.type === 'gate da 2025' ? [24, 31, 48, 59] : [23, 29, 47, 55];
+    const [msqOne, natOne, msqTwo, natTwo] = ranges;
+    const type = (n >= msqOne && n < natOne) || (n >= msqTwo && n < natTwo) ? 'MSQ'
+      : (n >= natOne && n <= 35) || n >= natTwo ? 'NAT' : 'MCQ';
     if (!q || q.questionNumber !== n || q.section !== section ||
         q.sectionHeading !== (section === 'GA' ? 'General Aptitude' : 'Data Science & Artificial Intelligence') ||
         q.marks !== marks || q.question_type !== type) {
@@ -1348,7 +1351,7 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   const hasOneThirdPenalty = paper.exam.wrong_answer_penalty === 'one-third' ||
     paper.exam.type === 'rrb station master cbt';
   const wrongAnswerPenalty = paper.exam.type === 'jee main' ? 1 : hasOneThirdPenalty ? 1 / 3 : 0;
-  const gate = paper.exam.type === 'gate da 2026';
+  const gate = isSupportedGateDA(paper.exam.type);
   let gateTotalThirds = 0;
   let correctMarks = 0;
   let wrong = 0;
