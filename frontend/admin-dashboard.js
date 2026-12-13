@@ -57,6 +57,8 @@ async function loadSection(loader, label) {
 }
 
 async function createExam() {
+    const format = examFormatSelect.value;
+    const examType = format === jeeBArchFormat ? "jee main" : format;
     try {
         await api("/api/admin/create-exam", {
             method: "POST",
@@ -64,7 +66,7 @@ async function createExam() {
             body: JSON.stringify({
                 title: document.getElementById("title").value,
                 subject: document.getElementById("subject").value,
-                ...(document.getElementById('newExamFormat').value && {type: document.getElementById('newExamFormat').value}),
+                ...(examType && {type: examType}),
                 duration: document.getElementById("duration").value,
                 total_marks: document.getElementById("total_marks").value || 0,
                 access_type: document.getElementById("newExamAccess").value
@@ -822,6 +824,8 @@ async function init() {
 }
 const examFormatSelect = document.getElementById("newExamFormat");
 const jeeConfigPanel = document.getElementById("jeeExamConfig");
+const jeeBArchConfigPanel = document.getElementById("jeeBArchConfig");
+const jeeBArchFormat = "jee main barch";
 
 const examSubjectField = document.getElementById("subject");
 const examDurationField = document.getElementById("duration");
@@ -830,7 +834,8 @@ const examMarksField = document.getElementById("total_marks");
 let standardExamValues = null;
 
 function updateExamFormatConfiguration() {
-    const isJee = examFormatSelect.value === "jee main";
+    const isBArch = examFormatSelect.value === jeeBArchFormat;
+    const isJee = isBArch || examFormatSelect.value === "jee main";
 
     if (isJee) {
         if (!standardExamValues) {
@@ -849,7 +854,7 @@ function updateExamFormatConfiguration() {
         examDurationField.readOnly = true;
         examMarksField.readOnly = true;
 
-        examMarksField.placeholder = "Maximum Marks";
+        examMarksField.placeholder = isBArch ? "Online Maximum Marks" : "Maximum Marks";
 
     } else {
         if (standardExamValues) {
@@ -866,7 +871,8 @@ function updateExamFormatConfiguration() {
         examMarksField.placeholder = "Questions / Total Marks";
     }
 
-    jeeConfigPanel.hidden = !isJee;
+    jeeConfigPanel.hidden = !isJee || isBArch;
+    jeeBArchConfigPanel.hidden = !isBArch;
 }
 
 examFormatSelect.addEventListener(
