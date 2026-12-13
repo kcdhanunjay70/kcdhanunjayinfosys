@@ -25,15 +25,18 @@ export function questionOutcome(question, answer) {
   const correctAnswers = question.officialKey?.correctAnswers ??
     (normalizeExamAnswer(question, question.correct_answer) !== null ? [normalizeExamAnswer(question, question.correct_answer)] : []);
   const awardAll = question.officialKey?.awardAll === true;
-  const status = awardAll ? 'correct'
-    : selected === null ? 'skipped' : correctAnswers.includes(selected) ? 'correct' : 'wrong';
-  return { selected, correctAnswers, status, awardAll };
+  const acceptNonnegativeInteger = question.question_type === 'NUMERICAL' &&
+    question.officialKey?.acceptNonnegativeInteger === true;
+  const accepted = selected !== null &&
+    (acceptNonnegativeInteger ? Number(selected) >= 0 : correctAnswers.includes(selected));
+  const status = awardAll ? 'correct' : selected === null ? 'skipped' : accepted ? 'correct' : 'wrong';
+  return { selected, correctAnswers, status, awardAll, acceptNonnegativeInteger };
 }
 
 export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
   const counts = { correct: 0, wrong: 0, skipped: 0 };
   const rows = questions.map((q, index) => {
-    const { selected, correctAnswers, status, awardAll } = questionOutcome(q, answers?.[q.id]);
+    const { selected, correctAnswers, status, awardAll, acceptNonnegativeInteger } = questionOutcome(q, answers?.[q.id]);
     const marks = Number(q.marks) > 0 ? Number(q.marks) : 1;
     counts[status]++;
     return {
@@ -48,6 +51,7 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0) {
       selected,
       correctAnswer: correctAnswers.length === 1 ? correctAnswers[0] : null,
       ...(q.officialKey && { correctAnswers, awardAll }),
+      ...(acceptNonnegativeInteger && { acceptNonnegativeInteger }),
       status,
       marks,
       awarded: status === 'correct' ? marks : status === 'wrong' && wrongAnswerPenalty

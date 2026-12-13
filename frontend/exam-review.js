@@ -36,7 +36,8 @@ function renderQuestion(row) {
     const correctAnswers = row.correctAnswers || (row.correctAnswer ? [row.correctAnswer] : []);
     const choices = node('ul', '', 'review-options');
     if (row.question_type === 'NUMERICAL') {
-        card.append(node('p', `Your answer: ${row.selected ?? 'Unattempted'}`), node('p', `Correct answer: ${correctAnswers.join(', ') || 'Unavailable'}`));
+        const correctAnswerText = row.acceptNonnegativeInteger ? 'Any non-negative integer' : correctAnswers.join(', ') || 'Unavailable';
+        card.append(node('p', `Your answer: ${row.selected ?? 'Unattempted'}`), node('p', `Correct answer: ${correctAnswerText}`));
     } else labels.forEach((label, index) => {
         const markers = [];
         if (label === row.selected) markers.push('Your answer');
@@ -54,7 +55,7 @@ function renderQuestion(row) {
     if (row.question_type !== 'NUMERICAL') card.append(choices);
     if (row.selected === null) card.append(node('p', 'You skipped this question.'));
     if (row.awardAll) card.append(node('p', 'Dropped in the final key. Everyone receives full credit.'));
-    if (!correctAnswers.length) card.append(node('p', 'The answer key is unavailable for this question.'));
+    if (!correctAnswers.length && !row.acceptNonnegativeInteger) card.append(node('p', 'The answer key is unavailable for this question.'));
     if (row.question_type !== 'NUMERICAL' && row.status === 'wrong' && row.correctAnswer) {
         const index = labels.indexOf(row.correctAnswer);
         const answer = row.optionTranslations.te?.[index] || row.options[index];

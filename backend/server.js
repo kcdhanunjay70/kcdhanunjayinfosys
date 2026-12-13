@@ -547,10 +547,19 @@ const jee2026April4Shift1Overrides = new Map([
   [jee2026April4Shift1QuestionId, { awardAll: true, correctAnswers: ['A', 'B', 'C', 'D'] }],
 ]);
 
+const jee2026April5Shift1Title = 'JEE Main 2026 - 5 April Shift 1 (Domestic)';
+const jee2026April5Shift1QuestionIds = new Map([[25, '695278325'], [72, '695278372']]);
+const jee2026April5Shift1Overrides = new Map([
+  ['695278325', { awardAll: false, acceptNonnegativeInteger: true, correctAnswers: [] }],
+  ['695278372', { awardAll: false, correctAnswers: ['41', '42'] }],
+]);
+
 function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides) {
   const officialKey = officialOverrides?.get(clean(b.sourceQuestionId));
+  const officialScoring = officialKey?.awardAll ? 'award_all'
+    : officialKey?.acceptNonnegativeInteger ? 'accept_nonnegative_integer' : 'accept_any_listed';
   if (b.officialScoring !== undefined && (!officialKey ||
-      b.officialScoring !== (officialKey.awardAll ? 'award_all' : 'accept_any_listed') ||
+      b.officialScoring !== officialScoring ||
       JSON.stringify(b.officialCorrectAnswers) !== JSON.stringify(officialKey.correctAnswers))) {
     throw Object.assign(new Error('Question does not match the official scoring rule for this paper'), { status: 400 });
   }
@@ -669,7 +678,8 @@ const officialOverrides = june18Shift2 ? june18Shift2Overrides
   : examTitle === jeeApril3Shift1Title && e.type === 'jee main' ? jeeApril3Shift1Overrides
   : examTitle === jeeApril8Shift2Title && e.type === 'jee main' ? jeeApril8Shift2Overrides
   : examTitle === jeeJanuary28Shift1Title && e.type === 'jee main' ? jeeJanuary28Shift1Overrides
-  : examTitle === jee2026April4Shift1Title && e.type === 'jee main' ? jee2026April4Shift1Overrides : undefined;
+  : examTitle === jee2026April4Shift1Title && e.type === 'jee main' ? jee2026April4Shift1Overrides
+  : examTitle === jee2026April5Shift1Title && e.type === 'jee main' ? jee2026April5Shift1Overrides : undefined;
 const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 December Shift 1' ||
   isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
@@ -680,6 +690,14 @@ const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
+  if (officialOverrides === jee2026April5Shift1Overrides) {
+    const expectedId = jee2026April5Shift1QuestionIds.get(index + 1);
+    const sourceId = clean(q.sourceQuestionId);
+    if ((expectedId || officialOverrides.has(sourceId) || q.officialScoring !== undefined) &&
+        (!expectedId || sourceId !== expectedId || Number(q.questionNumber) !== index + 1 || q.question_type !== 'NUMERICAL')) {
+      throw Object.assign(new Error('The 2026 5 April Shift 1 official rules require numerical questions 25 and 72 with their NTA IDs'), {status:400});
+    }
+  }
   if (officialOverrides === jee2026April4Shift1Overrides &&
       (index === 35 || clean(q.sourceQuestionId) === jee2026April4Shift1QuestionId || q.officialScoring !== undefined) &&
       (index !== 35 || Number(q.questionNumber) !== 36 || clean(q.sourceQuestionId) !== jee2026April4Shift1QuestionId || q.question_type === 'NUMERICAL')) {
