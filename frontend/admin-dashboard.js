@@ -58,7 +58,7 @@ async function loadSection(loader, label) {
 
 async function createExam() {
     const format = examFormatSelect.value;
-    const examType = format === jeeBArchFormat ? "jee main" : format;
+    const examType = jeePaperFormats.has(format) ? "jee main" : format;
     try {
         await api("/api/admin/create-exam", {
             method: "POST",
@@ -825,7 +825,10 @@ async function init() {
 const examFormatSelect = document.getElementById("newExamFormat");
 const jeeConfigPanel = document.getElementById("jeeExamConfig");
 const jeeBArchConfigPanel = document.getElementById("jeeBArchConfig");
+const jeeBPlanningConfigPanel = document.getElementById("jeeBPlanningConfig");
 const jeeBArchFormat = "jee main barch";
+const jeeBPlanningFormat = "jee main bplanning";
+const jeePaperFormats = new Set(["jee main", jeeBArchFormat, jeeBPlanningFormat]);
 
 const examSubjectField = document.getElementById("subject");
 const examDurationField = document.getElementById("duration");
@@ -834,8 +837,10 @@ const examMarksField = document.getElementById("total_marks");
 let standardExamValues = null;
 
 function updateExamFormatConfiguration() {
-    const isBArch = examFormatSelect.value === jeeBArchFormat;
-    const isJee = isBArch || examFormatSelect.value === "jee main";
+    const format = examFormatSelect.value;
+    const isBArch = format === jeeBArchFormat;
+    const isBPlanning = format === jeeBPlanningFormat;
+    const isJee = jeePaperFormats.has(format);
 
     if (isJee) {
         if (!standardExamValues) {
@@ -848,7 +853,7 @@ function updateExamFormatConfiguration() {
 
         examSubjectField.value = "JEE Main";
         examDurationField.value = "180";
-        examMarksField.value = "300";
+        examMarksField.value = isBPlanning ? "400" : "300";
 
         examSubjectField.readOnly = true;
         examDurationField.readOnly = true;
@@ -871,7 +876,8 @@ function updateExamFormatConfiguration() {
         examMarksField.placeholder = "Questions / Total Marks";
     }
 
-    jeeConfigPanel.hidden = !isJee || isBArch;
+    jeeConfigPanel.hidden = format !== "jee main";
+    jeeBPlanningConfigPanel.hidden = !isBPlanning;
     jeeBArchConfigPanel.hidden = !isBArch;
 }
 
