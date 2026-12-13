@@ -828,7 +828,9 @@ const jeeBArchConfigPanel = document.getElementById("jeeBArchConfig");
 const jeeBPlanningConfigPanel = document.getElementById("jeeBPlanningConfig");
 const jeeBArchFormat = "jee main barch";
 const jeeBPlanningFormat = "jee main bplanning";
-const jeePaperFormats = new Set(["jee main", jeeBArchFormat, jeeBPlanningFormat]);
+const jeeCombinedConfigPanel = document.getElementById("jeeCombinedConfig");
+const jeeCombinedFormat = "jee main combined";
+const jeePaperFormats = new Set(["jee main", jeeBArchFormat, jeeBPlanningFormat, jeeCombinedFormat]);
 
 const examSubjectField = document.getElementById("subject");
 const examDurationField = document.getElementById("duration");
@@ -840,6 +842,7 @@ function updateExamFormatConfiguration() {
     const format = examFormatSelect.value;
     const isBArch = format === jeeBArchFormat;
     const isBPlanning = format === jeeBPlanningFormat;
+    const isCombined = format === jeeCombinedFormat;
     const isJee = jeePaperFormats.has(format);
 
     if (isJee) {
@@ -852,14 +855,14 @@ function updateExamFormatConfiguration() {
         }
 
         examSubjectField.value = "JEE Main";
-        examDurationField.value = "180";
-        examMarksField.value = isBPlanning ? "400" : "300";
+        examDurationField.value = isCombined ? "210" : "180";
+        examMarksField.value = isBPlanning || isCombined ? "400" : "300";
 
         examSubjectField.readOnly = true;
         examDurationField.readOnly = true;
         examMarksField.readOnly = true;
 
-        examMarksField.placeholder = isBArch ? "Online Maximum Marks" : "Maximum Marks";
+        examMarksField.placeholder = isBArch || isCombined ? "Online Maximum Marks" : "Maximum Marks";
 
     } else {
         if (standardExamValues) {
@@ -878,6 +881,7 @@ function updateExamFormatConfiguration() {
 
     jeeConfigPanel.hidden = format !== "jee main";
     jeeBPlanningConfigPanel.hidden = !isBPlanning;
+    jeeCombinedConfigPanel.hidden = !isCombined;
     jeeBArchConfigPanel.hidden = !isBArch;
 }
 
