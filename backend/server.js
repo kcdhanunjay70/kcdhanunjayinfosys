@@ -346,7 +346,7 @@ const isDscSgtExam=exam=> {
 };
 const softwareInterviewFeeInr=12;
 const isSoftwareInterviewType=type=>String(type||'').startsWith('btech-software-interviews-');
-const isSupportedGateDA = type => type === 'gate da 2025' || type === 'gate da 2026';
+const isSupportedGateDA = type => ['gate da 2024','gate da 2025','gate da 2026'].includes(type);
 function mockAccessType(exam){
   if(isDscSgtExam(exam))return 'free';
   if(isSupportedGateDA(exam?.type)) return null;
@@ -586,6 +586,11 @@ const jeeCombinedApr9Overrides = new Map([
   [jeeCombinedApr9DroppedId, { awardAll: true, correctAnswers: ['A', 'B', 'C', 'D'] }],
 ]);
 
+const gateDA2024MarksToAllId = 'GATE-DA-2024-Q59';
+const gateDA2024Overrides = new Map([
+  [gateDA2024MarksToAllId, {awardAll: true, correctAnswers: []}],
+]);
+
 function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides, gate = false) {
   const officialKey = officialOverrides?.get(clean(b.sourceQuestionId));
   const officialScoring = officialKey?.awardAll ? 'award_all'
@@ -647,7 +652,7 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
   if (
     !clean(b.question) ||
     (hasOptions && (options.length !== 4 || options.some((x, i) => !x && !optionImages[i].length))) ||
-    ((nat || msq) ? !gateKey : (!answer && !officialKey))
+    ((nat || msq) ? (!gateKey && !officialKey) : (!answer && !officialKey))
   ) {
     throw Object.assign(
       new Error('Each question needs text and a valid answer: four options with A/B/C/D, or NUMERICAL with an integer'),
@@ -727,7 +732,8 @@ if (isGateDA) {
     const n = index + 1;
     const section = n <= 10 ? 'GA' : 'DA';
     const marks = n <= 5 || (n >= 11 && n <= 35) ? 1 : 2;
-    const ranges = e.type === 'gate da 2025' ? [24, 31, 48, 59] : [23, 29, 47, 55];
+    const ranges = e.type === 'gate da 2024' ? [28, 30, 46, 56]
+      : e.type === 'gate da 2025' ? [24, 31, 48, 59] : [23, 29, 47, 55];
     const [msqOne, natOne, msqTwo, natTwo] = ranges;
     const type = (n >= msqOne && n < natOne) || (n >= msqTwo && n < natTwo) ? 'MSQ'
       : (n >= natOne && n <= 35) || n >= natTwo ? 'NAT' : 'MCQ';
@@ -739,7 +745,8 @@ if (isGateDA) {
   });
 }
 const june18Shift2 = examTitle === june18Shift2Title;
-const officialOverrides = june18Shift2 ? june18Shift2Overrides
+const officialOverrides = e.type === 'gate da 2024' ? gateDA2024Overrides
+  : june18Shift2 ? june18Shift2Overrides
   : examTitle === constableBookletBTitle ? constableBookletBOverrides
   : examTitle === jeeApril3Shift2Title && e.type === 'jee main' ? jeeApril3Shift2Overrides
   : examTitle === jeeApril3Shift1Title && e.type === 'jee main' ? jeeApril3Shift1Overrides
@@ -762,6 +769,11 @@ const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
+  if (officialOverrides === gateDA2024Overrides &&
+      (index === 58 || clean(q.sourceQuestionId) === gateDA2024MarksToAllId || q.officialScoring !== undefined) &&
+      (index !== 58 || clean(q.sourceQuestionId) !== gateDA2024MarksToAllId || q.officialScoring !== 'award_all')) {
+    throw Object.assign(new Error('GATE DA 2024 final key requires Marks To All for Q59'), {status:400});
+  }
   if (officialOverrides === jeeCombinedApr9Overrides &&
       (index === 88 || clean(q.sourceQuestionId) === jeeCombinedApr9DroppedId || q.officialScoring !== undefined) &&
       (index !== 88 || Number(q.questionNumber) !== 89 || clean(q.sourceQuestionId) !== jeeCombinedApr9DroppedId || q.question_type === 'NUMERICAL')) {

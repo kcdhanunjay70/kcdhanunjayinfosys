@@ -844,8 +844,9 @@ function updateExamFormatConfiguration() {
     const isBPlanning = format === jeeBPlanningFormat;
     const isCombined = format === jeeCombinedFormat;
     const isJee = jeePaperFormats.has(format);
+    const isGate2024 = format === "gate da 2024";
     const isGate2025 = format === "gate da 2025";
-    const isGate = isGate2025 || format === "gate da 2026";
+    const isGate = isGate2024 || isGate2025 || format === "gate da 2026";
 
     if (isJee || isGate) {
         if (!standardExamValues) {
@@ -886,8 +887,8 @@ function updateExamFormatConfiguration() {
     jeeCombinedConfigPanel.hidden = !isCombined;
     document.getElementById("gateDAConfig").hidden = !isGate;
     if (isGate) {
-        document.getElementById("gateDAFormatHeading").textContent = isGate2025 ? "GATE DA 2025" : "GATE DA 2026";
-        document.getElementById("gateDAQuestionCounts").textContent = isGate2025
+        document.getElementById("gateDAFormatHeading").textContent = format.toUpperCase();
+        document.getElementById("gateDAQuestionCounts").textContent = isGate2024 ? "37 MCQ · 12 MSQ · 16 NAT" : isGate2025
             ? "35 MCQ · 18 MSQ · 12 NAT" : "33 MCQ · 14 MSQ · 18 NAT";
     }
     jeeBArchConfigPanel.hidden = !isBArch;

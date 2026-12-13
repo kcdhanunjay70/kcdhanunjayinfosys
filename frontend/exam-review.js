@@ -20,7 +20,7 @@ function addImages(parent, paths, label) {
         const image = node('img');
         image.alt = `${label} image ${index + 1}`;
         image.loading = 'lazy';
-        image.src = path.startsWith("/assets/gate-da-2026/") ? `${path}?v=clean-2` : path;
+        image.src = /^\/assets\/gate-da-202[456]\//.test(path) ? `${path}?v=clean-3` : path;
         parent.append(image);
     });
 }
@@ -38,7 +38,7 @@ function renderQuestion(row) {
     const numerical = ['NUMERICAL','NAT'].includes(row.question_type);
     if (numerical) {
         const range = row.acceptedRange;
-        const correctAnswerText = range ? `${range.min} to ${range.max} (inclusive)` : row.acceptNonnegativeInteger ? 'Any non-negative integer' : correctAnswers.join(', ') || 'Unavailable';
+        const correctAnswerText = range ? `${range.min} to ${range.max} (inclusive)` : row.awardAll ? 'Marks To All' : row.acceptNonnegativeInteger ? 'Any non-negative integer' : correctAnswers.join(', ') || 'Unavailable';
         card.append(node('p', `Your answer: ${row.selected ?? 'Unattempted'}`), node('p', `Correct answer: ${correctAnswerText}`));
     } else labels.forEach((label, index) => {
         const markers = [];
@@ -57,8 +57,8 @@ function renderQuestion(row) {
     });
     if (!numerical) card.append(choices);
     if (row.selected === null) card.append(node('p', 'You skipped this question.'));
-    if (row.awardAll) card.append(node('p', 'Dropped in the final key. Everyone receives full credit.'));
-    if (!correctAnswers.length && !row.acceptNonnegativeInteger && !row.acceptedRange) card.append(node('p', 'The answer key is unavailable for this question.'));
+    if (row.awardAll) card.append(node('p', row.question_type === 'NAT' ? 'Marks To All in the final key. Everyone receives full credit.' : 'Dropped in the final key. Everyone receives full credit.'));
+    if (!correctAnswers.length && !row.awardAll && !row.acceptNonnegativeInteger && !row.acceptedRange) card.append(node('p', 'The answer key is unavailable for this question.'));
     if (!numerical && row.status === 'wrong' && row.correctAnswer) {
         const index = labels.indexOf(row.correctAnswer);
         const answer = row.optionTranslations.te?.[index] || row.options[index];

@@ -1902,11 +1902,11 @@
       };
     }
 
-    const isGateDAPaper = () => ["gate da 2025", "gate da 2026"].includes(exam?.actualType);
+    const isGateDAPaper = () => ["gate da 2024", "gate da 2025", "gate da 2026"].includes(exam?.actualType);
 
     function renderImages(images, alt = "Question image") {
       const clean = (images || []).map(safeImageUrl).filter(Boolean).map(src =>
-        src.startsWith("/assets/gate-da-2026/") ? `${src}?v=clean-2` : src);
+        /^\/assets\/gate-da-202[456]\//.test(src) ? `${src}?v=clean-3` : src);
       if (!clean.length) return "";
       return `<div class="media-list">${clean.map((src) => `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy"></img>`).join("")}</div>`;
     }
