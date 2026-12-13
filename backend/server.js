@@ -348,6 +348,7 @@ const softwareInterviewFeeInr=12;
 const isSoftwareInterviewType=type=>String(type||'').startsWith('btech-software-interviews-');
 function mockAccessType(exam){
   if(isDscSgtExam(exam))return 'free';
+  if(exam?.type === 'gate da 2026') return null;
   const title=String(exam?.title||'');
   const marker=/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\b/i;
   const match=title.match(/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\s*[-–—:#]?\s*(\d+)\b/i);
