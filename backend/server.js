@@ -578,6 +578,12 @@ const jeeBPlanningApr9Overrides = new Map([
   [jeeBPlanningApr9DroppedId, { awardAll: true, correctAnswers: ['A', 'B', 'C', 'D'] }],
 ]);
 
+const jeeCombinedApr9Title = 'JEE Main 2025 - 9 April Shift 1 (B.Arch and B.Planning Domestic) - Objective Practice';
+const jeeCombinedApr9DroppedId = '3475772072';
+const jeeCombinedApr9Overrides = new Map([
+  [jeeCombinedApr9DroppedId, { awardAll: true, correctAnswers: ['A', 'B', 'C', 'D'] }],
+]);
+
 function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides) {
   const officialKey = officialOverrides?.get(clean(b.sourceQuestionId));
   const officialScoring = officialKey?.awardAll ? 'award_all'
@@ -707,7 +713,8 @@ const officialOverrides = june18Shift2 ? june18Shift2Overrides
   : examTitle === jee2026April6Shift2Title && e.type === 'jee main' ? jee2026April6Shift2Overrides
   : examTitle === jee2026April8Shift2Title && e.type === 'jee main' ? jee2026April8Shift2Overrides
   : examTitle === jeeBArchJan30Title && e.type === 'jee main' ? jeeBArchJan30Overrides
-  : examTitle === jeeBPlanningApr9Title && e.type === 'jee main' ? jeeBPlanningApr9Overrides : undefined;
+  : examTitle === jeeBPlanningApr9Title && e.type === 'jee main' ? jeeBPlanningApr9Overrides
+  : examTitle === jeeCombinedApr9Title && e.type === 'jee main' ? jeeCombinedApr9Overrides : undefined;
 const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 December Shift 1' ||
   isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
@@ -718,6 +725,11 @@ const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
+  if (officialOverrides === jeeCombinedApr9Overrides &&
+      (index === 88 || clean(q.sourceQuestionId) === jeeCombinedApr9DroppedId || q.officialScoring !== undefined) &&
+      (index !== 88 || Number(q.questionNumber) !== 89 || clean(q.sourceQuestionId) !== jeeCombinedApr9DroppedId || q.question_type === 'NUMERICAL')) {
+    throw Object.assign(new Error('The combined 9 April Shift 1 key requires MCQ 89 with NTA ID 3475772072'), {status:400});
+  }
   if (officialOverrides === jeeBPlanningApr9Overrides &&
       (index === 88 || clean(q.sourceQuestionId) === jeeBPlanningApr9DroppedId || q.officialScoring !== undefined) &&
       (index !== 88 || Number(q.questionNumber) !== 89 || clean(q.sourceQuestionId) !== jeeBPlanningApr9DroppedId || q.question_type === 'NUMERICAL')) {

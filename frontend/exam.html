@@ -1021,8 +1021,8 @@
         <nav class="message" id="barchDrawingPractice" aria-label="Drawing Practice" hidden>
           <strong>Drawing Practice</strong> · 100 marks · Complete on paper
           <div class="language-row">
-            <a class="btn secondary" href="/assets/jee-main-2025-jan30-shift2-barch/drawing.html#q76" target="_blank" rel="noopener">Open Q76</a>
-            <a class="btn secondary" href="/assets/jee-main-2025-jan30-shift2-barch/drawing.html#q77" target="_blank" rel="noopener">Open Q77</a>
+            <a class="btn secondary" id="drawingPracticeFirst" href="/assets/jee-main-2025-jan30-shift2-barch/drawing.html#q76" target="_blank" rel="noopener">Open Q76</a>
+            <a class="btn secondary" id="drawingPracticeSecond" href="/assets/jee-main-2025-jan30-shift2-barch/drawing.html#q77" target="_blank" rel="noopener">Open Q77</a>
           </div>
         </nav>
         <div class="exam-tools">
@@ -2137,8 +2137,16 @@
       if (!questions.length) throw new Error("No questions found for this mock exam");
 
       el("examTitle").textContent = data.title || "Mock Exam";
-      el("barchDrawingPractice").hidden =
-        data.title?.trim() !== "JEE Main 2025 - 30 January Shift 2 (B.Arch) - Objective Practice";
+      const drawingTitle = data.title?.trim();
+      const isCombinedDrawingPaper = drawingTitle === "JEE Main 2025 - 9 April Shift 1 (B.Arch and B.Planning Domestic) - Objective Practice";
+      el("barchDrawingPractice").hidden = !isCombinedDrawingPaper &&
+        drawingTitle !== "JEE Main 2025 - 30 January Shift 2 (B.Arch) - Objective Practice";
+      if (isCombinedDrawingPaper) {
+        el("drawingPracticeFirst").href = "/assets/jee-main-2025-apr09-shift1-barch-bplanning/drawing.html#q101";
+        el("drawingPracticeFirst").textContent = "Open Q101";
+        el("drawingPracticeSecond").href = "/assets/jee-main-2025-apr09-shift1-barch-bplanning/drawing.html#q102";
+        el("drawingPracticeSecond").textContent = "Open Q102";
+      }
       const examType = data.actualType || requestedType;
       const examTypeLabel = data.interviewPractice?.track || (/^RRB NTPC 2026 [–-] CBT-[12] Mock Test /i.test(data.title)
         ? data.subject
