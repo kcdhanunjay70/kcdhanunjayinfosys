@@ -56,6 +56,10 @@ function renderQuestion(row) {
         choices.append(option);
     });
     if (!numerical) card.append(choices);
+    if (row.question_type === 'MSQ' && correctAnswers.some(answer => answer.length > 1)) {
+        const sets = correctAnswers.map(answer => [...answer].join(', '));
+        card.append(node('p', 'Accepted option sets: ' + sets.join(' or ')));
+    }
     if (row.selected === null) card.append(node('p', 'You skipped this question.'));
     if (row.awardAll) card.append(node('p', row.question_type === 'NAT' ? 'Marks To All in the final key. Everyone receives full credit.' : 'Dropped in the final key. Everyone receives full credit.'));
     if (!correctAnswers.length && !row.awardAll && !row.acceptNonnegativeInteger && !row.acceptedRange) card.append(node('p', 'The answer key is unavailable for this question.'));

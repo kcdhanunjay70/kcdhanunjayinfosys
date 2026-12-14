@@ -40,10 +40,11 @@ export function questionOutcome(question, answer) {
   let accepted = false;
   if (selected !== null) {
     if (question.question_type === 'MSQ') {
-      accepted = selected === correctAnswers.join('');
+      accepted = question.officialKey ? correctAnswers.includes(selected) : selected === correctAnswers.join('');
     } else if (question.question_type === 'NAT') {
       const range = question.acceptedRange;
-      accepted = !!range && Number(selected) >= Number(range.min) && Number(selected) <= Number(range.max);
+      accepted = range ? Number(selected) >= Number(range.min) && Number(selected) <= Number(range.max)
+        : Boolean(question.officialKey && correctAnswers.some(value => Number(value) === Number(selected)));
     } else {
       accepted = acceptNonnegativeInteger ? Number(selected) >= 0 : correctAnswers.includes(selected);
     }
