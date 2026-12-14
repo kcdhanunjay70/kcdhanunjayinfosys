@@ -235,7 +235,7 @@
       background: rgba(14, 53, 79, 0.38);
     }
     #groupOneDetails h2 { margin: 0 0 8px; font-size: 1rem; }
-    #groupOneDetails .gate-types-heading { margin-top: 16px; }
+    #groupOneDetails .gate-summary-group { text-align: start; }
     #groupOneDetails table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     #groupOneDetails th, #groupOneDetails td {
       padding: 6px;
@@ -1791,13 +1791,13 @@
       return /\b(?:AP\s+)?Police[\s-]+(?:SI|Sub[\s-]*Inspector)\b/i.test(identity);
     }
 
-    function renderGateQuestionTypes(questions, language, questionLabel, marksLabel) {
+    function renderGateSummary(questions, sections, language, subjectLabel, questionLabel, marksLabel, totalLabel, totalMarks) {
       const copy = {
-        en: ["Question types", "Type", "Marks per question", "Wrong-answer penalty"],
-        te: ["ప్రశ్నల రకాలు", "రకం", "ప్రతి ప్రశ్నకు మార్కులు", "తప్పు జవాబుకు కోత"],
-        hi: ["प्रश्नों के प्रकार", "प्रकार", "प्रति प्रश्न अंक", "गलत उत्तर पर कटौती"],
+        en: ["Exam breakdown", "Question types", "Marks per question", "Wrong-answer penalty"],
+        te: ["పరీక్ష వివరాలు", "ప్రశ్నల రకాలు", "ప్రతి ప్రశ్నకు మార్కులు", "తప్పు జవాబుకు కోత"],
+        hi: ["परीक्षा विवरण", "प्रश्नों के प्रकार", "प्रति प्रश्न अंक", "गलत उत्तर पर कटौती"],
       };
-      const [heading, typeLabel, weightLabel, penaltyLabel] = copy[language] || copy.en;
+      const [heading, typesLabel, weightLabel, penaltyLabel] = copy[language] || copy.en;
       const rows = new Map([
         ["MCQ", { label: "MCQ", count: 0, marks: 0, weights: new Set(), penalty: "−⅓ / −⅔" }],
         ["MSQ", { label: "MSQ", count: 0, marks: 0, weights: new Set(), penalty: "0" }],
@@ -1814,15 +1814,22 @@
       }
       if (!questions.length) return "";
       return `
-        <h2 class="gate-types-heading">${heading}</h2>
+        <h2>${heading}</h2>
         <table aria-label="${heading}">
-          <thead><tr><th scope="col">${typeLabel}</th><th scope="col">${questionLabel}</th><th scope="col">${marksLabel}</th><th scope="col">${weightLabel}</th><th scope="col">${penaltyLabel}</th></tr></thead>
-          <tbody>${[...rows.values()].filter(row => row.count).map(row => {
+          <thead><tr><th scope="col">${subjectLabel} / ${typesLabel}</th><th scope="col">${questionLabel}</th><th scope="col">${marksLabel}</th><th scope="col">${weightLabel}</th><th scope="col">${penaltyLabel}</th></tr></thead>
+          ${sections.length ? `<tbody>
+            <tr><th class="gate-summary-group" scope="rowgroup" colspan="5">${subjectLabel}</th></tr>
+            ${sections.map(row => `<tr><th scope="row">${escapeHtml(row.translations?.[language] || row.title)}</th><td>${escapeHtml(row.questions)}</td><td>${escapeHtml(row.marks)}</td><td>—</td><td>—</td></tr>`).join("")}
+          </tbody>` : ""}
+          <tbody>
+          <tr><th class="gate-summary-group" scope="rowgroup" colspan="5">${typesLabel}</th></tr>
+          ${[...rows.values()].filter(row => row.count).map(row => {
             const weights = [...row.weights].sort((a, b) => a - b);
             const penalty = row.label === "MCQ" && weights.length === 1
               ? ({ 1: "−⅓", 2: "−⅔" }[weights[0]] ?? row.penalty) : row.penalty;
             return `<tr><th scope="row">${row.label}</th><td>${row.count}</td><td>${row.marks}</td><td>${weights.join(" / ")}</td><td>${penalty}</td></tr>`;
           }).join("")}</tbody>
+          <tfoot><tr><th scope="row">${totalLabel}</th><td>${questions.length}</td><td>${escapeHtml(totalMarks ?? [...rows.values()].reduce((sum, row) => sum + row.marks, 0))}</td><td>—</td><td>—</td></tr></tfoot>
         </table>`;
     }
 
@@ -1836,19 +1843,19 @@
       const [heading, subject, questionLabel, marks, total, jobs, vacancies, notice] =
         groupOneCopy[activeLanguage] || groupOneCopy.en;
       const gateTypes = /\bgate\b/i.test(examIdentity)
-        ? renderGateQuestionTypes(questions, activeLanguage, questionLabel, marks) : "";
+        ? renderGateSummary(questions, sections, activeLanguage, subject, questionLabel, marks, total,
+          exam.syllabus?.totalMarks ?? exam.total_marks) : "";
       panel.hidden = sections.length === 0 && !gateTypes;
       if (panel.hidden) return;
       const languageIndex = ['en', 'te', 'hi'].indexOf(activeLanguage);
       const jobsOpen = panel.querySelector("details")?.open;
-      panel.innerHTML = `
+      panel.innerHTML = gateTypes || `
         ${sections.length ? `<h2>${heading}</h2>
         <table>
           <thead><tr><th scope="col">${subject}</th><th scope="col">${questionLabel}</th><th scope="col">${marks}</th></tr></thead>
           <tbody>${sections.map(row => `<tr><th scope="row">${escapeHtml(row.translations?.[activeLanguage] || row.title)}</th><td>${escapeHtml(row.questions)}</td><td>${escapeHtml(row.marks)}</td></tr>`).join("")}</tbody>
           <tfoot><tr><th scope="row">${total}</th><td>${questions.length}</td><td>${escapeHtml(exam.syllabus?.totalMarks ?? exam.total_marks)}</td></tr></tfoot>
         </table>` : ""}
-        ${gateTypes}
         ${isGroupOne ? `<details ${jobsOpen ? "open" : ""}>
           <summary>${jobs} · 166 ${vacancies}</summary>
           <ul>${groupOnePosts.map(post => `<li>${post[languageIndex] || post[0]} — ${post[3]}</li>`).join("")}</ul>
