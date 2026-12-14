@@ -1902,7 +1902,7 @@
       };
     }
 
-    const isGateDAPaper = () => ["gate da 2024", "gate da 2025", "gate da 2026"].includes(exam?.actualType);
+    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate cs 2026 set 1"].includes(exam?.actualType);
 
     function renderImages(images, alt = "Question image") {
       const clean = (images || []).map(safeImageUrl).filter(Boolean).map(src =>
@@ -1960,7 +1960,7 @@
             zoologyAnswerMatrix && /^(?:[IVX]+\s+){3}[IVX]+$/i.test(text.trim())
               ? `<span class="zoology-answer-grid">${zoologyAnswerCells(text.trim().split(/\s+/))}</span>`
               : text ? (useDscPdfLayout ? formatDscPdfText(text) : formatTextHtml(text)) : "",
-            !text && optionImages.length && !isGateDAPaper() ? `<span class="image-only-note">Image option</span>` : "",
+            !text && optionImages.length && !isGatePaper() ? `<span class="image-only-note">Image option</span>` : "",
             renderImages(optionImages, `Option ${label} image`),
           ].filter(Boolean).join("");
           return `
@@ -1988,11 +1988,11 @@
 
         return `
           ${headings}
-          <article class="question-card${isGateDAPaper() ? " gate-question" : ""}" id="question-${index + 1}">
+          <article class="question-card${isGatePaper() ? " gate-question" : ""}" id="question-${index + 1}">
             <div class="question-top">
               <span class="question-number">${index + 1}</span>
               <div class="question-text">
-                ${isGateDAPaper() && /^Question \d+$/.test(questionText) ? "" : questionBody}
+                ${isGatePaper() && /^Question \d+$/.test(questionText) ? "" : questionBody}
                 ${question.sourcePdf ? `<div class="source">${escapeHtml(question.sourcePdf)}</div>` : ""}
               </div>
             </div>

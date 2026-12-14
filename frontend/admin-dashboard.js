@@ -846,7 +846,8 @@ function updateExamFormatConfiguration() {
     const isJee = jeePaperFormats.has(format);
     const isGate2024 = format === "gate da 2024";
     const isGate2025 = format === "gate da 2025";
-    const isGate = isGate2024 || isGate2025 || format === "gate da 2026";
+    const isGateCS = format === "gate cs 2026 set 1";
+    const isGate = isGateCS || isGate2024 || isGate2025 || format === "gate da 2026";
 
     if (isJee || isGate) {
         if (!standardExamValues) {
@@ -857,7 +858,7 @@ function updateExamFormatConfiguration() {
             };
         }
 
-        examSubjectField.value = isGate ? "GATE DA" : "JEE Main";
+        examSubjectField.value = isGateCS ? "GATE CS" : isGate ? "GATE DA" : "JEE Main";
         examDurationField.value = isCombined ? "210" : "180";
         examMarksField.value = isGate ? "100" : isBPlanning || isCombined ? "400" : "300";
 
@@ -887,8 +888,8 @@ function updateExamFormatConfiguration() {
     jeeCombinedConfigPanel.hidden = !isCombined;
     document.getElementById("gateDAConfig").hidden = !isGate;
     if (isGate) {
-        document.getElementById("gateDAFormatHeading").textContent = format.toUpperCase();
-        document.getElementById("gateDAQuestionCounts").textContent = isGate2024 ? "37 MCQ · 12 MSQ · 16 NAT" : isGate2025
+        document.getElementById("gateDAFormatHeading").textContent = isGateCS ? "GATE CS 2026 - Set 1" : format.toUpperCase();
+        document.getElementById("gateDAQuestionCounts").textContent = isGateCS ? "28 MCQ · 24 MSQ · 13 NAT" : isGate2024 ? "37 MCQ · 12 MSQ · 16 NAT" : isGate2025
             ? "35 MCQ · 18 MSQ · 12 NAT" : "33 MCQ · 14 MSQ · 18 NAT";
     }
     jeeBArchConfigPanel.hidden = !isBArch;

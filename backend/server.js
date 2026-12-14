@@ -346,10 +346,10 @@ const isDscSgtExam=exam=> {
 };
 const softwareInterviewFeeInr=12;
 const isSoftwareInterviewType=type=>String(type||'').startsWith('btech-software-interviews-');
-const isSupportedGateDA = type => ['gate da 2024','gate da 2025','gate da 2026'].includes(type);
+const isSupportedGatePaper = type => ['gate da 2024','gate da 2025','gate da 2026','gate cs 2026 set 1'].includes(type);
 function mockAccessType(exam){
   if(isDscSgtExam(exam))return 'free';
-  if(isSupportedGateDA(exam?.type)) return null;
+  if(isSupportedGatePaper(exam?.type)) return null;
   const title=String(exam?.title||'');
   const marker=/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\b/i;
   const match=title.match(/\b(?:mock(?:\s+(?:test|exam|paper))?|practice\s+test)\s*[-–—:#]?\s*(\d+)\b/i);
@@ -723,24 +723,27 @@ const requiredBatchLanguages=['te','hi'].filter(lang=>
   )
 );
 const examTitle = clean(e.title);
-const isGateDA = isSupportedGateDA(e.type);
-if (isGateDA) {
+const isGatePaper = isSupportedGatePaper(e.type);
+if (isGatePaper) {
   if (items.length !== 65 || Number(e.total_marks) !== 100 || Number(e.duration) !== 180 || translationsOnly) {
-    throw Object.assign(new Error('GATE DA requires the complete 65-question paper, 180 minutes and 100 marks'), {status:400});
+    throw Object.assign(new Error('GATE requires the complete 65-question paper, 180 minutes and 100 marks'), {status:400});
   }
   items.forEach((q, index) => {
     const n = index + 1;
-    const section = n <= 10 ? 'GA' : 'DA';
+    const isCS = e.type === 'gate cs 2026 set 1';
+    const section = n <= 10 ? 'GA' : isCS ? 'CS-1' : 'DA';
+    const sectionHeading = section === 'GA' ? 'General Aptitude'
+      : isCS ? 'Computer Science & Information Technology' : 'Data Science & Artificial Intelligence';
     const marks = n <= 5 || (n >= 11 && n <= 35) ? 1 : 2;
-    const ranges = e.type === 'gate da 2024' ? [28, 30, 46, 56]
+    const ranges = isCS ? [19, 32, 46, 57] : e.type === 'gate da 2024' ? [28, 30, 46, 56]
       : e.type === 'gate da 2025' ? [24, 31, 48, 59] : [23, 29, 47, 55];
     const [msqOne, natOne, msqTwo, natTwo] = ranges;
     const type = (n >= msqOne && n < natOne) || (n >= msqTwo && n < natTwo) ? 'MSQ'
       : (n >= natOne && n <= 35) || n >= natTwo ? 'NAT' : 'MCQ';
     if (!q || q.questionNumber !== n || q.section !== section ||
-        q.sectionHeading !== (section === 'GA' ? 'General Aptitude' : 'Data Science & Artificial Intelligence') ||
+        q.sectionHeading !== sectionHeading ||
         q.marks !== marks || q.question_type !== type) {
-      throw Object.assign(new Error('Invalid GATE DA number, section, marks or type at question '+n), {status:400});
+      throw Object.assign(new Error('Invalid GATE number, section, marks or type at question '+n), {status:400});
     }
   });
 }
@@ -838,7 +841,7 @@ const qs=items.map((q,index)=>{
     throw Object.assign(new Error('The Booklet B official scoring rule applies only to question 89'), {status:400});
   }
   if(q.question_type === 'NUMERICAL' && e.type !== 'jee main') throw Object.assign(new Error('Numerical questions require exam type jee main'),{status:400});
-  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,officialOverrides,isGateDA);
+  const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,officialOverrides,isGatePaper);
   if(e.type === 'jee main' && normalized.marks !== 4) throw Object.assign(new Error('JEE Main questions require marks: 4'),{status:400});
 
   for(const lang of ['te','hi']){
@@ -914,11 +917,11 @@ try{
       return;
     }
 
-    if (isGateDA && !replaceExisting) {
+    if (isGatePaper && !replaceExisting) {
       // Claim the empty exam inside the transaction to reject duplicate paper uploads.
       const claimed = await c('exams').updateOne({id:examId,question_count:0}, {$set:{question_count:qs.length}}, {session});
       if (!claimed.matchedCount || await questionsCollection.findOne({exam_id:examId}, {session,projection:{_id:1}})) {
-        throw Object.assign(new Error('GATE DA already has questions. Use Replace Questions.'), {status:409});
+        throw Object.assign(new Error('GATE paper already has questions. Use Replace Questions.'), {status:409});
       }
     }
     if (replaceExisting) {
@@ -972,7 +975,7 @@ try{
       }
     }
 
-    if (!replaceExisting && !isGateDA) {
+    if (!replaceExisting && !isGatePaper) {
       const updated=await c('exams').updateOne(
         {id:examId},
         {$inc:{question_count:qs.length}},
@@ -1363,7 +1366,7 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   const hasOneThirdPenalty = paper.exam.wrong_answer_penalty === 'one-third' ||
     paper.exam.type === 'rrb station master cbt';
   const wrongAnswerPenalty = paper.exam.type === 'jee main' ? 1 : hasOneThirdPenalty ? 1 / 3 : 0;
-  const gate = isSupportedGateDA(paper.exam.type);
+  const gate = isSupportedGatePaper(paper.exam.type);
   let gateTotalThirds = 0;
   let correctMarks = 0;
   let wrong = 0;
