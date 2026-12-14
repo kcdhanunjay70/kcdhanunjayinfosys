@@ -124,6 +124,11 @@
       .exam-institute-links .whatsapp-link { animation: none; }
     }
     .exam-institute-links a:hover,
+    .language-tools .whatsapp-community-link {
+      --link-fill: #d1fae5;
+      --link-border: #6ee7b7;
+      --link-text: #064e3b;
+    }
     .language-tools .website-link:hover {
       text-decoration: underline;
       box-shadow: inset 0 0 0 1px currentColor;
@@ -236,6 +241,22 @@
     }
     #groupOneDetails h2 { margin: 0 0 8px; font-size: 1rem; }
     #groupOneDetails .gate-summary-group { text-align: start; }
+    #groupOneDetails th.gate-types-label {
+      padding-block: 7px;
+      text-align: center;
+      color: #14334a;
+      background: linear-gradient(110deg, #c4edff, #fef3ae, #bbf7d0, #c4edff);
+      background-size: 220% 100%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #groupOneDetails th.gate-types-label {
+        animation: gate-types-shimmer 2s ease-in-out 2 alternate;
+      }
+    }
+    @keyframes gate-types-shimmer {
+      from { background-position: 0 50%; }
+      to { background-position: 100% 50%; }
+    }
     #groupOneDetails table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     #groupOneDetails th, #groupOneDetails td {
       padding: 6px;
@@ -1039,6 +1060,8 @@
           <div class="language-tools">
             <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
             <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Website Cloud</a>
+            <a class="website-link whatsapp-community-link" href="https://chat.whatsapp.com/CQ3muQ1wkl8Ju5i8iJVrqO" target="_blank" rel="noopener noreferrer">WhatsApp Group</a>
+            <a class="website-link whatsapp-community-link" href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
             <a class="website-link" id="interviewPracticeLink" href="#interviewPractice" hidden>Coding &amp; Test Cases</a>
           </div>
           <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
@@ -1826,7 +1849,7 @@
             ${sections.map(row => `<tr><th scope="row">${escapeHtml(row.translations?.[language] || row.title)}</th><td>${escapeHtml(row.questions)}</td><td>${escapeHtml(row.marks)}</td><td>—</td><td>—</td></tr>`).join("")}
           </tbody>` : ""}
           <tbody>
-          <tr><th class="gate-summary-group" scope="rowgroup" colspan="5">${typesLabel}</th></tr>
+          <tr><th class="gate-summary-group gate-types-label" scope="rowgroup" colspan="5">${typesLabel}</th></tr>
           ${[...rows.values()].filter(row => row.count).map(row => {
             const weights = [...row.weights].sort((a, b) => a - b);
             const penalty = row.label === "MCQ" && weights.length === 1
