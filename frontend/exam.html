@@ -146,6 +146,34 @@
       --link-border: #6ee7b7;
       --link-text: #064e3b;
     }
+    @property --exam-highlight {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      body.exam-before-start:has(#startExam:not([hidden])) {
+        animation: exam-header-pulse 2.2s ease-in-out 2;
+      }
+      .exam-before-start .exam-heading-row :is(h1, .subtext, .language-btn, .website-link, #startExam),
+      .exam-before-start .exam-institute-links .whatsapp-link,
+      .exam-before-start #groupOneDetails th.gate-types-label {
+        text-shadow: 0 0 7px rgb(14 116 144 / calc(var(--exam-highlight) * .35));
+      }
+      .exam-before-start .language-tools :is(.language-btn, .website-link, #startExam):not(:disabled),
+      .exam-before-start .exam-institute-links .whatsapp-link {
+        filter: drop-shadow(0 0 5px rgb(14 165 233 / calc(var(--exam-highlight) * .48)));
+      }
+      .exam-before-start .exam-institute-links .whatsapp-link,
+      .exam-before-start #groupOneDetails th.gate-types-label {
+        animation: none;
+        background-position: calc(var(--exam-highlight) * 100%) 50%;
+      }
+    }
+    @keyframes exam-header-pulse {
+      0%, 100% { --exam-highlight: 0; }
+      50% { --exam-highlight: 1; }
+    }
     .language-tools .website-link:hover {
       text-decoration: underline;
       box-shadow: inset 0 0 0 1px currentColor;
@@ -266,7 +294,7 @@
       background-size: 220% 100%;
     }
     @media (prefers-reduced-motion: no-preference) {
-      #groupOneDetails th.gate-types-label {
+      body:not(.exam-before-start) #groupOneDetails th.gate-types-label {
         animation: gate-types-shimmer 2s ease-in-out 2 alternate;
       }
     }
