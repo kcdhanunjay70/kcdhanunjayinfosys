@@ -1902,7 +1902,7 @@
       };
     }
 
-    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate cs 2026 set 1"].includes(exam?.actualType);
+    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate cs 2026 set 1", "gate cs 2026 set 2"].includes(exam?.actualType);
 
     function renderImages(images, alt = "Question image") {
       const clean = (images || []).map(safeImageUrl).filter(Boolean).map(src =>
