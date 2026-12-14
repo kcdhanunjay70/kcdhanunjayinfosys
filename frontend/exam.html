@@ -73,6 +73,22 @@
       padding: 10px 18px;
       border-bottom: 1px solid rgba(125, 211, 252, 0.24);
     }
+    .exam-heading-row {
+      display: grid;
+      width: 100%;
+      gap: 8px 14px;
+      align-items: center;
+    }
+    .exam-heading-row .paper-head {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+    @media (min-width: 1024px) {
+      .exam-heading-row { grid-template-columns: minmax(0, 1fr) minmax(0, 56%); }
+      .exam-heading-row .language-tools,
+      .exam-heading-row .exam-actions { justify-content: flex-end; }
+    }
     .language-tools,
     .language-row,
     .exam-institute-links {
@@ -84,6 +100,7 @@
       min-width: 0;
       width: 100%;
       align-items: stretch;
+      justify-content: center;
     }
     .exam-institute-links a,
     .language-tools .website-link {
@@ -1062,9 +1079,26 @@
   <main class="layout">
     <section class="paper">
       <header class="exam-paper-header">
-        <div class="paper-head">
-          <h1 id="examTitle">Loading mock exam...</h1>
-          <p class="subtext" id="examMeta">Please wait while questions are loaded.</p>
+        <div class="exam-tools">
+          <div class="exam-heading-row">
+            <div class="paper-head">
+              <h1 id="examTitle">Loading mock exam...</h1>
+              <p class="subtext" id="examMeta">Please wait while questions are loaded.</p>
+            </div>
+            <div class="language-tools">
+              <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
+              <div class="exam-actions">
+                <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Website Cloud</a>
+                <a class="website-link whatsapp-community-link" href="https://chat.whatsapp.com/CQ3muQ1wkl8Ju5i8iJVrqO" target="_blank" rel="noopener noreferrer">WhatsApp Group</a>
+                <a class="website-link whatsapp-community-link" href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
+                <button class="btn" id="startExam" type="button" hidden>Start Exam</button>
+              </div>
+              <a class="website-link" id="interviewPracticeLink" href="#interviewPractice" hidden>Coding &amp; Test Cases</a>
+            </div>
+          </div>
+          <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
+            <a class="whatsapp-link whatsapp-enquiry" href="https://wa.me/919494705353?text=HI" target="_blank" rel="noopener">Send <strong>“HI”</strong> on WhatsApp to <strong>9494705353</strong> to learn about Central Government Certification Courses, Online Mobile/Desktop/Laptop Mock exams, and Online Training at <span class="whatsapp-institute-line"><strong>K.C. Dhanunjay Infosys Computer Institute.</strong></span></a>
+          </nav>
         </div>
         <nav class="message" id="barchDrawingPractice" aria-label="Drawing Practice" hidden>
           <strong>Drawing Practice</strong> · 100 marks · Complete on paper
@@ -1073,21 +1107,6 @@
             <a class="btn secondary" id="drawingPracticeSecond" href="/assets/jee-main-2025-jan30-shift2-barch/drawing.html#q77" target="_blank" rel="noopener">Open Q77</a>
           </div>
         </nav>
-        <div class="exam-tools">
-          <div class="language-tools">
-            <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
-            <div class="exam-actions">
-              <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Website Cloud</a>
-              <a class="website-link whatsapp-community-link" href="https://chat.whatsapp.com/CQ3muQ1wkl8Ju5i8iJVrqO" target="_blank" rel="noopener noreferrer">WhatsApp Group</a>
-              <a class="website-link whatsapp-community-link" href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
-              <button class="btn" id="startExam" type="button" hidden>Start Exam</button>
-            </div>
-            <a class="website-link" id="interviewPracticeLink" href="#interviewPractice" hidden>Coding &amp; Test Cases</a>
-          </div>
-          <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
-            <a class="whatsapp-link whatsapp-enquiry" href="https://wa.me/919494705353?text=HI" target="_blank" rel="noopener">Send <strong>“HI”</strong> on WhatsApp to <strong>9494705353</strong> to learn about Central Government Certification Courses, Online Mobile/Desktop/Laptop Mock exams, and Online Training at <span class="whatsapp-institute-line"><strong>K.C. Dhanunjay Infosys Computer Institute.</strong></span></a>
-          </nav>
-        </div>
       </header>
       <section class="result" id="resultBox" aria-label="Exam result" aria-live="polite" tabindex="-1" hidden></section>
       <div class="message" id="message">Loading questions and options...</div>
