@@ -852,7 +852,8 @@ function updateExamFormatConfiguration() {
     const isGateCS2024 = format === "gate cs 2024 set 1";
     const isGateCS2024Set2 = format === "gate cs 2024 set 2";
     const isGateCS2023 = format === "gate cs 2023";
-    const isGateCS = isGateCS2023 || isGateCS2024Set2 || isGateCS2024 || isGateCS2025Set2 || isGateCS2025 || isGateCS2 || format === "gate cs 2026 set 1";
+    const isGateCS2022 = format === "gate cs 2022";
+    const isGateCS = isGateCS2022 || isGateCS2023 || isGateCS2024Set2 || isGateCS2024 || isGateCS2025Set2 || isGateCS2025 || isGateCS2 || format === "gate cs 2026 set 1";
     const isGate = isGateCS || isGate2024 || isGate2025 || format === "gate da 2026";
 
     if (isJee || isGate) {
@@ -894,8 +895,8 @@ function updateExamFormatConfiguration() {
     jeeCombinedConfigPanel.hidden = !isCombined;
     document.getElementById("gateDAConfig").hidden = !isGate;
     if (isGate) {
-        document.getElementById("gateDAFormatHeading").textContent = isGateCS2023 ? "GATE CS 2023" : isGateCS2024Set2 ? "GATE CS 2024 - Set 2" : isGateCS2024 ? "GATE CS 2024 - Set 1" : isGateCS2025Set2 ? "GATE CS 2025 - Set 2" : isGateCS2025 ? "GATE CS 2025 - Set 1" : isGateCS2 ? "GATE CS 2026 - Set 2" : isGateCS ? "GATE CS 2026 - Set 1" : format.toUpperCase();
-        document.getElementById("gateDAQuestionCounts").textContent = isGateCS2023 ? "34 MCQ · 15 MSQ · 16 NAT" : isGateCS2024Set2 ? "32 MCQ · 18 MSQ · 15 NAT" : isGateCS2024 ? "29 MCQ · 20 MSQ · 16 NAT" : isGateCS2025Set2 ? "32 MCQ · 18 MSQ · 15 NAT" : isGateCS2025 ? "30 MCQ · 13 MSQ · 22 NAT" : isGateCS2 ? "35 MCQ · 11 MSQ · 19 NAT" : isGateCS ? "28 MCQ · 24 MSQ · 13 NAT" : isGate2024 ? "37 MCQ · 12 MSQ · 16 NAT" : isGate2025
+        document.getElementById("gateDAFormatHeading").textContent = isGateCS2022 ? "GATE CS 2022" : isGateCS2023 ? "GATE CS 2023" : isGateCS2024Set2 ? "GATE CS 2024 - Set 2" : isGateCS2024 ? "GATE CS 2024 - Set 1" : isGateCS2025Set2 ? "GATE CS 2025 - Set 2" : isGateCS2025 ? "GATE CS 2025 - Set 1" : isGateCS2 ? "GATE CS 2026 - Set 2" : isGateCS ? "GATE CS 2026 - Set 1" : format.toUpperCase();
+        document.getElementById("gateDAQuestionCounts").textContent = isGateCS2022 ? "32 MCQ \u00b7 15 MSQ \u00b7 18 NAT" : isGateCS2023 ? "34 MCQ · 15 MSQ · 16 NAT" : isGateCS2024Set2 ? "32 MCQ · 18 MSQ · 15 NAT" : isGateCS2024 ? "29 MCQ · 20 MSQ · 16 NAT" : isGateCS2025Set2 ? "32 MCQ · 18 MSQ · 15 NAT" : isGateCS2025 ? "30 MCQ · 13 MSQ · 22 NAT" : isGateCS2 ? "35 MCQ · 11 MSQ · 19 NAT" : isGateCS ? "28 MCQ · 24 MSQ · 13 NAT" : isGate2024 ? "37 MCQ · 12 MSQ · 16 NAT" : isGate2025
             ? "35 MCQ · 18 MSQ · 12 NAT" : "33 MCQ · 14 MSQ · 18 NAT";
     }
     jeeBArchConfigPanel.hidden = !isBArch;
