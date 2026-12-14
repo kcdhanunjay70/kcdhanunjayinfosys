@@ -817,7 +817,7 @@
     body.exam-focus .sidebar {
       display: none;
     }
-    #startExam[hidden] { display: none; }
+    #startExam[hidden], #message[hidden] { display: none; }
     #startExam { margin: 0 18px 18px; min-height: 44px; }
     body.exam-before-start .layout,
     body.exam-focus .layout { grid-template-columns: minmax(0, 1fr); }
@@ -1311,6 +1311,7 @@
         if (requestedAccess === "free" || requestedAccess === "paid") {
           el("candidateNameTop").textContent = "Login required";
           el("candidatePhoneTop").textContent = "—";
+          el("message").hidden = false;
           el("message").textContent = "Please log in again to verify your exam profile.";
           throw error;
         }
@@ -1347,10 +1348,12 @@
       start.hidden = examStarted || !questions.length;
       start.disabled = !ready || startingExam;
       if (!questions.length) return;
-      el("message").classList.toggle("ready", ready);
-      el("message").textContent = !ready
+      const message = el("message");
+      message.hidden = ready && !examStarted;
+      message.classList.toggle("ready", ready);
+      message.textContent = !ready
         ? "Enter your name, valid email and mobile number to start."
-        : examStarted ? "Student details saved. Exam started." : "Choose your question language, then press Start Exam.";
+        : examStarted ? "Student details saved. Exam started." : "";
     }
 
     async function startExam() {
@@ -1382,6 +1385,7 @@
         startTimer();
       } catch (error) {
         updateExamGate();
+        el("message").hidden = false;
         el("message").textContent = error.message || "Unable to start the exam. Please retry.";
         await fullscreen;
         await leaveExamFullscreen();
@@ -2623,6 +2627,7 @@
     candidateReady.then(() => loadExam()).catch((err) => {
       el("examTitle").textContent = "Mock exam unavailable";
       el("examMeta").textContent = "Please go back and choose the exam again.";
+      el("message").hidden = false;
       el("message").textContent = err.message;
     });
   </script>
