@@ -43,7 +43,11 @@ export function questionOutcome(question, answer) {
       accepted = question.officialKey ? correctAnswers.includes(selected) : selected === correctAnswers.join('');
     } else if (question.question_type === 'NAT') {
       const range = question.acceptedRange;
-      accepted = range ? Number(selected) >= Number(range.min) && Number(selected) <= Number(range.max)
+      accepted = question.officialKey?.acceptedRanges
+        ? question.officialKey.acceptedRanges.some(r =>
+            Number(selected) >= Number(r.min) &&
+            Number(selected) <= Number(r.max))
+        : range ? Number(selected) >= Number(range.min) && Number(selected) <= Number(range.max)
         : Boolean(question.officialKey && correctAnswers.some(value => Number(value) === Number(selected)));
     } else {
       accepted = acceptNonnegativeInteger ? Number(selected) >= 0 : correctAnswers.includes(selected);
@@ -79,6 +83,8 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate
       ...(q.officialKey && { correctAnswers, awardAll }),
       ...(q.question_type === 'MSQ' && { correctAnswers }),
       ...(q.question_type === 'NAT' && { acceptedRange: q.acceptedRange }),
+      ...(q.question_type === 'NAT' && q.officialKey?.acceptedRanges &&
+        { acceptedRanges: q.officialKey.acceptedRanges }),
       ...(acceptNonnegativeInteger && { acceptNonnegativeInteger }),
       status,
       marks,

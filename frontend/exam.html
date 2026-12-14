@@ -2065,7 +2065,7 @@
       };
     }
 
-    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate cs 2026 set 1", "gate cs 2026 set 2", "gate cs 2025 set 1", "gate cs 2025 set 2", "gate cs 2024 set 1", "gate cs 2024 set 2", "gate cs 2023", "gate cs 2022"].includes(exam?.actualType);
+    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate cs 2026 set 1", "gate cs 2026 set 2", "gate cs 2025 set 1", "gate cs 2025 set 2", "gate cs 2024 set 1", "gate cs 2024 set 2", "gate cs 2023", "gate cs 2022", "gate cs 2021"].includes(exam?.actualType);
 
     function renderImages(images, alt = "Question image") {
       const clean = (images || []).map(safeImageUrl).filter(Boolean).map(src =>

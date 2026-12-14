@@ -346,7 +346,7 @@ const isDscSgtExam=exam=> {
 };
 const softwareInterviewFeeInr=12;
 const isSoftwareInterviewType=type=>String(type||'').startsWith('btech-software-interviews-');
-const isSupportedGatePaper = type => ['gate da 2024','gate da 2025','gate da 2026','gate cs 2026 set 1','gate cs 2026 set 2','gate cs 2025 set 1','gate cs 2025 set 2','gate cs 2024 set 1','gate cs 2024 set 2','gate cs 2023','gate cs 2022'].includes(type);
+const isSupportedGatePaper = type => ['gate da 2024','gate da 2025','gate da 2026','gate cs 2026 set 1','gate cs 2026 set 2','gate cs 2025 set 1','gate cs 2025 set 2','gate cs 2024 set 1','gate cs 2024 set 2','gate cs 2023','gate cs 2022','gate cs 2021'].includes(type);
 function mockAccessType(exam){
   if(isDscSgtExam(exam))return 'free';
   if(isSupportedGatePaper(exam?.type)) return null;
@@ -591,6 +591,24 @@ const gateDA2024Overrides = new Map([
   [gateDA2024MarksToAllId, {awardAll: true, correctAnswers: []}],
 ]);
 
+const gateCS2021Overrides = new Map([
+  ['GATE-CS-2021-Q9', {
+    correctAnswers: ['C', 'D']
+  }],
+  ['GATE-CS-2021-Q33', {
+    correctAnswers: [],
+    acceptedRanges: [
+      {min: '819', max: '820', inclusive: true},
+      {min: '205', max: '205', inclusive: true}
+    ]
+  }],
+]);
+
+const gateCS2021OverrideIds = new Map([
+  [9, 'GATE-CS-2021-Q9'],
+  [33, 'GATE-CS-2021-Q33']
+]);
+
 const gateCS2023Overrides = new Map([
   ['GATE-CS-2023-Q2', {awardAll: true, correctAnswers: []}],
   ['GATE-CS-2023-Q27', {correctAnswers: ['ACD', 'CD']}],
@@ -601,6 +619,7 @@ const gateCS2023OverrideIds = new Map([[2, 'GATE-CS-2023-Q2'], [27, 'GATE-CS-202
 function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = false, officialOverrides, gate = false) {
   const officialKey = officialOverrides?.get(clean(b.sourceQuestionId));
   const officialScoring = officialKey?.awardAll ? 'award_all'
+    : officialKey?.acceptedRanges ? 'accept_any_range'
     : officialKey?.acceptNonnegativeInteger ? 'accept_nonnegative_integer' : 'accept_any_listed';
   if (b.officialScoring !== undefined && (!officialKey ||
       b.officialScoring !== officialScoring ||
@@ -745,12 +764,13 @@ if (isGatePaper) {
     const isCS2024Set2 = e.type === 'gate cs 2024 set 2';
     const isCS2023 = e.type === 'gate cs 2023';
     const isCS2022 = e.type === 'gate cs 2022';
-    const isCS = isCS2022 || isCS2023 || isCS2024Set2 || isCS2024 || isCS1 || isCS2 || isCS2025 || isCS2025Set2;
-    const section = n <= 10 ? 'GA' : (isCS2022 || isCS2023) ? 'CS' : (isCS2 || isCS2025Set2 || isCS2024Set2) ? 'CS-2' : isCS ? 'CS-1' : 'DA';
+    const isCS2021 = e.type === 'gate cs 2021';
+    const isCS = isCS2021 || isCS2022 || isCS2023 || isCS2024Set2 || isCS2024 || isCS1 || isCS2 || isCS2025 || isCS2025Set2;
+    const section = n <= 10 ? 'GA' : (isCS2021 || isCS2022 || isCS2023) ? 'CS' : (isCS2 || isCS2025Set2 || isCS2024Set2) ? 'CS-2' : isCS ? 'CS-1' : 'DA';
     const sectionHeading = section === 'GA' ? 'General Aptitude'
       : isCS ? 'Computer Science & Information Technology' : 'Data Science & Artificial Intelligence';
     const marks = n <= 5 || (n >= 11 && n <= 35) ? 1 : 2;
-    const ranges = isCS2022 ? [23, 28, 46, 56] : isCS2023 ? [22, 30, 49, 56] : isCS2024Set2 ? [23, 34, 46, 53] : isCS2024 ? [22, 32, 44, 54] : isCS2025Set2 ? [27, 32, 42, 55] : isCS2025 ? [21, 29, 46, 51] : isCS2 ? [25, 30, 47, 53] : isCS1 ? [19, 32, 46, 57] : e.type === 'gate da 2024' ? [28, 30, 46, 56]
+    const ranges = isCS2021 ? [21, 26, 50, 58] : isCS2022 ? [23, 28, 46, 56] : isCS2023 ? [22, 30, 49, 56] : isCS2024Set2 ? [23, 34, 46, 53] : isCS2024 ? [22, 32, 44, 54] : isCS2025Set2 ? [27, 32, 42, 55] : isCS2025 ? [21, 29, 46, 51] : isCS2 ? [25, 30, 47, 53] : isCS1 ? [19, 32, 46, 57] : e.type === 'gate da 2024' ? [28, 30, 46, 56]
       : e.type === 'gate da 2025' ? [24, 31, 48, 59] : [23, 29, 47, 55];
     const [msqOne, natOne, msqTwo, natTwo] = ranges;
     const type = (n >= msqOne && n < natOne) || (n >= msqTwo && n < natTwo) ? 'MSQ'
@@ -763,7 +783,8 @@ if (isGatePaper) {
   });
 }
 const june18Shift2 = examTitle === june18Shift2Title;
-const officialOverrides = e.type === 'gate cs 2023' ? gateCS2023Overrides
+const officialOverrides = e.type === 'gate cs 2021' ? gateCS2021Overrides
+  : e.type === 'gate cs 2023' ? gateCS2023Overrides
   : e.type === 'gate da 2024' ? gateDA2024Overrides
   : june18Shift2 ? june18Shift2Overrides
   : examTitle === constableBookletBTitle ? constableBookletBOverrides
@@ -788,6 +809,31 @@ const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 
   /^AP DSC SGT 2026 New Mock Test (?:[1-9]|10)$/.test(e.title);
 const weightedBankMarks=/^ibps rrb officer scale (?:ii|iii) single$/.test(e.type);
 const qs=items.map((q,index)=>{
+  if (officialOverrides === gateCS2021Overrides) {
+    const expectedId = gateCS2021OverrideIds.get(index + 1);
+    const expectedKey = gateCS2021Overrides.get(expectedId);
+    if (expectedId ? (
+        q.sourceQuestionId !== expectedId ||
+        q.officialScoring !== (index === 32
+          ? 'accept_any_range' : 'accept_any_listed') ||
+        JSON.stringify(q.officialCorrectAnswers) !==
+          JSON.stringify(expectedKey.correctAnswers) ||
+        JSON.stringify(q.acceptedRanges) !==
+          JSON.stringify(expectedKey.acceptedRanges) ||
+        q.correctOptions !== undefined ||
+        q.acceptedRange !== undefined
+      ) : (
+        q.sourceQuestionId !== undefined ||
+        q.officialScoring !== undefined ||
+        q.officialCorrectAnswers !== undefined ||
+        q.acceptedRanges !== undefined
+      )) {
+      throw Object.assign(
+        new Error('GATE CS 2021 final key mismatch at question '+(index+1)),
+        {status:400}
+      );
+    }
+  }
   if (officialOverrides === gateCS2023Overrides) {
     const expectedId = gateCS2023OverrideIds.get(index + 1);
     if (expectedId ? q.sourceQuestionId !== expectedId ||
