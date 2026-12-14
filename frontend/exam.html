@@ -913,6 +913,23 @@
       justify-content: flex-end;
     }
 
+    .focus-exam-identity { display: none; }
+    body.exam-focus .topbar { justify-content: space-between; }
+    body.exam-focus .focus-exam-identity {
+      display: flex;
+      flex: 1 1 16rem;
+      min-width: 0;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 12px;
+      overflow-wrap: anywhere;
+    }
+    .focus-exam-student { font-size: .85rem; }
+    @media (max-width: 640px) {
+      body.exam-focus .focus-exam-identity { flex-basis: 100%; }
+      body.exam-focus .status-row { justify-content: flex-start; }
+    }
+
     /* Use the light palette throughout the exam and result. */
     body:is(.exam-before-start, .exam-focus, .exam-result) {
       color-scheme: light;
@@ -1091,6 +1108,10 @@
     <div class="candidate-identity" id="candidateIdentity" aria-live="polite">
       <span class="candidate-label">Student:</span> <strong id="candidateNameTop">Loading...</strong>
       <span class="candidate-label">Mobile:</span> <strong id="candidatePhoneTop">—</strong>
+    </div>
+    <div class="focus-exam-identity">
+      <strong id="focusedExamTitle"></strong>
+      <span class="focus-exam-student">Student: <strong id="focusedStudentName"></strong></span>
     </div>
     <div class="status-row">
       <span class="pill" id="timer">--:--</span>
@@ -1372,6 +1393,7 @@
     function updateCandidateHeader() {
       const details = currentStudentDetails();
       el("candidateNameTop").textContent = details.name || "Not provided";
+      el("focusedStudentName").textContent = el("candidateNameTop").textContent;
       el("candidatePhoneTop").textContent = details.phone || "Not provided";
     }
 
@@ -2043,7 +2065,7 @@
       };
     }
 
-    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate cs 2026 set 1", "gate cs 2026 set 2", "gate cs 2025 set 1", "gate cs 2025 set 2"].includes(exam?.actualType);
+    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate cs 2026 set 1", "gate cs 2026 set 2", "gate cs 2025 set 1", "gate cs 2025 set 2", "gate cs 2024 set 1"].includes(exam?.actualType);
 
     function renderImages(images, alt = "Question image") {
       const clean = (images || []).map(safeImageUrl).filter(Boolean).map(src =>
@@ -2299,6 +2321,7 @@
       if (!questions.length) throw new Error("No questions found for this mock exam");
 
       el("examTitle").textContent = data.title || "Mock Exam";
+      el("focusedExamTitle").textContent = el("examTitle").textContent;
       const drawingTitle = data.title?.trim();
       const isCombinedDrawingPaper = drawingTitle === "JEE Main 2025 - 9 April Shift 1 (B.Arch and B.Planning Domestic) - Objective Practice";
       el("barchDrawingPractice").hidden = !isCombinedDrawingPaper &&
