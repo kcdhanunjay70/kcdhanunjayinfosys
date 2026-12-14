@@ -346,7 +346,7 @@ const isDscSgtExam=exam=> {
 };
 const softwareInterviewFeeInr=12;
 const isSoftwareInterviewType=type=>String(type||'').startsWith('btech-software-interviews-');
-const isSupportedGatePaper = type => ['gate da 2024','gate da 2025','gate da 2026','gate cs 2026 set 1','gate cs 2026 set 2','gate cs 2025 set 1'].includes(type);
+const isSupportedGatePaper = type => ['gate da 2024','gate da 2025','gate da 2026','gate cs 2026 set 1','gate cs 2026 set 2','gate cs 2025 set 1','gate cs 2025 set 2'].includes(type);
 function mockAccessType(exam){
   if(isDscSgtExam(exam))return 'free';
   if(isSupportedGatePaper(exam?.type)) return null;
@@ -733,12 +733,13 @@ if (isGatePaper) {
     const isCS1 = e.type === 'gate cs 2026 set 1';
     const isCS2 = e.type === 'gate cs 2026 set 2';
     const isCS2025 = e.type === 'gate cs 2025 set 1';
-    const isCS = isCS1 || isCS2 || isCS2025;
-    const section = n <= 10 ? 'GA' : isCS2 ? 'CS-2' : isCS ? 'CS-1' : 'DA';
+    const isCS2025Set2 = e.type === 'gate cs 2025 set 2';
+    const isCS = isCS1 || isCS2 || isCS2025 || isCS2025Set2;
+    const section = n <= 10 ? 'GA' : (isCS2 || isCS2025Set2) ? 'CS-2' : isCS ? 'CS-1' : 'DA';
     const sectionHeading = section === 'GA' ? 'General Aptitude'
       : isCS ? 'Computer Science & Information Technology' : 'Data Science & Artificial Intelligence';
     const marks = n <= 5 || (n >= 11 && n <= 35) ? 1 : 2;
-    const ranges = isCS2025 ? [21, 29, 46, 51] : isCS2 ? [25, 30, 47, 53] : isCS1 ? [19, 32, 46, 57] : e.type === 'gate da 2024' ? [28, 30, 46, 56]
+    const ranges = isCS2025Set2 ? [27, 32, 42, 55] : isCS2025 ? [21, 29, 46, 51] : isCS2 ? [25, 30, 47, 53] : isCS1 ? [19, 32, 46, 57] : e.type === 'gate da 2024' ? [28, 30, 46, 56]
       : e.type === 'gate da 2025' ? [24, 31, 48, 59] : [23, 29, 47, 55];
     const [msqOne, natOne, msqTwo, natTwo] = ranges;
     const type = (n >= msqOne && n < natOne) || (n >= msqTwo && n < natTwo) ? 'MSQ'
