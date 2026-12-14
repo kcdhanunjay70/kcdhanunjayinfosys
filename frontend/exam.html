@@ -839,7 +839,24 @@
       display: none;
     }
     #startExam[hidden], #message[hidden] { display: none; }
-    #startExam { margin: 0 18px 18px; min-height: 44px; }
+    #startExam { margin: 0; min-height: 44px; }
+    .exam-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .gate-summary-scroll { width: 100%; overflow-x: auto; }
+    @media (max-width: 640px) {
+      .exam-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+      .exam-actions .website-link { min-height: 44px; }
+      #groupOneDetails .gate-summary-scroll table { min-width: 420px; }
+    }
     body.exam-before-start .layout,
     body.exam-focus .layout { grid-template-columns: minmax(0, 1fr); }
     #examMarksPill[hidden], body:not(.exam-focus) #examMarksPill, #pendingPill { display: none; }
@@ -1059,9 +1076,12 @@
         <div class="exam-tools">
           <div class="language-tools">
             <div class="language-row" id="languageRow" role="group" aria-label="Question language"></div>
-            <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Website Cloud</a>
-            <a class="website-link whatsapp-community-link" href="https://chat.whatsapp.com/CQ3muQ1wkl8Ju5i8iJVrqO" target="_blank" rel="noopener noreferrer">WhatsApp Group</a>
-            <a class="website-link whatsapp-community-link" href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
+            <div class="exam-actions">
+              <a class="website-link" href="https://kcdhanunjayinfosys.onrender.com/" target="_blank" rel="noopener">Website Cloud</a>
+              <a class="website-link whatsapp-community-link" href="https://chat.whatsapp.com/CQ3muQ1wkl8Ju5i8iJVrqO" target="_blank" rel="noopener noreferrer">WhatsApp Group</a>
+              <a class="website-link whatsapp-community-link" href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
+              <button class="btn" id="startExam" type="button" hidden>Start Exam</button>
+            </div>
             <a class="website-link" id="interviewPracticeLink" href="#interviewPractice" hidden>Coding &amp; Test Cases</a>
           </div>
           <nav class="exam-institute-links" aria-label="KCDhanunjay Infosys links">
@@ -1071,7 +1091,6 @@
       </header>
       <section class="result" id="resultBox" aria-label="Exam result" aria-live="polite" tabindex="-1" hidden></section>
       <div class="message" id="message">Loading questions and options...</div>
-      <button class="btn" id="startExam" type="button" hidden>Start Exam</button>
       <section id="groupOneDetails" class="message" hidden></section>
       <section id="interviewPractice" class="message" aria-label="Hands-on interview practice" hidden></section>
       <div class="question-list" id="questionList"></div>
@@ -1842,6 +1861,7 @@
       if (!questions.length) return "";
       return `
         <h2>${heading}</h2>
+        <div class="gate-summary-scroll" role="region" aria-label="${heading}" tabindex="0">
         <table aria-label="${heading}">
           <thead><tr><th scope="col">${subjectLabel} / ${typesLabel}</th><th scope="col">${questionLabel}</th><th scope="col">${marksLabel}</th><th scope="col">${weightLabel}</th><th scope="col">${penaltyLabel}</th></tr></thead>
           ${sections.length ? `<tbody>
@@ -1857,7 +1877,8 @@
             return `<tr><th scope="row">${row.label}</th><td>${row.count}</td><td>${row.marks}</td><td>${weights.join(" / ")}</td><td>${penalty}</td></tr>`;
           }).join("")}</tbody>
           <tfoot><tr><th scope="row">${totalLabel}</th><td>${questions.length}</td><td>${escapeHtml(totalMarks ?? [...rows.values()].reduce((sum, row) => sum + row.marks, 0))}</td><td>—</td><td>—</td></tr></tfoot>
-        </table>`;
+        </table>
+        </div>`;
     }
 
     function renderExamDetails() {
