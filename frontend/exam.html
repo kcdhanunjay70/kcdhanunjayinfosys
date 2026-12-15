@@ -876,12 +876,18 @@
     body.exam-before-start #submitTop,
     body.exam-focus .topbar .brand,
     body.exam-focus .candidate-identity,
-    body.exam-focus .status-row > :not(#timer):not(#answeredPill):not(#pendingPill):not(#examMarksPill):not(#submitTop),
+    body.exam-focus .status-row > :not(#timer):not(#answeredPill):not(#pendingPill):not(#examMarksPill):not(#returnFullscreen):not(#submitTop),
     body.exam-focus .exam-paper-header,
     body.exam-focus #message,
     body.exam-focus #groupOneDetails,
     body.exam-focus .sidebar {
       display: none;
+    }
+    #returnFullscreen[hidden] { display: none !important; }
+    #returnFullscreen {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #d97706;
     }
     #startExam[hidden], #message[hidden] { display: none; }
     #startExam { margin: 0; min-height: 44px; }
@@ -1121,6 +1127,7 @@
       <span class="pill" id="saveStatus" role="status" aria-live="polite">Connecting...</span>
       <button class="btn secondary" type="button" id="examHome">Student Home</button>
       <button class="btn secondary" type="button" id="examLogout">Logout</button>
+      <button class="btn" type="button" id="returnFullscreen" hidden>Return to Full Screen</button>
       <button class="btn" type="button" id="submitTop" disabled>Submit</button>
     </div>
   </header>
@@ -1247,6 +1254,18 @@
     let examStarted = false;
     let startingExam = false;
     let enteredFullscreen = false;
+    let examOwnsFullscreen = false;
+    let fullscreenRequestPending = false;
+
+    function shouldUseExamFullscreen() {
+      return Boolean(
+        window.screen.width >= 1280 &&
+        window.matchMedia("(pointer: fine)").matches &&
+        window.matchMedia("(hover: hover)").matches &&
+        document.fullscreenEnabled &&
+        typeof document.documentElement.requestFullscreen === "function"
+      );
+    }
     let examDurationMinutes = 60;
     let serverAttemptId = null;
     let serverExpiresAt = null;
@@ -1476,12 +1495,8 @@
 
       // Request fullscreen during the click, before waiting for the server.
       const fullscreen = (async () => {
-        try {
-          await document.documentElement.requestFullscreen?.();
-          enteredFullscreen = document.fullscreenElement === document.documentElement;
-        } catch {
-          // Use the focused layout on browsers without fullscreen access.
-        }
+        if (!shouldUseExamFullscreen()) return;
+        await requestExamFullscreen();
       })();
 
       try {
@@ -1489,6 +1504,7 @@
         if (!serverAttemptId) throw new Error("Please sign in to start this exam.");
         await fullscreen;
         examStarted = true;
+        updateFullscreenRecovery();
         document.body.classList.replace("exam-before-start", "exam-focus");
         updateExamGate();
         updateProgress();
@@ -1507,9 +1523,63 @@
       }
     }
 
+    function updateFullscreenRecovery() {
+      const button = el("returnFullscreen");
+      button.hidden = !examStarted || submitted ||
+        submitting || submissionRequested ||
+        !shouldUseExamFullscreen() ||
+        Boolean(document.fullscreenElement);
+    }
+
+    async function requestExamFullscreen() {
+      if (!shouldUseExamFullscreen() ||
+          fullscreenRequestPending || submitted ||
+          submissionRequested) return;
+
+      if (document.fullscreenElement) return;
+
+      fullscreenRequestPending = true;
+
+      try {
+        await document.documentElement.requestFullscreen();
+        examOwnsFullscreen =
+          document.fullscreenElement === document.documentElement;
+        enteredFullscreen = examOwnsFullscreen;
+
+        if (submitted) await leaveExamFullscreen();
+      } catch {
+        enteredFullscreen = false;
+        examOwnsFullscreen = false;
+      } finally {
+        fullscreenRequestPending = false;
+      }
+    }
+
+    async function returnToExamFullscreen() {
+      if (!examStarted || submitted || submitting ||
+          submissionRequested || fullscreenRequestPending) return;
+
+      const button = el("returnFullscreen");
+      button.disabled = true;
+
+      try {
+        await requestExamFullscreen();
+        updateFullscreenRecovery();
+        button.textContent = "Return to Full Screen";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     async function leaveExamFullscreen() {
+      el("returnFullscreen").hidden = true;
+
+      const owned = examOwnsFullscreen;
       enteredFullscreen = false;
-      if (document.fullscreenElement === document.documentElement) {
+      examOwnsFullscreen = false;
+
+      if (owned &&
+          document.fullscreenElement === document.documentElement) {
         await document.exitFullscreen().catch(() => {});
       }
     }
@@ -2210,7 +2280,8 @@
     }
 
     function recordProctorActivity(type, detail = "") {
-      if (submitted || !examUnlocked) return;
+      if (submitted || !examUnlocked || !examStarted ||
+          submitting || submissionRequested) return;
       const rule = proctorRules[type] || { label: type, marks: 10 };
       riskTypes[type] = (riskTypes[type] || 0) + 1;
       riskScore = Math.min(100, riskScore + Number(rule.marks || 0));
@@ -2705,6 +2776,9 @@
     });
     window.addEventListener("offline", () => { if (!submitted) showSaveStatus("Offline - saved locally"); });
     el("startExam").addEventListener("click", startExam);
+    el("returnFullscreen").addEventListener(
+      "click", returnToExamFullscreen
+    );
     el("submitTop").addEventListener("click", () => submitExam(submissionRequested ? retrySubmitReason : "Finished"));
     el("submitSide").addEventListener("click", () => submitExam(submissionRequested ? retrySubmitReason : "Finished"));
     applyStudentDetails();
@@ -2734,7 +2808,15 @@
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement && enteredFullscreen) {
         enteredFullscreen = false;
-        recordProctorActivity("fullscreen");
+        examOwnsFullscreen = false;
+
+        if (examStarted && !submitted && !submitting &&
+            !submissionRequested) {
+          const button = el("returnFullscreen");
+          button.textContent = "Warning: Return to Full Screen";
+          updateFullscreenRecovery();
+          recordProctorActivity("fullscreen");
+        }
       }
     });
 
