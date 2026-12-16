@@ -876,7 +876,7 @@
     body.exam-before-start #submitTop,
     body.exam-focus .topbar .brand,
     body.exam-focus .candidate-identity,
-    body.exam-focus .status-row > :not(#timer):not(#answeredPill):not(#pendingPill):not(#examMarksPill):not(#returnFullscreen):not(#submitTop),
+    body.exam-focus .status-row > :not(#timer):not(#answeredPill):not(#pendingPill):not(#examMarksPill):not(#returnFullscreen):not(#submitTop):not(#saveStatus),
     body.exam-focus .exam-paper-header,
     body.exam-focus #message,
     body.exam-focus #groupOneDetails,
@@ -1104,6 +1104,7 @@
     .kcdi-result-score { font-size: 28px; }
 }
 </style>
+<link rel="stylesheet" href="/exam-navigation.css?v=a1570007b2c4">
 </head>
 <body class="exam-before-start">
   <header class="topbar">
@@ -1168,10 +1169,25 @@
       <div class="message" id="message">Loading questions and options...</div>
       <section id="groupOneDetails" class="message" hidden></section>
       <section id="interviewPractice" class="message" aria-label="Hands-on interview practice" hidden></section>
+
+      <div class="cbt-tools">
+        <div class="cbt-sections" id="cbtSections" role="group" aria-label="Exam sections"></div>
+        <button class="btn secondary" id="cbtPalette" type="button" aria-controls="cbtSidebar" aria-expanded="true">Question palette</button>
+        <button class="btn secondary" id="cbtCalcOpen" type="button" hidden>Calculator</button>
+        <button class="btn secondary" id="cbtInstructions" type="button">Instructions</button>
+      </div>
+      <div class="cbt-question-meta" id="cbtMeta" aria-live="polite"></div>
       <div class="question-list" id="questionList"></div>
+      <nav class="cbt-footer" aria-label="Question controls">
+        <button class="btn secondary" id="cbtReview" type="button" aria-pressed="false">Mark for Review &amp; Next</button>
+        <button class="btn secondary" id="cbtClear" type="button">Clear Response</button>
+        <button class="btn secondary" id="cbtPrevious" type="button">Previous</button>
+        <button class="btn" id="cbtNext" type="button">Save &amp; Next</button>
+      </nav>
+
     </section>
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="cbtSidebar">
       <h2>Exam Progress</h2>
       <div class="student-box">
         <input id="studentName" placeholder="Student name">
@@ -1192,10 +1208,37 @@
           <div class="muted">No alerts yet</div>
         </div>
       </div>
+      <div class="cbt-palette-legend" aria-label="Question statuses"><span>Gray · Not visited</span><span>Amber · Unanswered</span><span>Green · Answered</span><span>Purple · Marked for review</span><span>Purple with green underline · Answered and marked</span></div>
       <div class="question-nav" id="questionNav"></div>
       <button class="btn" type="button" id="submitSide" style="width:100%; margin-top:12px;">Submit Exam</button>
     </aside>
   </main>
+
+
+  <dialog class="cbt-dialog" id="cbtGuide" aria-labelledby="cbtGuideTitle">
+    <h2 id="cbtGuideTitle">Exam instructions</h2>
+    <p id="cbtGuideDetails"></p>
+    <ul>
+      <li>Use the section buttons or question palette to jump to a question.</li>
+      <li>Responses save automatically. Save &amp; Next moves to the next question.</li>
+      <li>Mark for Review flags a question for later. Any answer you entered still counts.</li>
+      <li>Clear Response removes the current answer. The exam submits when time runs out.</li>
+    </ul>
+    <p id="cbtGuideGate" hidden>MCQ wrong answers deduct ⅓ for a 1-mark question or ⅔ for a 2-mark question. MSQ requires the complete correct set. MSQ and NAT have no negative marking.</p>
+    <label id="cbtGuideConfirm"><input type="checkbox" id="cbtGuideRead"> I have read the instructions.</label>
+    <div class="cbt-dialog-actions">
+      <button class="btn secondary" type="button" id="cbtGuideClose">Close</button>
+      <button class="btn" type="button" id="cbtBegin" disabled>Begin exam</button>
+    </div>
+  </dialog>
+
+  <dialog class="cbt-dialog cbt-calculator" id="cbtCalculator" aria-labelledby="cbtCalcTitle">
+    <h2 id="cbtCalcTitle">Scientific calculator</h2>
+    <label>Angle <select id="cbtCalcAngle"><option value="degrees">Degrees</option><option value="radians">Radians</option></select></label>
+    <input id="cbtCalcDisplay" aria-label="Calculator display" value="0" readonly>
+    <div class="cbt-calc-grid"><button type="button" data-cbt-calc="sin">sin</button><button type="button" data-cbt-calc="cos">cos</button><button type="button" data-cbt-calc="tan">tan</button><button type="button" data-cbt-calc="√">√</button><button type="button" data-cbt-calc="log">log</button><button type="button" data-cbt-calc="ln">ln</button><button type="button" data-cbt-calc="x²">x²</button><button type="button" data-cbt-calc="1/x">1/x</button><button type="button" data-cbt-calc="π">π</button><button type="button" data-cbt-calc="^">^</button><button type="button" data-cbt-calc="⌫">⌫</button><button type="button" data-cbt-calc="AC">AC</button><button type="button" data-cbt-calc="7">7</button><button type="button" data-cbt-calc="8">8</button><button type="button" data-cbt-calc="9">9</button><button type="button" data-cbt-calc="÷">÷</button><button type="button" data-cbt-calc="4">4</button><button type="button" data-cbt-calc="5">5</button><button type="button" data-cbt-calc="6">6</button><button type="button" data-cbt-calc="×">×</button><button type="button" data-cbt-calc="1">1</button><button type="button" data-cbt-calc="2">2</button><button type="button" data-cbt-calc="3">3</button><button type="button" data-cbt-calc="−">−</button><button type="button" data-cbt-calc="±">±</button><button type="button" data-cbt-calc="0">0</button><button type="button" data-cbt-calc=".">.</button><button type="button" data-cbt-calc="+">+</button><button type="button" data-cbt-calc="=">=</button></div>
+    <form method="dialog"><button class="btn secondary">Close calculator</button></form>
+  </dialog>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
@@ -1506,6 +1549,7 @@
         examStarted = true;
         updateFullscreenRecovery();
         document.body.classList.replace("exam-before-start", "exam-focus");
+        restoreCbtNavigation();
         updateExamGate();
         updateProgress();
         window.scrollTo(0, 0);
@@ -2135,7 +2179,7 @@
       };
     }
 
-    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate cs 2026 set 1", "gate cs 2026 set 2", "gate cs 2025 set 1", "gate cs 2025 set 2", "gate cs 2024 set 1", "gate cs 2024 set 2", "gate cs 2023", "gate cs 2022", "gate cs 2021"].includes(exam?.actualType);
+    const isGatePaper = () => ["gate da 2024", "gate da 2025", "gate da 2026", "gate da 2027", "gate cs 2026 set 1", "gate cs 2026 set 2", "gate cs 2025 set 1", "gate cs 2025 set 2", "gate cs 2024 set 1", "gate cs 2024 set 2", "gate cs 2023", "gate cs 2022", "gate cs 2021"].includes(exam?.actualType);
 
     function renderImages(images, alt = "Question image") {
       const clean = (images || []).map(safeImageUrl).filter(Boolean).map(src =>
@@ -2145,6 +2189,200 @@
     }
 
     const isExamNotice = heading => /^(?:exam specifications|(?:official |recruitment |exam )?notification)\b/i.test(heading?.trim() || "");
+
+
+    let cbtIndex = 0;
+    let cbtVisited = new Set();
+    let cbtReviewed = new Set();
+    const cbtStates = {
+      unvisited: "Not visited", visited: "Unanswered", answered: "Answered",
+      review: "Marked for review", "answered-review": "Answered and marked for review"
+    };
+
+    function cbtStorageKey() {
+      return serverAttemptId ? `kcdi-question-navigation:${serverAttemptId}` : "";
+    }
+
+    function rememberCbtNavigation() {
+      try {
+        const key = cbtStorageKey();
+        if (key) sessionStorage.setItem(key, JSON.stringify({
+          index: cbtIndex, visited: [...cbtVisited], reviewed: [...cbtReviewed]
+        }));
+      } catch { /* Navigation remains available when storage is blocked. */ }
+    }
+
+    function restoreCbtNavigation() {
+      const validIds = new Set(questions.map(question => question.id));
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(cbtStorageKey()) || "{}");
+        if (Number.isInteger(saved.index) && questions[saved.index]) cbtIndex = saved.index;
+        cbtVisited = new Set((saved.visited || []).filter(id => validIds.has(id)));
+        cbtReviewed = new Set((saved.reviewed || []).filter(id => validIds.has(id)));
+      } catch { /* First question is the fallback. */ }
+      if (window.matchMedia("(max-width: 760px)").matches) toggleCbtPalette(true);
+      selectCbtQuestion(cbtIndex, false);
+    }
+
+    const cbtSectionLabel = question =>
+      question.sectionHeadingTranslations?.[activeLanguage] || question.sectionHeading || question.section || "Questions";
+
+    function refreshCbtNavigation() {
+      if (!examStarted || !questions[cbtIndex]) return;
+      const active = questions[cbtIndex];
+      const section = cbtSectionLabel(active);
+      const locked = submitted || submissionRequested;
+      el("cbtCalcOpen").hidden = !isGatePaper();
+      const type = active.question_type || "MCQ";
+      const penalty = isGatePaper() ? (type === "MCQ" ? (Number(active.marks) === 2 ? "⅔" : "⅓") : "0") : "";
+      el("cbtMeta").textContent = [
+        `Question ${cbtIndex + 1} of ${questions.length}`, type,
+        active.marks != null ? `Marks: ${active.marks}` : "",
+        penalty ? `Wrong-answer penalty: ${penalty}` : ""
+      ].filter(Boolean).join(" · ");
+      const sections = new Map();
+      questions.forEach((question, index) => {
+        const label = cbtSectionLabel(question);
+        if (!sections.has(label)) sections.set(label, index);
+      });
+      const sectionButtons = el("cbtSections");
+      const sectionNames = JSON.stringify([...sections.keys()]);
+      if (sectionButtons.dataset.names !== sectionNames) {
+        sectionButtons.dataset.names = sectionNames;
+        sectionButtons.innerHTML = [...sections].map(([label, index]) =>
+          `<button class="btn secondary" type="button" data-cbt-section="${index}">${escapeHtml(label)}</button>`
+        ).join("");
+      }
+      sectionButtons.querySelectorAll("button").forEach(button => {
+        button.setAttribute("aria-pressed", String(cbtSectionLabel(questions[Number(button.dataset.cbtSection)]) === section));
+        button.disabled = locked;
+      });
+      el("questionNav").querySelectorAll("[data-jump]").forEach((button, index) => {
+        const question = questions[index];
+        const answered = Boolean(answers[question.id]);
+        const review = cbtReviewed.has(question.id);
+        const state = review ? (answered ? "answered-review" : "review")
+          : answered ? "answered" : cbtVisited.has(question.id) ? "visited" : "unvisited";
+        button.dataset.state = state;
+        button.hidden = cbtSectionLabel(question) !== section;
+        button.setAttribute("aria-label", `Question ${index + 1}, ${cbtStates[state]}`);
+        if (index === cbtIndex) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      });
+      el("cbtPrevious").disabled = locked || cbtIndex === 0;
+      el("cbtNext").disabled = locked;
+      el("cbtNext").textContent = cbtIndex === questions.length - 1 ? "Save Response" : "Save & Next";
+      el("cbtReview").disabled = locked;
+      el("cbtReview").setAttribute("aria-pressed", String(cbtReviewed.has(active.id)));
+      el("cbtReview").textContent = cbtReviewed.has(active.id) ? "Unmark Review" : "Mark for Review & Next";
+      el("cbtClear").disabled = locked;
+    }
+
+    function selectCbtQuestion(index, focus = true) {
+      if (!questions[index] || submitted || submissionRequested) return;
+      cbtIndex = index;
+      cbtVisited.add(questions[index].id);
+      document.querySelectorAll("#questionList > .question-card").forEach((card, position) => {
+        card.hidden = position !== index;
+      });
+      refreshCbtNavigation();
+      rememberCbtNavigation();
+      if (focus) {
+        const card = el(`question-${index + 1}`);
+        card?.focus({ preventScroll: true });
+        el("cbtMeta").scrollIntoView({ block: "start" });
+      }
+    }
+
+    function toggleCbtPalette(closed = !document.body.classList.contains("cbt-palette-closed")) {
+      document.body.classList.toggle("cbt-palette-closed", closed);
+      el("cbtPalette").setAttribute("aria-expanded", String(!closed));
+    }
+
+    function openCbtGuide() {
+      const guide = el("cbtGuide");
+      el("cbtGuideDetails").textContent =
+        `${questions.length} questions · ${examDurationMinutes} minutes${exam?.total_marks ? ` · ${exam.total_marks} marks` : ""}`;
+      el("cbtGuideGate").hidden = !isGatePaper();
+      el("cbtGuideConfirm").hidden = examStarted;
+      el("cbtBegin").hidden = examStarted;
+      el("cbtGuideRead").checked = false;
+      el("cbtBegin").disabled = true;
+      guide.showModal();
+    }
+
+    function cbtClearResponse() {
+      if (!examUnlocked || submitted || submissionRequested) return;
+      const question = questions[cbtIndex];
+      if (!question) return;
+      const input = el(`question-${cbtIndex + 1}`)?.querySelector(".numerical-answer");
+      if (input) input.value = "";
+      if (Object.hasOwn(answers, question.id)) {
+        delete answers[question.id];
+        queueExamAutosave();
+      }
+      updateProgress();
+    }
+
+
+    let cbtOperand;
+    let cbtOperator;
+    let cbtFreshValue = false;
+    const cbtOperations = {
+      "+": (a, b) => a + b, "−": (a, b) => a - b, "×": (a, b) => a * b,
+      "÷": (a, b) => a / b, "^": (a, b) => a ** b
+    };
+
+    function cbtCalculatorKey(key) {
+      const display = el("cbtCalcDisplay");
+      const current = Number(display.value);
+      const angle = el("cbtCalcAngle").value === "degrees" ? current * Math.PI / 180 : current;
+      const unary = {
+        sin: () => Math.sin(angle), cos: () => Math.cos(angle), tan: () => Math.tan(angle),
+        log: () => Math.log10(current), ln: () => Math.log(current), "√": () => Math.sqrt(current),
+        "x²": () => current * current, "1/x": () => 1 / current, "±": () => -current
+      };
+      function show(value) {
+        display.value = Number.isFinite(value) ? String(Number(value.toPrecision(13))) : "Error";
+        cbtFreshValue = true;
+      }
+      if (key === "AC") {
+        display.value = "0";
+        cbtOperand = cbtOperator = undefined;
+        cbtFreshValue = false;
+      } else if (key === "=" || Object.hasOwn(cbtOperations, key)) {
+        if (!Number.isFinite(current)) return;
+        if (cbtOperator && !cbtFreshValue) show(cbtOperations[cbtOperator](cbtOperand, current));
+        cbtOperand = Number(display.value);
+        cbtOperator = key === "=" ? undefined : key;
+        cbtFreshValue = true;
+      } else if (key === "π" || Object.hasOwn(unary, key)) {
+        show(key === "π" ? Math.PI : unary[key]());
+        if (cbtOperator) cbtFreshValue = false;
+      } else if (key === "⌫") {
+        display.value = cbtFreshValue ? "0" : display.value.slice(0, -1) || "0";
+        if (display.value === "-") display.value = "0";
+        cbtFreshValue = false;
+      } else {
+        const value = cbtFreshValue || display.value === "Error" ? "0" : display.value;
+        if (key === "." && value.includes(".")) return;
+        if (value.length < 16) display.value = value === "0" && key !== "." ? key : value + key;
+        cbtFreshValue = false;
+      }
+    }
+
+    function cbtUseKey(button) {
+      const input = button.closest(".question-card")?.querySelector(".numerical-answer");
+      if (!input || input.disabled) return;
+      const key = button.dataset.cbtKey;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? start;
+      const from = key === "backspace" && start === end ? Math.max(0, start - 1) : start;
+      const text = key === "backspace" ? "" : key;
+      if (input.value.length - (end - from) + text.length > input.maxLength) return;
+      input.setRangeText(text, from, end, "end");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
 
     function renderQuestions() {
       let previousTopic;
@@ -2221,7 +2459,7 @@
 
         return `
           ${headings}
-          <article class="question-card${isGatePaper() ? " gate-question" : ""}" id="question-${index + 1}">
+          <article class="question-card${isGatePaper() ? " gate-question" : ""}" id="question-${index + 1}" tabindex="-1">
             <div class="question-top">
               <span class="question-number">${index + 1}</span>
               <div class="question-text">
@@ -2231,7 +2469,7 @@
             </div>
             ${usePrelimsSetALayout && index + 1 === 82 ? `<div class="prelims-a-circuit"><img src="/assets/constable-2023/q82.png" alt="Question 82 circuit diagram"></div>` : renderImages(question.questionImages, `Question ${index + 1} image`)}
             ${zoologyAnswerMatrix ? `<div class="zoology-answer-grid zoology-answer-heading">${zoologyAnswerCells(["A", "B", "C", "D"])}</div>` : ""}
-            <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${['NUMERICAL','NAT'].includes(question.question_type) ? `<label>Numerical answer <input class="numerical-answer" data-numerical-id="${escapeHtml(question.id)}" type="text" inputmode="${question.question_type === 'NAT' ? 'decimal' : 'text'}" maxlength="${question.question_type === 'NAT' ? 24 : 16}" ${question.question_type === 'NAT' ? 'data-nat' : ''} autocomplete="off" value="${escapeHtml(answers[question.id] || '')}" placeholder="${question.question_type === 'NAT' ? 'Enter a number' : 'Enter integer'}"></label><small>Clear the field to skip.</small>` : (question.question_type === "MSQ" ? '<small>Select all correct options. Click again to deselect.</small>' : "") + options}</div>
+            <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${['NUMERICAL','NAT'].includes(question.question_type) ? `<label>Numerical answer <input class="numerical-answer" data-numerical-id="${escapeHtml(question.id)}" type="text" inputmode="${question.question_type === 'NAT' ? 'decimal' : 'text'}" maxlength="${question.question_type === 'NAT' ? 24 : 16}" ${question.question_type === 'NAT' ? 'data-nat' : ''} autocomplete="off" value="${escapeHtml(answers[question.id] || '')}" placeholder="${question.question_type === 'NAT' ? 'Enter a number' : 'Enter integer'}"></label><div class="cbt-keypad" role="group" aria-label="Numerical keypad">${["7","8","9","-","4","5","6",".","1","2","3","0","backspace"].filter(key => question.question_type === "NAT" || key !== ".").map(key => `<button type="button" data-cbt-key="${key}"${key === "backspace" ? ' aria-label="Backspace"' : ''}>${key === "backspace" ? "⌫" : key}</button>`).join("")}</div>` : (question.question_type === "MSQ" ? '<small>Select all correct options. Click again to deselect.</small>' : "") + options}</div>
           </article>
         `;
       }).join("");
@@ -2240,6 +2478,7 @@
         `<button class="jump" type="button" data-jump="${index + 1}">${index + 1}</button>`
       ).join("");
       updateExamGate();
+      if (examStarted && !submitted) selectCbtQuestion(cbtIndex, false);
     }
 
     function updateProgress() {
@@ -2264,6 +2503,7 @@
         const jump = document.querySelector(`[data-jump="${index + 1}"]`);
         if (jump) jump.classList.toggle("answered", Boolean(selected));
       });
+      refreshCbtNavigation();
     }
 
     function renderProctorAlerts() {
@@ -2601,6 +2841,7 @@
       if (!examUnlocked || !questions.length || submitted || submitting) return;
       submitting = true;
       submissionRequested = true;
+      refreshCbtNavigation();
       retrySubmitReason = reason;
       clearTimeout(autosaveTimer);
       if (!isValidStudentDetails(currentStudentDetails())) {
@@ -2629,7 +2870,7 @@
 
       const result = calculateResult();
       const percentage = result.total ? ((result.correctCount / result.total) * 100).toFixed(2) : "0.00";
-      const waitsForServerScore = isJeeMain || questions.some(question => question.marks === 0.5);
+      const waitsForServerScore = isJeeMain || isGatePaper() || questions.some(question => question.marks === 0.5);
       resultBox.innerHTML = waitsForServerScore
         ? '<span class="result-line">Calculating your score…</span>'
         : `
@@ -2679,6 +2920,7 @@
         if (response.ok && data.success !== false) {
           submitted = true;
           document.body.classList.replace("exam-focus", "exam-result");
+          document.querySelectorAll("#questionList > .question-card[hidden]").forEach(card => { card.hidden = false; });
           await leaveExamFullscreen();
           const key = examBackupKey();
           if (key) localStorage.removeItem(key);
@@ -2756,7 +2998,8 @@
           updateExamGate();
           return;
         }
-        document.getElementById(`question-${jump.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        selectCbtQuestion(Number(jump.dataset.jump) - 1);
+        if (window.matchMedia("(max-width: 760px)").matches) toggleCbtPalette(true);
         return;
       }
 
@@ -2775,7 +3018,45 @@
       if (!submitted && serverAttemptId) saveExamAnswers().catch(() => {});
     });
     window.addEventListener("offline", () => { if (!submitted) showSaveStatus("Offline - saved locally"); });
-    el("startExam").addEventListener("click", startExam);
+    el("startExam").addEventListener("click", openCbtGuide);
+    el("cbtInstructions").addEventListener("click", openCbtGuide);
+    el("cbtGuideClose").addEventListener("click", () => el("cbtGuide").close());
+    el("cbtGuideRead").addEventListener("change", () => { el("cbtBegin").disabled = !el("cbtGuideRead").checked; });
+    el("cbtBegin").addEventListener("click", () => {
+      if (!el("cbtGuideRead").checked) return;
+      el("cbtGuide").close();
+      startExam();
+    });
+    el("cbtCalcOpen").addEventListener("click", () => el("cbtCalculator").showModal());
+    el("cbtCalculator").addEventListener("click", event => {
+      const button = event.target.closest("[data-cbt-calc]");
+      if (button) cbtCalculatorKey(button.dataset.cbtCalc);
+    });
+    el("cbtPalette").addEventListener("click", () => toggleCbtPalette());
+    el("cbtSections").addEventListener("click", event => {
+      const button = event.target.closest("[data-cbt-section]");
+      if (button) selectCbtQuestion(Number(button.dataset.cbtSection));
+    });
+    el("cbtPrevious").addEventListener("click", () => selectCbtQuestion(cbtIndex - 1));
+    el("cbtNext").addEventListener("click", () => {
+      if (submissionRequested) return;
+      if (questions[cbtIndex + 1]) selectCbtQuestion(cbtIndex + 1);
+      if (serverAttemptId && answerRevision > syncedRevision) saveExamAnswers().catch(() => {});
+    });
+    el("cbtClear").addEventListener("click", cbtClearResponse);
+    el("cbtReview").addEventListener("click", () => {
+      const active = questions[cbtIndex];
+      if (!active || !examUnlocked || submissionRequested) return;
+      if (cbtReviewed.delete(active.id)) selectCbtQuestion(cbtIndex, false);
+      else {
+        cbtReviewed.add(active.id);
+        selectCbtQuestion(Math.min(cbtIndex + 1, questions.length - 1));
+      }
+    });
+    el("questionList").addEventListener("click", event => {
+      const button = event.target.closest("[data-cbt-key]");
+      if (button) cbtUseKey(button);
+    });
     el("returnFullscreen").addEventListener(
       "click", returnToExamFullscreen
     );
