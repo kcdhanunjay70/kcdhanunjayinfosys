@@ -2618,7 +2618,8 @@
       if (response.status === 403 && data.paymentRequired) {
         const paymentUrl = new URL("/payment.html", location.origin);
         paymentUrl.searchParams.set("type", data.exam?.type || requestedType);
-        if (data.exam?.mock || requestedMock) paymentUrl.searchParams.set("mock", data.exam?.mock || requestedMock);
+        const paymentMock = data.exam?.payment_mock || data.exam?.mock || requestedMock;
+        if (paymentMock) paymentUrl.searchParams.set("mock", paymentMock);
         paymentUrl.searchParams.set("return", location.pathname + location.search);
         location.assign(paymentUrl.toString());
         return;
