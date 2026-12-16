@@ -13,3 +13,11 @@
 .review-question img { display: block; max-width: 100%; height: auto; margin: 8px 0; }
 .review-explanation { border-left: 3px solid #0e7490; padding-left: 12px; }
 .review-login { display: block; margin-top: 12px; }
+
+
+.da-study-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.da-study-tabs button { flex:1; min-width:90px; padding:10px; border:1px solid #94a3b8; border-radius:8px; color:#164e63; background:#f0f9ff; font:inherit; cursor:pointer; }
+.da-study-tabs button[aria-pressed="true"] { background:#0e7490; color:white; font-weight:700; }
+.da-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; padding:0; }
+.da-metrics div { padding:12px; border:1px solid #94a3b8; border-radius:8px; }
+.da-metrics dd { margin:5px 0 0; font-size:1.25rem; font-weight:700; }

@@ -1,3 +1,4 @@
+import {isGateDa, gateDaPricing, gateExamFee, daStudyFields, daAnalysis} from './gate-da-study.js';
 import {registerLocations, validateLocation} from './student-locations.js';
 import {staticWithWebp} from './static-webp.js';
 import 'dotenv/config';
@@ -388,10 +389,10 @@ function isDscSocialGrandMock(exam){
   const title=clean(exam.title).replace(/[–—-]/g,' ').replace(/\s+/g,' ');
   return /^(?:AP )?DSC(?: 2026)? (?:SA|School Assistants?) Social(?: Studies)? (?:Grand )?Mock(?: Tests?| Exams?)? (?:0?[1-9]|10)(?: Trilingual)?$/i.test(title);
 }
-const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),access_policy:isGateExam(e)?'gate-paid-policy':isDscSgtExam(e)?'dsc-sgt-free':mockAccessType(e)?'mock-01':null,...(isGateExam(e)&&{payment_mock:examPaymentMock(e)}),...(accessType(e)==='paid'&&(isGateExam(e)?{fee_inr:gateFeeInr}:isSoftwareInterviewType(e.type)?{fee_inr:softwareInterviewFeeInr}:{})),is_archived:e.is_archived===true,created_at:e.created_at});
+const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),access_policy:isGateExam(e)?'gate-paid-policy':isDscSgtExam(e)?'dsc-sgt-free':mockAccessType(e)?'mock-01':null,...(isGateExam(e)&&{payment_mock:examPaymentMock(e)}),...(isGateDa(e)&&{gate_paper:'DA'}),...(accessType(e)==='paid'&&(isGateExam(e)?{fee_inr:gateExamFee(e,gateFeeInr),...(gateDaPricing(e)&&{gate_da_pricing:gateDaPricing(e)})}:isSoftwareInterviewType(e.type)?{fee_inr:softwareInterviewFeeInr}:{})),is_archived:e.is_archived===true,created_at:e.created_at});
 app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};e.access_type=accessType(e);await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
 secure('/api/admin/exams',async(req,res)=>res.json({exams:(await c('exams').find().sort({created_at:-1}).limit(500).toArray()).map(examPublic)}));
-app.patch('/api/admin/exams/:id/access',auth,admin,asyncRoute(async(req,res)=>{const access=clean(req.body?.access_type).toLowerCase();if(!['free','paid'].includes(access))return err(res,400,'access_type must be free or paid');const exam=await c('exams').findOne({id:req.params.id});if(!exam)return err(res,404,'Exam not found');const policy=mockAccessType(exam);if(policy&&policy!==access)return err(res,409,isGateExam(exam)?'GATE DA 2027 is free. Other GATE exams require Rs. 100 payment.':isDscSgtExam(exam)?'All AP DSC SGT exams are free.':'Mock Test 01 is free. Other mocks require payment.');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{access_type:access,access_updated_at:new Date(),access_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,exam:examPublic(result)});}));
+app.patch('/api/admin/exams/:id/access',auth,admin,asyncRoute(async(req,res)=>{const access=clean(req.body?.access_type).toLowerCase();if(!['free','paid'].includes(access))return err(res,400,'access_type must be free or paid');const exam=await c('exams').findOne({id:req.params.id});if(!exam)return err(res,404,'Exam not found');const policy=mockAccessType(exam);if(policy&&policy!==access)return err(res,409,isGateExam(exam)?'Protected GATE access policy: the designated sample is free; other GATE exams require payment.':isDscSgtExam(exam)?'All AP DSC SGT exams are free.':'Mock Test 01 is free. Other mocks require payment.');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{access_type:access,access_updated_at:new Date(),access_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,exam:examPublic(result)});}));
 app.patch('/api/admin/exams/:id/edit',auth,admin,asyncRoute(async(req,res)=>{
   const b=req.body||{};
   const updates={};
@@ -918,6 +919,7 @@ const qs=items.map((q,index)=>{
   }
   if(q.question_type === 'NUMERICAL' && e.type !== 'jee main') throw Object.assign(new Error('Numerical questions require exam type jee main'),{status:400});
   const normalized=normalizeQuestion(q,examId,halfMark,weightedBankMarks,officialOverrides,isGatePaper);
+  if(isGateDa(e))Object.assign(normalized,daStudyFields(q));
   if(e.type === 'jee main' && normalized.marks !== 4) throw Object.assign(new Error('JEE Main questions require marks: 4'),{status:400});
 
   for(const lang of ['te','hi']){
@@ -1257,11 +1259,12 @@ app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
       if(/^(?:exam specifications|(?:official |recruitment |exam )?notification)\b/i.test(clean(heading)))notices.add(clean(heading));
     }
   }
-  const mockFee=isDscSgtExam(paper.exam)?0:isSoftwareInterviewType(paper.exam.type)?softwareInterviewFeeInr:null;
+  const mockFee=isGateDa(paper.exam)?gateExamFee(paper.exam,gateFeeInr):isDscSgtExam(paper.exam)?0:isSoftwareInterviewType(paper.exam.type)?softwareInterviewFeeInr:null;
   const isFree=mockFee!==null&&isFreeRegisteredExam(paper.exam,req.user);
   res.json({
     title:paper.exam.title,
     ...(mockFee!==null&&{mockAccess:{free:isFree,feeInr:isFree?0:mockFee}}),
+    ...(isGateDa(paper.exam)&&{gateDa:true,gateDaPricing:gateDaPricing(paper.exam)}),
     duration:paper.exam.duration,
     questionCount:paper.questions.length,
     syllabus:examSyllabus(paper.exam,paper.questions),
@@ -1467,7 +1470,7 @@ const maximumMarks = qs.reduce(
 
   const review = buildExamReview(qs.map(q => exam.id === LEGACY_FREE_EXAM_ID
     ? {...q,...(ARE_TRANSLATIONS[q.question]||{})}
-    : q), answers, wrongAnswerPenalty, gate);
+    : q), answers, wrongAnswerPenalty, gate, isGateDa(paper.exam));
   addTeluguAnswerFeedback(review, qs);
   const sectionScores = examSyllabus(paper.exam, qs, {answers,wrongAnswerPenalty,gate}).sections.map(row => ({
     title: row.title,
@@ -1603,6 +1606,7 @@ app.get('/api/results/:id/review',auth,asyncRoute(async(req,res)=>{
           projection:{
             _id:0,
             exam:1,
+            exam_id:1,
             score:1,
             total:1,
             percentage:1,
@@ -1626,6 +1630,16 @@ app.get('/api/results/:id/review',auth,asyncRoute(async(req,res)=>{
   }
 
   addTrilingualAnswerFeedback(result.review);
+  const reviewExam=result.exam_id ? await c('exams').findOne({id:result.exam_id},{projection:{type:1,subject:1,title:1}}) : null;
+  if(isGateDa(reviewExam||result)){
+    const scope={exam_id:result.exam_id};
+    result.gateDaAnalysis=daAnalysis(result.review.rows);
+    if(result.exam_id){
+      result.gateDaAnalysis.platformRank=1+await c('results').countDocuments({...scope,score:{$gt:result.score}});
+      result.gateDaAnalysis.attempts=await c('results').countDocuments(scope);
+    }
+  }
+  delete result.exam_id;
 
   res.json({
     success:true,
@@ -1643,7 +1657,7 @@ async function paymentTerms(key){
     });
     if(!exam||!isGateExam(exam)||accessType(exam)!=='paid')
       throw Object.assign(new Error('Paid GATE exam unavailable'),{status:404});
-    return {amount:gateFeeInr,title:exam.title};
+    return {amount:gateExamFee(exam,gateFeeInr),title:exam.title};
   }
 
   const freeSgt=()=>Object.assign(new Error('AP DSC SGT exams are free. Open the Exams List to start.'),{status:409});

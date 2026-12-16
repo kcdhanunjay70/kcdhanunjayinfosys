@@ -1,4 +1,5 @@
 const byId = id => document.getElementById(id);
+let daStudyEnabled = false;
 const filter = byId('reviewFilter');
 const language = byId('reviewLanguage');
 const statuses = { correct: 'Correct', wrong: 'Wrong', skipped: 'Skipped' };
@@ -48,8 +49,9 @@ function renderQuestion(row) {
         const markers = [];
         const selected = row.question_type === 'MSQ' ? row.selected?.includes(label) : label === row.selected;
         if (selected) markers.push('Your answer');
-        const isCorrect = !row.awardAll && correctAnswers.includes(label);
-        if (isCorrect) markers.push('Correct answer');
+        const isCorrect = !row.awardAll && (daStudyEnabled && row.question_type === 'MSQ'
+            ? correctAnswers.some(answer => answer.includes(label)) : correctAnswers.includes(label));
+        if (isCorrect) markers.push(daStudyEnabled && row.question_type === 'MSQ' && correctAnswers.length > 1 && correctAnswers.some(answer => answer.length > 1) ? 'Appears in an accepted set' : 'Correct answer');
         const option = node('li', '', 'review-option');
         option.dataset.correct = String(isCorrect);
         option.dataset.selected = String(!!selected);
@@ -74,6 +76,25 @@ function renderQuestion(row) {
         correct.lang = 'te';
         card.append(correct);
     }
+    if (daStudyEnabled) {
+        const metadata = [row.topic && 'Topic: ' + row.topic, row.subtopic && 'Subtopic: ' + row.subtopic, row.difficulty && 'Difficulty: ' + row.difficulty].filter(Boolean);
+        if (metadata.length) card.append(node('p', metadata.join(' · '), 'review-text'));
+        const labels = {explanation:'Detailed explanation', steps:'Step-by-step solution', formula:'Formula', concept:'Concept', alternative:'Alternative method'};
+        const study = row.solution || {};
+        const explanation = study.explanation || {en:row.explanation,te:row.explanationTe,...row.explanationTranslations};
+        let hasExplanation = false;
+        for (const [key,label] of Object.entries(labels)) {
+            const values = key === 'explanation' ? explanation : study[key];
+            const selected = values?.[lang] || values?.en;
+            if (!selected) continue;
+            if (key === 'explanation') hasExplanation = true;
+            const block = node('div', '', 'review-explanation');
+            block.append(node('strong', label + (!values?.[lang] && lang !== 'en' ? ' (English)' : '')), node('p', selected, 'review-text'));
+            card.append(block);
+        }
+        if (!hasExplanation) card.append(node('p', 'Detailed explanation not yet available for this question.', 'review-text'));
+        return card;
+    }
     const translatedExplanation = row.explanationTranslations?.[lang];
     if (translatedExplanation || row.explanationTe) {
         const explanationLanguage = translatedExplanation ? lang : 'te';
@@ -95,6 +116,39 @@ function renderQuestion(row) {
         card.append(explanation);
     }
     return card;
+}
+
+function setupDaStudy(result) {
+    const stats = result.gateDaAnalysis;
+    const tabs = byId('daStudyTabs');
+    const overview = byId('daStudyOverview');
+    const solutions = byId('reviewSolutions');
+    tabs.hidden = false;
+    const metrics = node('dl', '', 'da-metrics');
+    function metric(label,value) {
+        const item=node('div');item.append(node('dt',label),node('dd',String(value)));metrics.append(item);
+    }
+    metric('Score', result.score+'/'+result.total);
+    metric('Accuracy', stats.accuracy === null ? 'Not applicable' : stats.accuracy+'%');
+    metric('Platform attempt rank', stats.platformRank ? stats.platformRank+' / '+stats.attempts : 'Unavailable');
+    metric('Attempted',stats.attempted);
+    metric('Correct / wrong',stats.correct+' / '+stats.wrong);
+    metric('Negative marks',stats.negativeMarks);
+    function view(name) {
+        for(const button of tabs.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.dataset.reviewView===name));
+        overview.hidden=name==='solutions';solutions.hidden=name!=='solutions';
+        if(name==='solutions') return;
+        overview.replaceChildren(node('h3', name==='analysis'?'Performance analysis':'Result summary'),metrics);
+        const counts=node('p',stats.skipped+' skipped · '+stats.marksAwardedAll+' marks-to-all questions · '+stats.solutionCount+'/'+result.review.rows.length+' explanations available');
+        overview.append(counts,node('p','Accuracy excludes marks-to-all questions. Ranking is among attempts on this platform for this exam, not an official All India Rank.'));
+        if(name==='analysis'){
+            const topicList=node('ul');
+            for(const entry of stats.topics) topicList.append(node('li',entry.topic+': '+entry.earned+'/'+entry.maximum+' marks · '+entry.questions+' questions'));
+            overview.append(node('h3','Topic performance'),topicList,node('p','Unclassified questions have no saved topic metadata. Per-question time is not recorded for this attempt.'));
+        }
+    }
+    tabs.addEventListener('click',event=>{const button=event.target.closest('button[data-review-view]');if(button)view(button.dataset.reviewView)});
+    view('solutions');
 }
 
 function showLogin() {
@@ -131,8 +185,10 @@ async function loadReview() {
     backLink.textContent = 'Back to Admin Results';
     }
     const { counts, rows } = result.review;
+    daStudyEnabled = Boolean(result.gateDaAnalysis);
+    if (daStudyEnabled) setupDaStudy(result);
     const available = Object.entries(languageLabels).filter(([lang]) => lang === 'en' ||
-        rows.some(row => row.questionTranslations[lang] || row.optionTranslations[lang] || row.explanationTranslations?.[lang]));
+        rows.some(row => row.questionTranslations[lang] || row.optionTranslations[lang] || row.explanationTranslations?.[lang] || (daStudyEnabled && (row.explanationTe && lang === 'te' || Object.values(row.solution || {}).some(values => values?.[lang])))));
     available.forEach(([lang, label]) => language.add(new Option(label, lang)));
     byId('reviewLanguageControl').hidden = available.length < 2;
     byId('reviewTitle').textContent = result.exam;

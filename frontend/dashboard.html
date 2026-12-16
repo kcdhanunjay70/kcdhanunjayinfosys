@@ -459,6 +459,7 @@ function gateExamCategory(fields){
  return 'Other GATE Exams';
 }
 function gateExamType(exam){
+ if(exam.gate_paper==='DA')return 'GATE DA';
  const fields=[exam.type,exam.subject,exam.title].map(field=>String(field||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
  return gateExamCategory(fields);
 }
@@ -797,6 +798,14 @@ function examCategoryFor(exam){
       if (/^APPSC Group II Prelims Mock Test (?:0[1-9]|10)$/i.test(details.title?.trim())) {
         return groupIINotificationMarkup();
       }
+      if (details.gateDa) {
+        const plan=details.gateDaPricing;
+        const access=details.mockAccess?.free?'FREE':'₹'+escapeHtml(details.mockAccess?.feeInr);
+        return '<p>GATE Data Science &amp; Artificial Intelligence (DA) — selected practice paper. This is a KCDhanunjay Infosys test, not an official GATE registration.</p>'+
+          '<dl class="notification-fields"><dt>Portal exam access</dt><dd>'+access+'</dd>'+
+          (plan?.regular>0?'<dt>Planned regular price</dt><dd>₹'+escapeHtml(plan.regular)+'</dd>':'')+
+          '</dl><p>Answers, marks and available explanations are shown only after submission. Paid exams require admin payment approval.</p>';
+      }
       if (details.mockAccess) {
         const access = details.mockAccess.free ? 'FREE' : 'PAID (₹' + escapeHtml(details.mockAccess.feeInr) + ')';
         const interview = details.interviewPractice;
@@ -989,8 +998,13 @@ function renderAvailableExams(exams){
    link.href='/exam.html?'+query.toString();
    const accessLabel=exam.access_type==='free'?'FREE':Number.isFinite(exam.fee_inr)?`PAID (₹${exam.fee_inr})`:'PAID';
    const title=document.createElement('strong');title.textContent=exam.title+' — '+accessLabel;
+   const plan=exam.gate_da_pricing;
+   if(plan&&plan.regular>0){
+    const offer=document.createElement('span');offer.textContent='Launch offer ₹'+plan.launch+' · Planned regular price ₹'+plan.regular;
+    link.append(title,offer);
+   }
    const description=document.createElement('span');description.textContent=`${exam.question_count||0} questions • ${exam.duration||0} minutes • ${exam.access_type==='free'?'Start without payment':'Payment approval required'}`;
-   link.append(title,description);list.appendChild(link);
+   if(!title.parentNode)link.append(title);link.append(description);list.appendChild(link);
   }
   if(!list.children.length)list.textContent='No exams available in this category yet.';
 }

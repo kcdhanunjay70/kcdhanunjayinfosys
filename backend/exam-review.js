@@ -1,4 +1,5 @@
 import { BSON } from 'mongodb';
+import {daStudyFields} from './gate-da-study.js';
 
 const labels = ['A', 'B', 'C', 'D'];
 const text = value => typeof value === 'string' ? value : '';
@@ -63,7 +64,7 @@ export function gateScoreThirds(question, status) {
   return status === 'wrong' && question.question_type === 'MCQ' ? -question.marks : 0;
 }
 
-export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate = false) {
+export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate = false, gateDa = false) {
   const counts = { correct: 0, wrong: 0, skipped: 0 };
   const rows = questions.map((q, index) => {
     const { selected, correctAnswers, status, awardAll, acceptNonnegativeInteger } = questionOutcome(q, answers?.[q.id]);
@@ -91,6 +92,7 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate
       awarded: gate ? Number((gateScoreThirds(q, status) / 3).toFixed(2)) : status === 'correct' ? marks : status === 'wrong' && wrongAnswerPenalty
         ? -Number(wrongAnswerPenalty.toFixed(2)) : 0,
       explanation: text(q.explanation),
+      ...(gateDa && daStudyFields(q)),
     };
   });
   const review = { counts, rows };
@@ -100,6 +102,6 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate
 
 export function getOwnedExamReview(results, id, userId) {
   return results.findOne({ id, user_id: userId }, {
-    projection: { _id: 0, exam: 1, score: 1, total: 1, percentage: 1, created_at: 1, review: 1 },
+    projection: { _id: 0, exam: 1, exam_id: 1, score: 1, total: 1, percentage: 1, created_at: 1, review: 1 },
   });
 }

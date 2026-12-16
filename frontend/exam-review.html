@@ -5,8 +5,8 @@
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Exam Review — KCDHANUNJAY INFOSYS</title>
  <link rel="stylesheet" href="/access.css">
- <link rel="stylesheet" href="/exam-review.css">
- <script src="/exam-review.js?v=gate-review-v5" defer></script>
+ <link rel="stylesheet" href="/exam-review.css?v=gate-da-study-v1">
+ <script src="/exam-review.js?v=gate-da-study-v1" defer></script>
 <script defer src="/student-session.js"></script>
 </head>
 <body class="review-page">
@@ -21,6 +21,13 @@
    <div id="reviewContent" hidden>
     <h2 id="reviewTitle"></h2>
     <p id="reviewScore"></p>
+    <div id="daStudyTabs" class="da-study-tabs" hidden aria-label="GATE DA result and solutions">
+     <button type="button" data-review-view="result" aria-pressed="false">Result</button>
+     <button type="button" data-review-view="analysis" aria-pressed="false">Analysis</button>
+     <button type="button" data-review-view="solutions" aria-pressed="true">Solutions</button>
+    </div>
+    <section id="daStudyOverview" hidden aria-live="polite"></section>
+    <div id="reviewSolutions">
     <div class="review-controls">
      <label>Show questions
       <select id="reviewFilter">
@@ -36,6 +43,7 @@
     </div>
     <p id="reviewSummary" role="status"></p>
     <div id="reviewQuestions"></div>
+    </div>
    </div>
   </section>
  </main>
