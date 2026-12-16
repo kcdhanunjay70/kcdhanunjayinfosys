@@ -1407,7 +1407,8 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
   } finally {
     await session.endSession();
   }
-  res.json({success:true,attemptId:attempt.id,expiresAt:iso(attempt.expires_at),answers:attempt.answers,answerRevision:attempt.answer_revision||0});
+  res.json({success:true,attemptId:attempt.id,expiresAt:iso(attempt.expires_at),answers:attempt.answers,answerRevision:attempt.answer_revision||0,
+    ...(isGateDa(exam)&&isSupportedGatePaper(exam.type)&&{questionTimeMs:attempt.question_time_ms||{}})});
 }));
 app.put('/api/exam/session/:id/answers',auth,asyncRoute(async(req,res)=>{
  const s=await c('sessions').findOne({id:req.params.id,user_id:uid(req.user),status:'active'});
@@ -1419,8 +1420,18 @@ app.put('/api/exam/session/:id/answers',auth,asyncRoute(async(req,res)=>{
  const paper=await readExamPaper(exam,s,{id:1,question_type:1});
  const validIds=new Map(paper.questions.map(q=>[q.id,q]));
  const answers={};for(const [k,v] of Object.entries(req.body.answers||{})){const q=validIds.get(k);if(q){const answer=normalizeExamAnswer(q,v);if(answer!==null)answers[k]=answer;}}
+ const fields={answers,answer_revision:revision};
+ const times=req.body?.questionTimeMs;
+ if(isGateDa(paper.exam)&&isSupportedGatePaper(paper.exam.type)&&times&&typeof times==='object'&&!Array.isArray(times)){
+   const saved={...s.question_time_ms};
+   const maxMs=Math.min(Date.now()-s.created_at.getTime(),s.expires_at.getTime()-s.created_at.getTime());
+   for(const [key,ms] of Object.entries(times)){
+     if(validIds.has(key)&&Number.isSafeInteger(ms)&&ms>0&&ms<=maxMs+1000) saved[key]=Math.max(saved[key]||0,ms);
+   }
+   if(Object.values(saved).reduce((total,ms)=>total+ms,0)<=maxMs+1000) fields.question_time_ms=saved;
+ }
  // An older in-flight request must never replace a newer answer snapshot.
- const updated=await c('sessions').updateOne({id:s.id,user_id:uid(req.user),status:'active',expires_at:{$gt:new Date()},$or:[{answer_revision:{$lt:revision}},{answer_revision:{$exists:false}}]},{$set:{answers,answer_revision:revision}});
+ const updated=await c('sessions').updateOne({id:s.id,user_id:uid(req.user),status:'active',expires_at:{$gt:new Date()},$or:[{answer_revision:{$lt:revision}},{answer_revision:{$exists:false}}]},{$set:fields});
  if(!updated.modifiedCount){const latest=await c('sessions').findOne({id:s.id,user_id:uid(req.user)});if(!latest||latest.status!=='active'||latest.expires_at<=new Date())return err(res,409,'Session expired or unavailable');return res.json({success:true,stale:true,answerRevision:latest.answer_revision||0});}
  res.json({success:true,answerRevision:revision});
 }));
@@ -1494,7 +1505,7 @@ const maximumMarks = qs.reduce(
 
   const review = buildExamReview(qs.map(q => exam.id === LEGACY_FREE_EXAM_ID
     ? {...q,...(ARE_TRANSLATIONS[q.question]||{})}
-    : q), answers, wrongAnswerPenalty, gate, isGateDa(paper.exam));
+    : q), answers, wrongAnswerPenalty, gate, isGateDa(paper.exam), s.question_time_ms);
   addTeluguAnswerFeedback(review, qs);
   const sectionScores = examSyllabus(paper.exam, qs, {answers,wrongAnswerPenalty,gate}).sections.map(row => ({
     title: row.title,

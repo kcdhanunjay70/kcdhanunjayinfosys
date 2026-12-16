@@ -64,7 +64,7 @@ export function gateScoreThirds(question, status) {
   return status === 'wrong' && question.question_type === 'MCQ' ? -question.marks : 0;
 }
 
-export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate = false, gateDa = false) {
+export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate = false, gateDa = false, questionTimeMs) {
   const counts = { correct: 0, wrong: 0, skipped: 0 };
   const rows = questions.map((q, index) => {
     const { selected, correctAnswers, status, awardAll, acceptNonnegativeInteger } = questionOutcome(q, answers?.[q.id]);
@@ -93,6 +93,7 @@ export function buildExamReview(questions, answers, wrongAnswerPenalty = 0, gate
         ? -Number(wrongAnswerPenalty.toFixed(2)) : 0,
       explanation: text(q.explanation),
       ...(gateDa && daStudyFields(q)),
+      ...(gateDa && Number.isSafeInteger(questionTimeMs?.[q.id]) && questionTimeMs[q.id]>0 && {spentTimeMs:questionTimeMs[q.id]}),
     };
   });
   const review = { counts, rows };

@@ -33,6 +33,13 @@ function renderQuestion(row) {
         node('h3', `Question ${row.number} · ${statuses[row.status]} · ${row.awarded}/${row.marks} marks`),
         node('p', row.questionTranslations[lang] || row.question, 'review-text')
     );
+    if (daStudyEnabled) {
+        const captions = {en: ['Time spent', 'Not recorded'], te: ['గడిపిన సమయం', 'నమోదు కాలేదు'], hi: ['लगा समय', 'दर्ज नहीं हुआ']};
+        const [label, missing] = captions[lang] || captions.en;
+        const seconds = Math.ceil(row.spentTimeMs / 1000);
+        const value = Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : missing;
+        card.append(node('p', `${label}: ${value}`, 'review-text'));
+    }
     addImages(card, row.questionImages, `Question ${row.number}`);
     const correctAnswers = row.correctAnswers || (row.correctAnswer ? [row.correctAnswer] : []);
     const choices = node('ul', '', 'review-options');

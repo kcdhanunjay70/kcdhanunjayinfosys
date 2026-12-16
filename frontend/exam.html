@@ -1312,6 +1312,18 @@
     let examDurationMinutes = 60;
     let serverAttemptId = null;
     let serverExpiresAt = null;
+    let questionTimeMs = null;
+    let timingQuestionId = null;
+    let timingStartedAt = 0;
+    function checkpointQuestionTime(nextId = null) {
+      if (!questionTimeMs) return false;
+      const now = performance.now();
+      const elapsed = timingQuestionId ? Math.floor(now - timingStartedAt) : 0;
+      if (elapsed > 0) questionTimeMs[timingQuestionId] = (questionTimeMs[timingQuestionId] || 0) + elapsed;
+      timingQuestionId = !document.hidden && !submitting && !submitted && examStarted ? nextId : null;
+      timingStartedAt = now;
+      return elapsed > 0;
+    }
     let autosaveTimer = null;
     let answerRevision = 0;
     let syncedRevision = 0;
@@ -1336,7 +1348,7 @@
     function backupAnswers() {
       const key = examBackupKey();
       if (!key) return;
-      try { localStorage.setItem(key, JSON.stringify({ revision: answerRevision, answers, expiresAt: serverExpiresAt })); }
+      try { localStorage.setItem(key, JSON.stringify({ revision: answerRevision, answers, expiresAt: serverExpiresAt, questionTimeMs })); }
       catch { showSaveStatus("Local backup unavailable"); }
     }
     function showSaveStatus(value) { el("saveStatus").textContent = value; }
@@ -1352,7 +1364,7 @@
       savePromise = (async () => {
         const response = await fetch(`/api/exam/session/${encodeURIComponent(serverAttemptId)}/answers`, {
           method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ answers: snapshot, revision }),
+          body: JSON.stringify({ answers: snapshot, revision, ...(questionTimeMs && {questionTimeMs}) }),
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || data.success === false) throw new Error(data.message || "Autosave failed");
@@ -1370,6 +1382,7 @@
     }
     function queueExamAutosave() {
       if (!serverAttemptId || submitted || submitting) return;
+      if (timingQuestionId) checkpointQuestionTime(timingQuestionId);
       answerRevision += 1;
       backupAnswers();
       showSaveStatus(navigator.onLine ? "Waiting to save..." : "Offline - saved locally");
@@ -1384,6 +1397,7 @@
       serverAttemptId = data.attemptId;
       serverExpiresAt = Date.parse(data.expiresAt);
       if (!Number.isFinite(serverExpiresAt)) throw new Error("Invalid server deadline");
+      questionTimeMs = data.questionTimeMs ?? null;
       syncedRevision = Number(data.answerRevision) || 0;
       answerRevision = syncedRevision;
       const validIds = new Map(questions.map(q => [q.id,q]));
@@ -1395,6 +1409,11 @@
       if (backup && Number(backup.expiresAt) === serverExpiresAt && Number(backup.revision) > syncedRevision) {
         for (const key of Object.keys(answers)) delete answers[key];
         for (const [key, value] of Object.entries(backup.answers || {})) if (validAnswer(key,value)) answers[key] = String(value);
+        if (questionTimeMs && backup.questionTimeMs) {
+          for (const [key, ms] of Object.entries(backup.questionTimeMs)) {
+            if (validIds.has(key) && Number.isSafeInteger(ms) && ms > 0) questionTimeMs[key] = Math.max(questionTimeMs[key] || 0, ms);
+          }
+        }
         answerRevision = Number(backup.revision);
         showSaveStatus("Recovered local answers");
         saveExamAnswers().catch(() => {});
@@ -2280,6 +2299,7 @@
 
     function selectCbtQuestion(index, focus = true) {
       if (!questions[index] || submitted || submissionRequested) return;
+      if (checkpointQuestionTime(questions[index].id)) queueExamAutosave();
       cbtIndex = index;
       cbtVisited.add(questions[index].id);
       document.querySelectorAll("#questionList > .question-card").forEach((card, position) => {
@@ -2589,7 +2609,10 @@
       clearInterval(timerHandle);
       let statusTicks = 0;
       timerHandle = setInterval(() => {
-        if (serverAttemptId && ++statusTicks % 10 === 0) void checkAttemptStatus(serverAttemptId);
+        if (serverAttemptId && ++statusTicks % 10 === 0) {
+          void checkAttemptStatus(serverAttemptId);
+          if (checkpointQuestionTime(questions[cbtIndex]?.id)) queueExamAutosave();
+        }
         remainingSeconds = serverExpiresAt ? Math.max(0, Math.ceil((serverExpiresAt - Date.now()) / 1000)) : remainingSeconds - 1;
         el("timer").textContent = formatTime(remainingSeconds);
         if (remainingSeconds <= 0) {
@@ -2840,6 +2863,7 @@
 
     async function submitExam(reason = "Finished") {
       if (!examUnlocked || !questions.length || submitted || submitting) return;
+      if (checkpointQuestionTime()) queueExamAutosave();
       submitting = true;
       submissionRequested = true;
       refreshCbtNavigation();
@@ -3071,7 +3095,17 @@
     const candidateReady = loadAuthenticatedCandidate();
     candidateReady.then(() => saveStudentLeadFromExam()).catch(() => {});
 
+    window.addEventListener("pagehide", () => {
+      if (checkpointQuestionTime()) {
+        answerRevision += 1;
+        backupAnswers();
+      }
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) checkpointQuestionTime(questions[cbtIndex]?.id);
+    });
     document.addEventListener("visibilitychange", () => {
+      if (checkpointQuestionTime(document.hidden ? null : questions[cbtIndex]?.id)) queueExamAutosave();
       if (document.hidden) recordProctorActivity("tab");
     });
     window.addEventListener("blur", () => recordProctorActivity("blur"));
