@@ -234,9 +234,31 @@ async function loadExams() {
                 <button class="mini-danger" onclick="deleteExam(decodeURIComponent('${safeId(e.id)}'), document.getElementById('exam-title-${safeId(e.id)}').value)">Delete Exam</button>
                 ${e.access_policy ? '' : `<button class="mini-btn" onclick="saveExamAccess(decodeURIComponent('${safeId(e.id)}'))">Save Access</button>`}
                 <a class="mini-btn" href="/exam.html?access=${e.access_type === 'free' ? 'free' : 'paid'}&exam_id=${encodeURIComponent(e.id)}&type=${encodeURIComponent(e.type || '')}" target="_blank">Open Exam</a>
+                ${e.qa_test_access && !e.is_archived ? qaTestAccessButton(e) : ''}
             </div>
         </div>
     `).join("");
+}
+
+function qaTestAccessButton(exam) {
+    const expires = Date.parse(exam.qa_test_access.expires_at);
+    const active = expires > Date.now();
+    const label = active ? 'Revoke test access' : 'Grant test access for 30 min';
+    return `<button class="mini-btn" type="button" onclick="setQaTestAccess(this, decodeURIComponent('${safeId(exam.id)}'), ${!active})">${label}</button>` +
+        (active ? `<span class="muted">DhanunjAI access until ${escapeHtml(new Date(expires).toLocaleTimeString())}</span>` : '');
+}
+
+async function setQaTestAccess(button, examId, enabled) {
+    button.disabled = true;
+    try {
+        await api('/api/admin/exams/' + encodeURIComponent(examId) + '/qa-test-access', {
+            method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({enabled}),
+        });
+        await loadExams();
+    } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+    }
 }
 
 async function deleteExam(examId, examTitle) {

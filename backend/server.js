@@ -370,6 +370,14 @@ const isFreeRegisteredExam=(exam,user)=>Boolean(exam&&
   (accessType(exam)==='free'||(!mockAccessType(exam)&&hasComplimentaryAccess(user))));
 const COMPLIMENTARY_TEST_STUDENT_ID='6b113b0d068dd6b44b338b9e';
 const hasComplimentaryAccess=u=>u?.role==='student'&&uid(u)===COMPLIMENTARY_TEST_STUDENT_ID;
+const gateDaQaExams=new Map([
+  ['3a810bc8-c0f3-4124-86ca-ab9ba2066e63','gate da 2024'],
+  ['4dbc8a48-b97b-4cd5-a4fb-b48f7efa3890','gate da 2025'],
+  ['0bf8dc8a-e3a7-40d9-abb4-b2af3dc3ab71','gate da 2026'],
+]);
+const isGateDaQaExam=e=>gateDaQaExams.has(e?.id)&&gateDaQaExams.get(e.id)===e.type;
+const hasGateDaQaAccess=(exam,user)=>hasComplimentaryAccess(user)&&isGateDaQaExam(exam)&&
+  exam.qa_access_until instanceof Date&&exam.qa_access_until.getTime()>Date.now();
 
 function validateRequiredLanguages(value){
   if(!Array.isArray(value) ||
@@ -391,7 +399,23 @@ function isDscSocialGrandMock(exam){
 }
 const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),access_policy:isGateExam(e)?'gate-paid-policy':isDscSgtExam(e)?'dsc-sgt-free':mockAccessType(e)?'mock-01':null,...(isGateExam(e)&&{payment_mock:examPaymentMock(e)}),...(isGateDa(e)&&{gate_paper:'DA'}),...(accessType(e)==='paid'&&(isGateExam(e)?{fee_inr:gateExamFee(e,gateFeeInr),...(gateDaPricing(e)&&{gate_da_pricing:gateDaPricing(e)})}:isSoftwareInterviewType(e.type)?{fee_inr:softwareInterviewFeeInr}:{})),is_archived:e.is_archived===true,created_at:e.created_at});
 app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};e.access_type=accessType(e);await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
-secure('/api/admin/exams',async(req,res)=>res.json({exams:(await c('exams').find().sort({created_at:-1}).limit(500).toArray()).map(examPublic)}));
+secure('/api/admin/exams',async(req,res)=>res.json({exams:(await c('exams').find().sort({created_at:-1}).limit(500).toArray()).map(e=>({
+  ...examPublic(e),
+  ...(isGateDaQaExam(e)&&{qa_test_access:{expires_at:e.qa_access_until?.toISOString()??null}}),
+}))}));
+app.patch('/api/admin/exams/:id/qa-test-access',auth,admin,asyncRoute(async(req,res)=>{
+  const {enabled}=req.body||{};
+  const id=req.params.id;
+  if(typeof enabled!=='boolean')return err(res,400,'Choose whether to enable test access');
+  if(!gateDaQaExams.has(id))return err(res,404,'Test access is unavailable for this exam');
+  const expiresAt=enabled?new Date(Date.now()+30*60*1000):null;
+  const updated=await c('exams').updateOne(
+    {id,type:gateDaQaExams.get(id),...(enabled&&{is_archived:{$ne:true},is_locked:{$ne:true}})},
+    enabled?{$set:{qa_access_until:expiresAt}}:{$unset:{qa_access_until:''}}
+  );
+  if(!updated.matchedCount)return err(res,409,'Exam not available for test access');
+  res.json({success:true,expires_at:expiresAt});
+}));
 app.patch('/api/admin/exams/:id/access',auth,admin,asyncRoute(async(req,res)=>{const access=clean(req.body?.access_type).toLowerCase();if(!['free','paid'].includes(access))return err(res,400,'access_type must be free or paid');const exam=await c('exams').findOne({id:req.params.id});if(!exam)return err(res,404,'Exam not found');const policy=mockAccessType(exam);if(policy&&policy!==access)return err(res,409,isGateExam(exam)?'Protected GATE access policy: the designated sample is free; other GATE exams require payment.':isDscSgtExam(exam)?'All AP DSC SGT exams are free.':'Mock Test 01 is free. Other mocks require payment.');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{access_type:access,access_updated_at:new Date(),access_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,exam:examPublic(result)});}));
 app.patch('/api/admin/exams/:id/edit',auth,admin,asyncRoute(async(req,res)=>{
   const b=req.body||{};
@@ -1260,7 +1284,7 @@ app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
     }
   }
   const mockFee=isGateDa(paper.exam)?gateExamFee(paper.exam,gateFeeInr):isDscSgtExam(paper.exam)?0:isSoftwareInterviewType(paper.exam.type)?softwareInterviewFeeInr:null;
-  const isFree=mockFee!==null&&isFreeRegisteredExam(paper.exam,req.user);
+  const isFree=mockFee!==null&&(isFreeRegisteredExam(paper.exam,req.user)||hasGateDaQaAccess(paper.exam,req.user));
   res.json({
     title:paper.exam.title,
     ...(mockFee!==null&&{mockAccess:{free:isFree,feeInr:isFree?0:mockFee}}),
@@ -1310,7 +1334,7 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  const attempt=await c('sessions').findOne({
    user_id:uid(req.user),exam_id:exam.id,status:'active',expires_at:{$gt:new Date()},
  });
- if(!attempt&&req.user.role!=='admin'&&!isFreeRegisteredExam(exam,req.user)&&!await paid(req.user,exam.type,examPaymentMock(exam)))
+ if(!attempt&&req.user.role!=='admin'&&!isFreeRegisteredExam(exam,req.user)&&!hasGateDaQaAccess(exam,req.user)&&!await paid(req.user,exam.type,examPaymentMock(exam)))
    return err(res,403,'Payment approval required',{paymentRequired:true,exam:examPublic(exam)});
  const paper=await readExamPaper(exam,attempt);
  exam=paper.exam;
@@ -1375,7 +1399,7 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
       if(revision!==(activePaper.question_revision??0))
         throw Object.assign(new Error('Questions changed. Refresh the exam and try again.'),{status:409});
       if(!attempt){
-        if(!canStart)throw Object.assign(new Error('Payment approval required'),{status:403});
+        if(!canStart&&!hasGateDaQaAccess(current,req.user))throw Object.assign(new Error('Payment approval required'),{status:403});
         attempt={id:id(),user_id:uid(req.user),exam_id:examId,answers:{},answer_revision:0,status:'active',created_at:now,expires_at:new Date(now.getTime()+current.duration*60000)};
         await c('sessions').insertOne(attempt,{session});
       }
