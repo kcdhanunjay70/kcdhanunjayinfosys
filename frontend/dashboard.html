@@ -430,6 +430,8 @@ const examCategories=[
  ['AP EAPCET',/\b(?:eapcet|eamcet|eap-cet)\b/],
  ['AP ICET',/\b(?:icet|i-cet)\b/],
  ['NEET/JEE',/\b(?:neet|jee)\b/],
+ ['GATE CS'],
+ ['GATE DA'],
  ['GATE Exams',/\bgate\b/],
  ['Group 1',/\bgroup-?(?:1|i)\b/],
  ['Group II',/\bgroup-?(?:2|ii)\b/],
@@ -450,14 +452,24 @@ const interviewCompanies = [
  ['amazon','Amazon'], ['google','Google'], ['microsoft','Microsoft'], ['adobe','Adobe'],
  ['oracle','Oracle'], ['sap','SAP'], ['salesforce','Salesforce'], ['nvidia','NVIDIA']
 ];
+function gateExamCategory(fields){
+ if(!fields.some(field=>/\bgate\b/.test(field)))return null;
+ for(const field of fields){
+  if(/\b(?:gate-(?:\d{4}-)?cs|(?:cs|cse)-gate|computer-science(?:-and-information-technology)?)\b/.test(field)||/^(?:cs|cse)$/.test(field))return 'GATE CS';
+  if(/\b(?:gate-(?:\d{4}-)?da|da-gate|data-science-(?:and-)?(?:artificial-intelligence|ai))\b/.test(field)||field==='da')return 'GATE DA';
+ }
+ return 'GATE Exams';
+}
 function examCategoryFor(exam){
  if(String(exam.type||'').startsWith('btech-software-interviews-'))return 'BTech Software Interviews';
  const fields=[exam.title,exam.type,exam.subject].map(field=>String(field||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
  if(fields.some(field=>/\b(?:ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/.test(field)))return 'Bank Exams';
  const stationMaster=examCategories.find(([label])=>label==='RRB Station Master');
  if(fields.some(field=>stationMaster[1].test(field)))return stationMaster[0];
+ const gateCategory=gateExamCategory([fields[1],fields[2],fields[0]]);
+ if(gateCategory)return gateCategory;
  for(const key of fields){
-  const category=examCategories.find(([,pattern])=>pattern.test(key));
+  const category=examCategories.find(([,pattern])=>pattern?.test(key));
   if(category)return category[0];
  }
  return 'Free Aptitude Exams';
