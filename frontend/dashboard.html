@@ -430,8 +430,6 @@ const examCategories=[
  ['AP EAPCET',/\b(?:eapcet|eamcet|eap-cet)\b/],
  ['AP ICET',/\b(?:icet|i-cet)\b/],
  ['NEET/JEE',/\b(?:neet|jee)\b/],
- ['GATE CS'],
- ['GATE DA'],
  ['GATE Exams',/\bgate\b/],
  ['Group 1',/\bgroup-?(?:1|i)\b/],
  ['Group II',/\bgroup-?(?:2|ii)\b/],
@@ -458,7 +456,11 @@ function gateExamCategory(fields){
   if(/\b(?:gate-(?:\d{4}-)?cs|(?:cs|cse)-gate|computer-science(?:-and-information-technology)?)\b/.test(field)||/^(?:cs|cse)$/.test(field))return 'GATE CS';
   if(/\b(?:gate-(?:\d{4}-)?da|da-gate|data-science-(?:and-)?(?:artificial-intelligence|ai))\b/.test(field)||field==='da')return 'GATE DA';
  }
- return 'GATE Exams';
+ return 'Other GATE Exams';
+}
+function gateExamType(exam){
+ const fields=[exam.type,exam.subject,exam.title].map(field=>String(field||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+ return gateExamCategory(fields);
 }
 function examCategoryFor(exam){
  if(String(exam.type||'').startsWith('btech-software-interviews-'))return 'BTech Software Interviews';
@@ -466,10 +468,9 @@ function examCategoryFor(exam){
  if(fields.some(field=>/\b(?:ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/.test(field)))return 'Bank Exams';
  const stationMaster=examCategories.find(([label])=>label==='RRB Station Master');
  if(fields.some(field=>stationMaster[1].test(field)))return stationMaster[0];
- const gateCategory=gateExamCategory([fields[1],fields[2],fields[0]]);
- if(gateCategory)return gateCategory;
+ if(gateExamType(exam))return 'GATE Exams';
  for(const key of fields){
-  const category=examCategories.find(([,pattern])=>pattern?.test(key));
+  const category=examCategories.find(([,pattern])=>pattern.test(key));
   if(category)return category[0];
  }
  return 'Free Aptitude Exams';
@@ -946,8 +947,9 @@ function showExamCategory(label, exams) {
  const bankButtons = document.getElementById('bankExamCategories');
  bankButtons.replaceChildren();
  const isInterview = label === 'BTech Software Interviews';
- bankButtons.hidden = label !== 'Bank Exams' && !isInterview;
- bankButtons.setAttribute('aria-label', isInterview ? 'Software interview companies' : 'Bank exam types');
+ const isGate = label === 'GATE Exams';
+ bankButtons.hidden = label !== 'Bank Exams' && !isInterview && !isGate;
+ bankButtons.setAttribute('aria-label', isInterview ? 'Software interview companies' : isGate ? 'GATE exam types' : 'Bank exam types');
  if (bankButtons.hidden) {
   setExamOptions(exams);
   return;
@@ -956,8 +958,12 @@ function showExamCategory(label, exams) {
  const byType = isInterview
   ? new Map(interviewCompanies.map(([slug,name])=>[name,exams.filter(exam=>exam.type===`btech-software-interviews-${slug}`)
     .sort((a,b)=>Number(a.mock)-Number(b.mock))]))
-  : new Map(bankExamTypes.map(([name]) => [name, []]));
- if (!isInterview) for (const exam of exams) byType.get(bankExamType(exam)).push(exam);
+  : new Map((isGate ? ['GATE CS', 'GATE DA', 'Other GATE Exams'] : bankExamTypes.map(([name]) => name))
+    .map(name => [name, []]));
+ if (!isInterview) for (const exam of exams) {
+  const type = isGate ? gateExamType(exam) || 'Other GATE Exams' : bankExamType(exam);
+  byType.get(type).push(exam);
+ }
  for (const [name, matching] of byType) {
   const button = document.createElement('button');
   button.type = 'button';
