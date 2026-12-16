@@ -347,7 +347,7 @@ const isDscSgtExam=exam=> {
 };
 const softwareInterviewFeeInr=12;
 const isSoftwareInterviewType=type=>String(type||'').startsWith('btech-software-interviews-');
-const isSupportedGatePaper = type => ['gate da 2024','gate da 2025','gate da 2026','gate cs 2026 set 1','gate cs 2026 set 2','gate cs 2025 set 1','gate cs 2025 set 2','gate cs 2024 set 1','gate cs 2024 set 2','gate cs 2023','gate cs 2022','gate cs 2021'].includes(type);
+const isSupportedGatePaper = type => ['gate da 2024','gate da 2025','gate da 2026','gate da full length','gate cs 2026 set 1','gate cs 2026 set 2','gate cs 2025 set 1','gate cs 2025 set 2','gate cs 2024 set 1','gate cs 2024 set 2','gate cs 2023','gate cs 2022','gate cs 2021'].includes(type);
 const freeGateExamId='81fca26e-6865-4193-b42f-8352bdd3ea28';
 const gateFeeInr=100;
 const gatePaymentPrefix='gate-exam:';

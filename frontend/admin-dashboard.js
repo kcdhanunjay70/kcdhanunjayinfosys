@@ -877,7 +877,7 @@ function updateExamFormatConfiguration() {
     const isGateCS2022 = format === "gate cs 2022";
     const isGateCS2021 = format === "gate cs 2021";
     const isGateCS = isGateCS2021 || isGateCS2022 || isGateCS2023 || isGateCS2024Set2 || isGateCS2024 || isGateCS2025Set2 || isGateCS2025 || isGateCS2 || format === "gate cs 2026 set 1";
-    const isGate = isGateCS || isGate2024 || isGate2025 || format === "gate da 2026";
+    const isGate = isGateCS || isGate2024 || isGate2025 || format === "gate da 2026" || format === "gate da full length";
 
     if (isJee || isGate) {
         if (!standardExamValues) {
