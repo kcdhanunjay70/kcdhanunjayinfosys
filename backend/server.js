@@ -371,7 +371,10 @@ const approvedBundle=user=>c('payments').findOne(
 );
 const isGateExam=exam=>[exam?.type,exam?.subject,exam?.title].some(value=>/\bgate\b/i.test(String(value||'')));
 const examPaymentMock=exam=>isGateExam(exam)?gatePaymentPrefix+exam.id:exam.mock;
+const isSaMathematicsMock2027=exam=>exam?.type==='ap dsc sa mathematics mock 2027' &&
+  exam.title==='SA Mathematics Mock Exam 2027';
 function mockAccessType(exam){
+  if(isSaMathematicsMock2027(exam))return null;
   if(isDscSgtExam(exam))return 'free';
   if(isGateExam(exam))return exam.id===freeGateExamId?'free':'paid';
   const title=String(exam?.title||'');
@@ -853,6 +856,7 @@ const officialOverrides = e.type === 'gate cs 2021' ? gateCS2021Overrides
   : examTitle === jeeBPlanningApr9Title && e.type === 'jee main' ? jeeBPlanningApr9Overrides
   : examTitle === jeeCombinedApr9Title && e.type === 'jee main' ? jeeCombinedApr9Overrides : undefined;
 const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 December Shift 1' ||
+  isSaMathematicsMock2027(e) ||
   isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)' ||
