@@ -866,6 +866,7 @@ const examDetailsChoice=document.getElementById('examDetailsChoice');
 const examDetailsContent=document.getElementById('examDetailsContent');
 const examListPanel=document.getElementById('availableExamList');
 let examDetailsRequest;
+let gateDaBundleOffer;
 function escapeHtml(value){
  return String(value ?? '').replace(/[&<>"']/g, character=>({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -991,19 +992,27 @@ function showExamCategory(label, exams) {
 function renderAvailableExams(exams){
  const list=document.getElementById('availableExamList');
   list.replaceChildren();
+  if(gateDaBundleOffer&&exams.some(e=>e.gate_paper==='DA')){
+   const offer=gateDaBundleOffer;
+   const tile=document.createElement(offer.owned?'div':'a');tile.className='tile';
+   if(!offer.owned)tile.href='/payment.html?'+new URLSearchParams({type:offer.type,mock:offer.mock});
+   const heading=document.createElement('strong');
+   heading.textContent=offer.title+(offer.owned?' — Unlocked':' — ₹'+offer.amount);
+   tile.append(heading);list.append(tile);
+  }
   for(const exam of exams){
    const link=document.createElement('a');link.className='tile';
    const query=new URLSearchParams({access:exam.access_type==='free'?'free':'paid',exam_id:exam.id,type:exam.type||''});
    if(exam.mock)query.set('mock',exam.mock);
    link.href='/exam.html?'+query.toString();
-   const accessLabel=exam.access_type==='free'?'FREE':Number.isFinite(exam.fee_inr)?`PAID (₹${exam.fee_inr})`:'PAID';
+   const accessLabel=exam.access_type==='free'?'FREE':exam.bundle_unlocked?'Bundle unlocked':Number.isFinite(exam.fee_inr)?`PAID (₹${exam.fee_inr})`:'PAID';
    const title=document.createElement('strong');title.textContent=exam.title+' — '+accessLabel;
    const plan=exam.gate_da_pricing;
-   if(plan&&plan.regular>0){
+   if(plan&&plan.regular>0&&!exam.bundle_unlocked){
     const offer=document.createElement('span');offer.textContent='Launch offer ₹'+plan.launch+' · Planned regular price ₹'+plan.regular;
     link.append(title,offer);
    }
-   const description=document.createElement('span');description.textContent=`${exam.question_count||0} questions • ${exam.duration||0} minutes • ${exam.access_type==='free'?'Start without payment':'Payment approval required'}`;
+   const description=document.createElement('span');description.textContent=`${exam.question_count||0} questions • ${exam.duration||0} minutes • ${exam.access_type==='free'?'Start without payment':exam.bundle_unlocked?'Start exam':'Payment approval required'}`;
    if(!title.parentNode)link.append(title);link.append(description);list.appendChild(link);
   }
   if(!list.children.length)list.textContent='No exams available in this category yet.';
@@ -1017,6 +1026,7 @@ async function loadAvailableExams(){
   if(response.status===401){goLogin();return;}
   const data=await response.json();
   if(!response.ok||!Array.isArray(data.exams))throw new Error(data.message||'Unable to load exams');
+  gateDaBundleOffer=data.gateDaBundle;
   document.getElementById('statAvailable').textContent=String(data.exams.length);
   const grouped=new Map(examCategories.map(([label])=>[label,[]]));
   grouped.set('Free Aptitude Exams',[]);

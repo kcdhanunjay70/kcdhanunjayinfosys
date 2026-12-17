@@ -123,7 +123,7 @@ const mongo=new MongoClient(MONGODB_URI,{serverSelectionTimeoutMS:12000});
 await mongo.connect();
 const db=mongo.db(process.env.DB_NAME||'kcdhanunjayinfosys');
 const c=name=>db.collection(name);
-const indexes=[['users',{email:1},{unique:true}],['users',{phone:1},{unique:true,sparse:true}],['users',{username:1},{unique:true}],['exams',{type:1,mock:1}],['questions',{exam_id:1}],['sessions',{user_id:1,exam_id:1,status:1}],['results',{exam_id:1,score:-1,created_at:1}],['results',{attempt_id:1},{unique:true,partialFilterExpression:{attempt_id:{$type:'string'}}}],['payments',{user_id:1,exam_type:1,mock:1}],['payments',{reference_id:1},{unique:true}],['audit',{created_at:-1}],['result_notifications',{result_id:1,recipient:1},{unique:true}]];
+const indexes=[['users',{email:1},{unique:true}],['users',{phone:1},{unique:true,sparse:true}],['users',{username:1},{unique:true}],['exams',{type:1,mock:1}],['questions',{exam_id:1}],['sessions',{user_id:1,exam_id:1,status:1}],['results',{exam_id:1,score:-1,created_at:1}],['results',{attempt_id:1},{unique:true,partialFilterExpression:{attempt_id:{$type:'string'}}}],['payments',{user_id:1,exam_type:1,mock:1}],['payments',{reference_id:1},{unique:true}],['payments',{bundle_purchase_key:1},{unique:true,sparse:true}],['audit',{created_at:-1}],['result_notifications',{result_id:1,recipient:1},{unique:true}]];
 await Promise.all(indexes.map(([name,key,options])=>c(name).createIndex(key,options||{})));
 if(ADMIN_EMAIL&&ADMIN_PASSWORD){const email=ADMIN_EMAIL.trim().toLowerCase();if(!await c('users').findOne({email})){await c('users').insertOne({name:'Administrator',email,username:`admin_${randomUUID().slice(0,8)}`,passwordHash:await bcrypt.hash(ADMIN_PASSWORD,12),role:'admin',is_active:true,created_at:new Date()});console.log('Initial admin created');}}
 const ARE_TRANSLATIONS = JSON.parse(readFileSync(new URL('./kcdi-are-translations.json', import.meta.url), 'utf8'));
@@ -351,6 +351,24 @@ const isSupportedGatePaper = type => ['gate da 2024','gate da 2025','gate da 202
 const freeGateExamId='81fca26e-6865-4193-b42f-8352bdd3ea28';
 const gateFeeInr=100;
 const gatePaymentPrefix='gate-exam:';
+const gateDaBundle={
+  type:'gate da bundle', mock:'gate-da-bundle-10-v1', title:'GATE DA 10-Mock Bundle', amount:299,
+  ids:[
+    '3a810bc8-c0f3-4124-86ca-ab9ba2066e63','4dbc8a48-b97b-4cd5-a4fb-b48f7efa3890',
+    '0bf8dc8a-e3a7-40d9-abb4-b2af3dc3ab71','432e3d5c-0a31-4c9a-9865-2bb5478b4b1d',
+    'b16cb8f1-3c9c-40c7-aa0b-ff4b4752c0b2','9fc97d12-09e9-4a2f-9aa6-e5b723481cea',
+    'e7a087d6-0e31-460d-a382-8573c4dabc91','e647b61c-bc59-4d25-8d1c-5a89926c318a',
+    'f8426963-eb63-4dda-ab6b-3979f1930e73','a9dfb8c4-8279-418b-8171-de98f213975f',
+  ],
+};
+const bundleKey={exam_type:gateDaBundle.type,mock:gateDaBundle.mock};
+const bundlePayment=key=>key.exam_type===bundleKey.exam_type&&key.mock===bundleKey.mock;
+const bundleMember=e=>gateDaBundle.ids.includes(e.id)&&isGateDa(e)&&e.id!==freeGateExamId&&
+  !e.is_archived&&!e.is_locked&&e.question_count===65&&e.total_marks===100&&e.duration===180;
+const approvedBundle=user=>c('payments').findOne(
+  {user_id:uid(user),...bundleKey,status:'paid',amount:gateDaBundle.amount},
+  {projection:{_id:0,bundle_exam_ids:1}}
+);
 const isGateExam=exam=>[exam?.type,exam?.subject,exam?.title].some(value=>/\bgate\b/i.test(String(value||'')));
 const examPaymentMock=exam=>isGateExam(exam)?gatePaymentPrefix+exam.id:exam.mock;
 function mockAccessType(exam){
@@ -520,8 +538,13 @@ app.get('/api/exams/catalog',auth,asyncRoute(async(req,res)=>{
   ]);
   const exams=[...otherExams,...interviewExams];
   const complimentary=hasComplimentaryAccess(req.user);
-  res.json({success:true,exams:exams.map(exam=>{
+  const bundle=await approvedBundle(req.user);
+  const bundleAvailable=gateDaBundle.ids.every(id=>exams.some(e=>e.id===id&&bundleMember(e)));
+  res.json({success:true,
+    ...(bundleAvailable&&{gateDaBundle:{title:gateDaBundle.title,amount:gateDaBundle.amount,type:gateDaBundle.type,mock:gateDaBundle.mock,owned:Boolean(bundle)}}),
+    exams:exams.map(exam=>{
     const details=examPublic(exam);
+    if(bundle?.bundle_exam_ids?.includes(exam.id))details.bundle_unlocked=true;
     if(complimentary&&!details.access_policy)details.access_type='free';
     return details;
   })});
@@ -1140,7 +1163,12 @@ app.patch('/api/admin/gate-da-q6-image', auth, admin, asyncRoute(async (req, res
 }));
 const paidKey=(type,mock)=>({exam_type:clean(type).toLowerCase(),mock:clean(mock)});
 async function paid(u,type,mock){
-  return Boolean(u&&await c('payments').findOne({user_id:uid(u),...paidKey(type,mock),status:'paid'}));
+  if(!u)return false;
+  const key=paidKey(type,mock);
+  if(bundlePayment(key))return Boolean((await approvedBundle(u))?.bundle_exam_ids?.length);
+  if(await c('payments').findOne({user_id:uid(u),...key,status:'paid'},{projection:{_id:1}}))return true;
+  const examId=key.mock.startsWith(gatePaymentPrefix)?key.mock.slice(gatePaymentPrefix.length):null;
+  return Boolean(examId&&gateDaBundle.ids.includes(examId)&&(await approvedBundle(u))?.bundle_exam_ids?.includes(examId));
 }
 const previousRrbPaper=(examId,session)=>c('rrb_ntpc_previous_papers').findOne({_id:examId},{session});
 const usesPreviousRrbPaper=(exam,attempt)=>Boolean(exam?.ntpc_cbt1_published_at&&attempt?.created_at
@@ -1686,6 +1714,13 @@ const fee=()=>{const n=Number(process.env.EXAM_FEE_INR||10);return Number.isFini
 const rrbPaymentTypes=new Set(['rrb ntpc cbt-1','rrb ntpc cbt-2']);
 const legacyCbt2PaymentType='general awareness 50, maths 35, reasoning 35';
 async function paymentTerms(key){
+  if(bundlePayment(key)){
+    const exams=await c('exams').find({id:{$in:gateDaBundle.ids}}).toArray();
+    const byId=new Map(exams.filter(bundleMember).map(e=>[e.id,e]));
+    if(!gateDaBundle.ids.every(id=>byId.has(id)))
+      throw Object.assign(new Error('The 10-mock bundle is currently unavailable.'),{status:409});
+    return {amount:gateDaBundle.amount,title:gateDaBundle.title,bundleExams:gateDaBundle.ids.map(id=>({id,title:byId.get(id).title}))};
+  }
   if(key.mock.startsWith(gatePaymentPrefix)){
     const exam=await c('exams').findOne({
       id:key.mock.slice(gatePaymentPrefix.length),type:key.exam_type,is_archived:{$ne:true}
@@ -1722,19 +1757,19 @@ async function paymentTerms(key){
   return {amount:exam.fee_inr,title:exam.title};
 }
 app.get('/api/payment/config',asyncRoute(async(req,res)=>{
-  const {amount}=await paymentTerms(paidKey(req.query.type,req.query.mock));
-  res.json({amount,paymentPhone:process.env.PAYMENT_PHONE||'',upiId:process.env.PAYMENT_UPI_ID||''});
+  const {amount,title,bundleExams}=await paymentTerms(paidKey(req.query.type,req.query.mock));
+  res.json({amount,title,...(bundleExams&&{bundleExams}),paymentPhone:process.env.PAYMENT_PHONE||'',upiId:process.env.PAYMENT_UPI_ID||''});
 }));
 const paymentScreenshot = multer({
   storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (req,file,cb) => cb(null,['image/png','image/jpeg','image/webp'].includes(file.mimetype)),
 });
-app.post('/api/payment/notify',auth,paymentScreenshot.single('screenshot'),asyncRoute(async(req,res)=>{const reference=clean(req.body.reference).toUpperCase();if(!/^[A-Z0-9-]{8,40}$/.test(reference)||!req.file||!['image/png','image/jpeg','image/webp'].includes(req.file.mimetype))return err(res,400,'Valid UTR and image screenshot required');const key=paidKey(req.body.exam_type,req.body.mock);if(!key.exam_type)return err(res,400,'Exam type required');const {amount,title}=await paymentTerms(key);const p={id:id(),user_id:uid(req.user),name:req.user.name,email:req.user.email,exam_type:key.exam_type,mock:key.mock,exam_title:title,amount,reference_id:reference,status:'created',screenshot:{data:req.file.buffer,contentType:req.file.mimetype},created_at:new Date()};try{await c('payments').insertOne(p);}catch(e){if(e.code===11000)return err(res,409,'This UTR has already been submitted');throw e;}res.status(201).json({success:true,message:'Submitted for manual verification. Exam remains locked until approval.'});}));
+app.post('/api/payment/notify',auth,paymentScreenshot.single('screenshot'),asyncRoute(async(req,res)=>{const reference=clean(req.body.reference).toUpperCase();if(!/^[A-Z0-9-]{8,40}$/.test(reference)||!req.file||!['image/png','image/jpeg','image/webp'].includes(req.file.mimetype))return err(res,400,'Valid UTR and image screenshot required');const key=paidKey(req.body.exam_type,req.body.mock);if(!key.exam_type)return err(res,400,'Exam type required');const {amount,title,bundleExams}=await paymentTerms(key);const p={id:id(),...(bundleExams&&{bundle_purchase_key:uid(req.user),bundle_exam_ids:bundleExams.map(e=>e.id)}),user_id:uid(req.user),name:req.user.name,email:req.user.email,exam_type:key.exam_type,mock:key.mock,exam_title:title,amount,reference_id:reference,status:'created',screenshot:{data:req.file.buffer,contentType:req.file.mimetype},created_at:new Date()};try{await c('payments').insertOne(p);}catch(e){if(e.code===11000)return err(res,409,e.keyPattern?.bundle_purchase_key?'A bundle payment is already pending or approved.':'This UTR has already been submitted');throw e;}res.status(201).json({success:true,message:'Submitted for manual verification. Exam remains locked until approval.'});}));
 app.get('/api/payment/status',auth,asyncRoute(async(req,res)=>{const p=await c('payments').findOne({user_id:uid(req.user),...paidKey(req.query.type,req.query.mock)},{sort:{created_at:-1},projection:{screenshot:0}});const isPaid=await paid(req.user,req.query.type,req.query.mock);res.json({isPaid,payment:p?{...p,id:p.id}:null});}));
 app.get('/api/payments/history',auth,asyncRoute(async(req,res)=>res.json({payments:await c('payments').find({user_id:uid(req.user)},{projection:{screenshot:0}}).sort({created_at:-1}).limit(100).toArray()})));
 secure('/api/admin/payment-requests',async(req,res)=>{const rows=await c('payments').find({},{projection:{screenshot:0}}).sort({created_at:-1}).limit(200).toArray();res.json({payments:rows.map(p=>({...p,screenshot_url:`/api/admin/payment-requests/${encodeURIComponent(p.id)}/screenshot`}))});});
 app.get('/api/admin/payment-requests/:id/screenshot',auth,admin,asyncRoute(async(req,res)=>{const p=await c('payments').findOne({id:req.params.id});if(!p?.screenshot)return err(res,404,'Screenshot not found');res.type(p.screenshot.contentType).send(p.screenshot.data.buffer?Buffer.from(p.screenshot.data.buffer):p.screenshot.data);}));
-app.patch('/api/admin/payment-requests/:id',auth,admin,asyncRoute(async(req,res)=>{if(!['paid','failed'].includes(req.body.status))return err(res,400,'Status must be paid or failed');const p=await c('payments').findOne({id:req.params.id});if(!p)return err(res,404,'Payment not found');if(p.status!=='created')return err(res,409,'Payment already reviewed');const now=new Date();const review=await c('payments').updateOne({id:p.id,status:'created'},{$set:{status:req.body.status,reviewed_at:now,reviewed_by:uid(req.user)}});if(!review.matchedCount)return err(res,409,'Payment already reviewed');await c('audit').insertOne({id:id(),created_at:now,actor:req.user.email,previous_status:p.status,new_status:req.body.status,amount:p.amount,reference_id:p.reference_id,note:'Manual review; verify transaction outside application'});res.json({success:true,message:'Payment reviewed'});}));
+app.patch('/api/admin/payment-requests/:id',auth,admin,asyncRoute(async(req,res)=>{if(!['paid','failed'].includes(req.body.status))return err(res,400,'Status must be paid or failed');const p=await c('payments').findOne({id:req.params.id});if(!p)return err(res,404,'Payment not found');if(p.status!=='created')return err(res,409,'Payment already reviewed');const now=new Date();const review=await c('payments').updateOne({id:p.id,status:'created'},{$set:{status:req.body.status,reviewed_at:now,reviewed_by:uid(req.user)},...(p.bundle_purchase_key&&req.body.status==='failed'&&{$unset:{bundle_purchase_key:''}})});if(!review.matchedCount)return err(res,409,'Payment already reviewed');await c('audit').insertOne({id:id(),created_at:now,actor:req.user.email,previous_status:p.status,new_status:req.body.status,amount:p.amount,reference_id:p.reference_id,note:'Manual review; verify transaction outside application'});res.json({success:true,message:'Payment reviewed'});}));
 secure('/api/admin/revenue-summary',async(req,res)=>{const rows=await c('payments').find({},{projection:{screenshot:0}}).sort({created_at:-1}).limit(10000).toArray();res.json({approvedCount:rows.filter(p=>p.status==='paid').length,grossRevenue:rows.filter(p=>p.status==='paid').reduce((n,p)=>n+p.amount,0),pendingCount:rows.filter(p=>p.status==='created').length,rejectedCount:rows.filter(p=>p.status==='failed').length,recent:rows.slice(0,20)});});
 secure('/api/admin/payment-audit',async(req,res)=>res.json({logs:await c('audit').find().sort({created_at:-1}).limit(100).toArray()}));
 secure('/api/admin/database-summary',async(req,res)=>{const names=['users','exams','questions','sessions','results','payments','sample_leads','login_logs','alerts','completions'];res.json({databaseName:db.databaseName,collections:await Promise.all(names.map(async name=>({key:name,label:name,count:await c(name).countDocuments(),note:'MongoDB Atlas collection'})))});});
