@@ -15,3 +15,11 @@
   .dsc-types, .dsc-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dsc-catalog button { font-size: .87rem; }
 }
+
+.dsc-mock-table table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.dsc-mock-table caption { text-align: left; font-weight: 700; padding: .45rem 0; }
+.dsc-mock-table th, .dsc-mock-table td { padding: .55rem .45rem; text-align: left; border-bottom: 1px solid #87bdce; overflow-wrap: anywhere; }
+.dsc-mock-table a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 630px) {
+  .dsc-mock-table th, .dsc-mock-table td { padding: .4rem .25rem; font-size: .86rem; }
+}

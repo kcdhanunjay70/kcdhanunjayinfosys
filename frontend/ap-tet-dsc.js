@@ -47,6 +47,41 @@ window.ApTetDsc = (() => {
     id,group,pattern,name: pattern ? group+' – '+subject : subject
   }));
 
+  // Source: the official AP TET to DSC portal 2026 mock catalog.
+  const mockLinks = {
+    'sa-biological': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=opqLG5ifjc_gsjjINnzKsA",
+    'sa-kannada': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=rxliRP7ai01mpB7vCtwIow",
+    'sa-mathematics': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=7v1uMGUd1Nb-iS96c9H2bQ",
+    'sa-physical': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=ClY6WduHG9hXac2eDF7YHA",
+    'sa-pe': "https://cdn3.digialm.com/OnlineAssessment/index.html?eID=WmW5SQtDE-9cckIyt2Hmhg",
+    'sa-social': "https://cdn3.digialm.com/OnlineAssessment/index.html?eID=J4XYS6e98jyiNAik-1WLWg",
+    'sa-english': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=833nQsoLC9nphU987ackzA",
+    'sa-hindi': "https://cdn3.digialm.com/OnlineAssessment/index.html?eID=wPfzxK_O67W37sBvP9lOOw",
+    'sa-sanskrit': "https://cdn3.digialm.com/OnlineAssessment/index.html?eID=hw0SQy5HRKgBEzIo-zngLg",
+    'sa-telugu': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=s8tYE6xsAgkyvDYgJ02gTA",
+    'tgt-english': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=kMCMMLhuNN-oIKbsyUx1ug",
+    'tgt-hindi': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=ufQ_bs3DWjhV028HXWDMtg",
+    'tgt-sanskrit': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=027a3Bu7d3iHkeVh9rrkkQ",
+    'tgt-telugu': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=nNqE4I_41kpSkxSiRce0WA",
+    'sa-urdu': "https://cdn3.digialm.com/OnlineAssessment/index.html?eID=CkkgCw_JryiwcD2daajjDA",
+    'sgt-telugu': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=JEmYdWbuBqdRAz1w1fpnnQ",
+    'tgt-urdu': "https://cdn3.digialm.com/OnlineAssessment/index.html?eID=g5bUQ3ZTFgzYQWO0O-vzfA",
+    'principal': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=-KlDgKarMzTvNZaHyhdczQ",
+    'pgt-english': "https://g21.digialm.com/OnlineAssessment/index.html?1950@@M138",
+    'pgt-mathematics': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=HhNlnQSQ9kSeIjR3B0_Iag",
+    'pgt-physical': "https://g21.digialm.com//OnlineAssessment/index.html?1950@@M140",
+    'pgt-social': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=UopxHN4gdtlldoy9sCi8Sg",
+    'tgt-mathematics': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=nzszyiUYvdVmZNAMnIkNVg",
+    'tgt-social': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=_r4IIPU8sg1tZZxg44LSow",
+    'english-proficiency': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=SarJsXHTAhrns9o5M4mbJQ",
+    'sa-special': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=FNyhDme6IftNICDxHX5NGA",
+    'sgt-urdu': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=ijXCjN9GIbA-4bKHi1XMTQ",
+    'pgt-biological': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=aM-WRg4qx0-xyyhO-DzCWw",
+    'sgt-special': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=BXeKq1Q9O0kWf72xoKvjvg",
+    'pgt-telugu': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=4DZFhIvji7TG4cBjbQBLuQ",
+    'tgt-science': "https://cdn3.digialm.com//OnlineAssessment/index.html?eID=8ZlSKrsqqgs8bZezg4SlbQ",
+  };
+
   const related = /\b(?:ap tet|aptet|dsc|ap trt|sgt|pgt|tgt|sc?hool assis(?:tant|atnt|tsant)s?|sa mathematics|english (?:language )?proficiency (?:test|mock)|secondary grade teachers?)\b/;
   const roles = [
     ['SGT',/\b(?:sgt|secondary grade teachers?)\b/],
@@ -89,6 +124,13 @@ window.ApTetDsc = (() => {
     a.href=href;
     return a;
   }
+  function officialMock(type) {
+    const a=link('Open official mock',mockLinks[type.id]);
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    a.setAttribute('aria-label','Open official mock for '+type.name+' (opens in a new tab)');
+    return a;
+  }
   function button(text,onClick,pressed=false) {
     const node=element('button',text);
     node.type='button';
@@ -119,27 +161,33 @@ window.ApTetDsc = (() => {
     const counts=element('div',null,'dsc-filters');
     const grid=element('div',null,'dsc-types');
     grid.setAttribute('aria-label','AP TET and DSC exam types');
+    const tableWrap=element('div',null,'dsc-mock-table');
+    tableWrap.hidden=true;
     const detail=element('section',null,'dsc-type-detail');
     detail.hidden=true;
     detail.setAttribute('aria-live','polite');
     const plan=element('p','Proposed package · 10 mocks with detailed solutions per exam type · 310 planned mocks · ₹99 proposed launch offer per type','dsc-package');
-    region.append(views,counts,grid,detail,plan);
+    region.append(views,counts,grid,tableWrap,detail,plan);
     host.replaceChildren(region);
 
     let selected=null;
     let group=null;
-    let countView=false;
+    let view="all";
     const all=button('Total Exams · '+entries.length,()=>{
-      countView=false;
+      view="all";
       group=null;
       drawView();
     },true);
     const summary=button('Category-wise Exam Count',()=>{
-      countView=true;
+      view="counts";
       group=null;
       drawView();
     });
-    views.append(all,summary);
+    const mocks=button('Official Mock Tests · '+entries.length,()=>{
+      view="mocks";
+      drawView();
+    });
+    views.append(all,summary,mocks);
 
     function select(type) {
       selected=type.id;
@@ -152,13 +200,39 @@ window.ApTetDsc = (() => {
       }else{
         detail.append(link('View KCDI exams and syllabus',dashboardLink(type.id)));
       }
-      const relatedOfficial=official.cloneNode(true);
-      detail.append(relatedOfficial);
+      if(mockLinks[type.id])detail.append(officialMock(type));
       for(const tile of grid.children)tile.setAttribute('aria-pressed',String(tile.dataset.type===type.id));
     }
 
+    function renderMockTable() {
+      if(tableWrap.childElementCount)return;
+      const table=element('table');
+      table.append(element('caption','AP DSC 2026 official mock tests'));
+      const head=table.createTHead().insertRow();
+      for(const title of ['No.','Exam','Action']){
+        const th=element('th',title);
+        th.scope='col';
+        head.append(th);
+      }
+      const body=table.createTBody();
+      entries.forEach((type,index)=>{
+        const row=body.insertRow();
+        row.insertCell().textContent=index+1;
+        const heading=element('th',type.name);
+        heading.scope='row';
+        row.append(heading);
+        row.insertCell().append(officialMock(type));
+      });
+      tableWrap.append(table);
+    }
+
     function drawView() {
-      all.setAttribute('aria-pressed',String(!countView));
+      const countView=view==="counts";
+      const mockView=view==="mocks";
+      tableWrap.hidden=!mockView;
+      if(mockView)renderMockTable();
+      all.setAttribute('aria-pressed',String(view==='all'));
+      mocks.setAttribute('aria-pressed',String(mockView));
       summary.setAttribute('aria-pressed',String(countView));
       counts.replaceChildren();
       counts.hidden=!countView;
@@ -172,7 +246,7 @@ window.ApTetDsc = (() => {
         }
       }
       grid.replaceChildren();
-      const visibleTypes=countView?(group?types.filter(type=>type.group===group):[]):types;
+      const visibleTypes=mockView?[]:countView?(group?types.filter(type=>type.group===group):[]):types;
       for(const type of visibleTypes){
         const tile=button(type.name,()=>select(type),selected===type.id);
         tile.dataset.type=type.id;
