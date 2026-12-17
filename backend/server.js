@@ -1392,6 +1392,30 @@ app.get('/api/exams/:id/details',auth,asyncRoute(async(req,res)=>{
     notices:[...notices],
   });
 }));
+app.patch('/api/admin/exams/lock-by-type',auth,admin,asyncRoute(async(req,res)=>{
+ const {type,locked}=req.body??{};
+ if(typeof type!=='string'||!type.trim()||typeof locked!=='boolean')
+   return err(res,400,'An exam type and lock status are required');
+ const session=mongo.startSession();
+ try {
+   const result=await session.withTransaction(async()=>{
+     const filter={type,is_archived:{$ne:true},is_locked:locked?{$ne:true}:true};
+     const exams=await c('exams').find(filter,{session,projection:{id:1,_id:0}}).toArray();
+     if(!exams.length)return {changed:0,closed:0};
+     const ids=exams.map(exam=>exam.id);
+     const updated=await c('exams').updateMany({...filter,id:{$in:ids}},{$set:{is_locked:locked}},{session});
+     if(!locked)return {changed:updated.modifiedCount,closed:0};
+     const now=new Date();
+     const attempts=await c('sessions').updateMany(
+       {exam_id:{$in:ids},status:'active',expires_at:{$gt:now}},
+       {$set:{status:'closed_by_admin',closed_at:now}},{session});
+     return {changed:updated.modifiedCount,closed:attempts.modifiedCount};
+   });
+   res.json({success:true,...result});
+ } finally {
+   await session.endSession();
+ }
+}));
 app.patch('/api/admin/exams/:id/lock',auth,admin,asyncRoute(async(req,res)=>{
  const locked=req.body?.locked;
  if(typeof locked!=='boolean')return err(res,400,'locked must be boolean');

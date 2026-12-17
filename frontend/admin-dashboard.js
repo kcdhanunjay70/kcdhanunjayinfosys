@@ -210,6 +210,7 @@ const examInventory = {
     exams: [],
     offset: 0,
     pageSize: 20,
+    bulkBusy: false,
 };
 
 function inventoryStatus(exam) {
@@ -239,6 +240,13 @@ function renderExamInventory() {
     const type = field("inventoryType").value;
     const access = field("inventoryAccess").value;
     const status = field("inventoryStatus").value;
+    const eligible = examInventory.exams.filter(exam => type && exam.type === type && !exam.is_archived);
+    const locked = eligible.filter(exam => exam.is_locked).length;
+    field("inventoryLockType").disabled = examInventory.bulkBusy || eligible.length === locked;
+    field("inventoryReleaseType").disabled = examInventory.bulkBusy || locked === 0;
+    field("inventoryBulkScope").textContent = type
+        ? `${eligible.length} non-archived exams across this type · ${locked} locked · independent of other filters`
+        : "Select an exam type to manage its exams.";
     const matching = examInventory.exams.filter(exam =>
         (!type || (exam.type || "Unspecified") === type) &&
         (!access || exam.access_type === access) &&
@@ -288,6 +296,40 @@ for (const [id, delta] of [["inventoryPrev", -1], ["inventoryNext", 1]]) {
     document.getElementById(id).addEventListener("click", () => {
         examInventory.offset = Math.max(0, examInventory.offset + delta);
         renderExamInventory();
+    });
+}
+
+for (const [id, locked] of [["inventoryLockType", true], ["inventoryReleaseType", false]]) {
+    document.getElementById(id).addEventListener("click", async () => {
+        const select = document.getElementById("inventoryType");
+        const type = select.value;
+        if (!type || examInventory.bulkBusy) return;
+        const count = examInventory.exams.filter(exam =>
+            exam.type === type && !exam.is_archived && Boolean(exam.is_locked) !== locked
+        ).length;
+        if (!count) return;
+        const action = locked ? "Lock" : "Release";
+        const note = locked ? " Running attempts will close and saved answers will be retained." : "";
+        if (!confirm(`${action} all ${count} eligible exams in “${type}”?${note}`)) return;
+        const result = document.getElementById("inventoryBulkResult");
+        examInventory.bulkBusy = true;
+        renderExamInventory();
+        result.textContent = `${action} in progress…`;
+        try {
+            const data = await api("/api/admin/exams/lock-by-type", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ type, locked })
+            });
+            result.textContent = `${type} · ${data.changed} exams ${locked ? "locked" : "released"}.` +
+                (locked ? ` Running attempts closed: ${data.closed}.` : "");
+            await loadExams();
+        } catch (error) {
+            result.textContent = error.message;
+        } finally {
+            examInventory.bulkBusy = false;
+            renderExamInventory();
+        }
     });
 }
 

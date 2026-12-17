@@ -266,6 +266,12 @@ button, .link-btn {
 <label>Access <select id="inventoryAccess"><option value="">All access</option><option value="free">FREE</option><option value="paid">PAID</option></select></label>
 <label>Status <select id="inventoryStatus"><option value="">All statuses</option><option value="active">Active</option><option value="locked">Locked</option><option value="archived">Archived</option></select></label>
 </div>
+<div class="exam-inventory-pagination" role="group" aria-label="Bulk exam lock controls">
+<button id="inventoryLockType" class="danger" type="button" disabled>Lock exam type</button>
+<button id="inventoryReleaseType" class="secondary" type="button" disabled>Release exam type</button>
+<span id="inventoryBulkScope" class="muted">Select an exam type to manage its exams.</span>
+</div>
+<p id="inventoryBulkResult" class="muted" role="status"></p>
 <p class="muted" id="inventorySummary" role="status">Loading exams…</p>
 <div class="exam-inventory-table" tabindex="0" role="region" aria-label="Exam inventory table">
 <table aria-labelledby="examInventoryTitle">
@@ -456,6 +462,6 @@ button, .link-btn {
 <div class="list" id="examCompletions"></div>
 </section>
 </main>
-<script src="admin-dashboard.js?v=44"></script>
+<script src="admin-dashboard.js?v=45"></script>
 <a href="/admin-payments.html" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Payment Approvals</a><a href="/admin-results.html" style="position:fixed;bottom:70px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Exam Results</a></body>
 </html>
