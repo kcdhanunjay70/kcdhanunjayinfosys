@@ -2682,7 +2682,7 @@
       if (response.status === 401) { location.replace("/login.html"); return; }
       if (response.status === 403 && data.paymentRequired) {
         const paymentUrl = new URL("/payment.html", location.origin);
-        paymentUrl.searchParams.set("type", data.exam?.type || requestedType);
+        paymentUrl.searchParams.set("type", data.exam?.payment_type || data.exam?.type || requestedType);
         const paymentMock = data.exam?.payment_mock || data.exam?.mock || requestedMock;
         if (paymentMock) paymentUrl.searchParams.set("mock", paymentMock);
         paymentUrl.searchParams.set("return", location.pathname + location.search);

@@ -21,7 +21,10 @@ const priceTable = Object.freeze({
 });
 export function gateDaPricing(exam) {
   if (!isGateDa(exam)) return null;
-  if (exam.id === GATE_DA_FREE_SAMPLE_ID) return {kind:'sample', regular:0, launch:0, label:'Sample Mock Exam'};
+  if (exam.id === GATE_DA_FREE_SAMPLE_ID) {
+    return exam.access_override === true && exam.access_type === 'paid'
+      ? null : {kind:'sample', regular:0, launch:0, label:'Sample Mock Exam'};
+  }
   const type = normalized(exam.type), title = normalized(exam.title);
   let kind = Object.hasOwn(priceTable, exam.gate_da_kind) ? exam.gate_da_kind : null;
   if (!kind) {
