@@ -1,0 +1,193 @@
+'use strict';
+
+window.ApTetDsc = (() => {
+  const label = 'AP TET to DSC';
+  const portal = 'https://tet2dsc.apcfss.in/';
+  const groups = {
+    SA: 'SA – School Assistant',
+    TGT: 'TGT – Trained Graduate Teacher',
+    PGT: 'PGT – Post Graduate Teacher',
+    SGT: 'SGT – Secondary Grade Teacher',
+    Principal: 'Principal',
+    Proficiency: 'English Language Proficiency Test'
+  };
+  const entries = [
+    ['sa-biological','SA','Biological Sciences',/\b(?:biolog(?:ical|y)|botany|zoology)\b/],
+    ['sa-kannada','SA','Kannada',/\bkannada\b/],
+    ['sa-mathematics','SA','Mathematics',/\bmath(?:ematics|s)?\b/],
+    ['sa-physical','SA','Physical Sciences',/\b(?:physical sciences?|physics|chemistry)\b/],
+    ['sa-pe','SA','PE / PD / PET',/\b(?:physical education|physical director|pe|pd|pet)\b/],
+    ['sa-social','SA','Social Studies',/\bsocial(?: studies| sciences?)?\b/],
+    ['sa-english','SA','English',/\benglish\b/],
+    ['sa-hindi','SA','Hindi',/\bhindi\b/],
+    ['sa-sanskrit','SA','Sanskrit',/\bsanskrit\b/],
+    ['sa-telugu','SA','Telugu',/\btelugu\b/],
+    ['tgt-english','TGT','English',/\benglish\b/],
+    ['tgt-hindi','TGT','Hindi',/\bhindi\b/],
+    ['tgt-sanskrit','TGT','Sanskrit',/\bsanskrit\b/],
+    ['tgt-telugu','TGT','Telugu',/\btelugu\b/],
+    ['sa-urdu','SA','Urdu',/\burdu\b/],
+    ['sgt-telugu','SGT','Telugu',/\btelugu\b/],
+    ['tgt-urdu','TGT','Urdu',/\burdu\b/],
+    ['principal','Principal','Principal'],
+    ['pgt-english','PGT','English',/\benglish\b/],
+    ['pgt-mathematics','PGT','Mathematics',/\bmath(?:ematics|s)?\b/],
+    ['pgt-physical','PGT','Physical Science',/\b(?:physical sciences?|physics|chemistry)\b/],
+    ['pgt-social','PGT','Social',/\bsocial(?: studies| sciences?)?\b/],
+    ['tgt-mathematics','TGT','Mathematics',/\bmath(?:ematics|s)?\b/],
+    ['tgt-social','TGT','Social',/\bsocial(?: studies| sciences?)?\b/],
+    ['english-proficiency','Proficiency','English Language Proficiency Test'],
+    ['sa-special','SA','Special Education',/\b(?:special educations?|sp|hh|vh|hi)\b/],
+    ['sgt-urdu','SGT','Urdu',/\burdu\b/],
+    ['pgt-biological','PGT','Biological Science',/\b(?:biolog(?:ical|y)|botany|zoology)\b/],
+    ['sgt-special','SGT','Special Education',/\b(?:special educations?|sp|hh|vh|hi)\b/],
+    ['pgt-telugu','PGT','Telugu',/\btelugu\b/],
+    ['tgt-science','TGT','Science',/\b(?:sciences?|biology|physics|chemistry)\b/]
+  ].map(([id,group,subject,pattern])=>({
+    id,group,pattern,name: pattern ? group+' – '+subject : subject
+  }));
+
+  const related = /\b(?:ap tet|aptet|dsc|ap trt|sgt|pgt|tgt|sc?hool assis(?:tant|atnt|tsant)s?|sa mathematics|english (?:language )?proficiency (?:test|mock)|secondary grade teachers?)\b/;
+  const roles = [
+    ['SGT',/\b(?:sgt|secondary grade teachers?)\b/],
+    ['PGT',/\b(?:pgt|post graduate teachers?)\b/],
+    ['TGT',/\b(?:tgt|trained graduate teachers?)\b/],
+    ['SA',/\b(?:sa|sc?hool assis(?:tant|atnt|tsant)s?)\b/],
+    ['Principal',/\bprincipal\b/]
+  ];
+  const normalize = value => String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const metadata = exam => [exam.title, exam.subject, exam.type].map(normalize);
+  const isRelatedExam = exam => metadata(exam).some(field=>related.test(field));
+
+  function examType(exam) {
+    const fields=metadata(exam);
+    if(fields.some(field=>/\b(?:english (?:language )?proficiency|proficiency test|elpt)\b/.test(field))){
+      return entries.find(entry=>entry.id==='english-proficiency');
+    }
+    const group=fields.map(field=>roles.find(([,pattern])=>pattern.test(field))?.[0]).find(Boolean);
+    if(group==='Principal')return entries.find(entry=>entry.id==='principal');
+    if(!group&&fields.some(field=>/\b(?:pe pd pet|physical director|physical education teacher)\b/.test(field))){
+      return entries.find(entry=>entry.id==='sa-pe');
+    }
+    const subjects=entries.filter(entry=>entry.group===group&&entry.pattern);
+    for(const field of fields){
+      const matches=subjects.filter(entry=>entry.pattern.test(field));
+      const match=matches.find(entry=>entry.id.endsWith('-special'))||matches[0];
+      if(match)return match;
+    }
+    return group==='SGT'?entries.find(entry=>entry.id==='sgt-telugu'):null;
+  }
+
+  function element(tag,text,className) {
+    const node=document.createElement(tag);
+    if(text)node.textContent=text;
+    if(className)node.className=className;
+    return node;
+  }
+  function link(text,href) {
+    const a=element('a',text);
+    a.href=href;
+    return a;
+  }
+  function button(text,onClick,pressed=false) {
+    const node=element('button',text);
+    node.type='button';
+    node.setAttribute('aria-pressed',String(pressed));
+    node.addEventListener('click',onClick);
+    return node;
+  }
+  const dashboardLink = id => '/dashboard.html?'+new URLSearchParams({'ap-dsc':id})+'#available-exams';
+
+  function render(host,{exams,startingType,onSelect}={}) {
+    const catalog = Array.isArray(exams);
+    const byType = new Map(entries.map(entry=>[entry.id,[]]));
+    const other = {id:'other',group:'Other',name:'Other AP TET / DSC exams'};
+    for(const exam of exams||[]){
+      const id=examType(exam)?.id||other.id;
+      if(!byType.has(id))byType.set(id,[]);
+      byType.get(id).push(exam);
+    }
+    const types=byType.has(other.id)?[...entries,other]:entries;
+    const region=element('section',null,'dsc-catalog');
+    if(!catalog)region.append(element('h3',label));
+    region.append(element('p','AP DSC 2026 mock test exam types'));
+    const official=link('Official AP TET to DSC portal',portal);
+    official.target='_blank';
+    official.rel='noopener';
+    region.append(official);
+    const views=element('div',null,'dsc-filters');
+    const counts=element('div',null,'dsc-filters');
+    const grid=element('div',null,'dsc-types');
+    grid.setAttribute('aria-label','AP TET and DSC exam types');
+    const detail=element('section',null,'dsc-type-detail');
+    detail.hidden=true;
+    detail.setAttribute('aria-live','polite');
+    const plan=element('p','Proposed package · 10 mocks with detailed solutions per exam type · 310 planned mocks · ₹99 proposed launch offer per type','dsc-package');
+    region.append(views,counts,grid,detail,plan);
+    host.replaceChildren(region);
+
+    let selected=null;
+    let group=null;
+    let countView=false;
+    const all=button('Total Exams · '+entries.length,()=>{
+      countView=false;
+      group=null;
+      drawView();
+    },true);
+    const summary=button('Category-wise Exam Count',()=>{
+      countView=true;
+      group=null;
+      drawView();
+    });
+    views.append(all,summary);
+
+    function select(type) {
+      selected=type.id;
+      const matching=byType.get(type.id)||[];
+      detail.hidden=false;
+      detail.replaceChildren(element('h4',type.name));
+      if(catalog){
+        detail.append(element('p',matching.length?'Available KCDI exams · '+matching.length:'No KCDI exams are available for this exam type yet.'));
+        onSelect?.(matching.length?matching:null);
+      }else{
+        detail.append(link('View KCDI exams and syllabus',dashboardLink(type.id)));
+      }
+      const relatedOfficial=official.cloneNode(true);
+      detail.append(relatedOfficial);
+      for(const tile of grid.children)tile.setAttribute('aria-pressed',String(tile.dataset.type===type.id));
+    }
+
+    function drawView() {
+      all.setAttribute('aria-pressed',String(!countView));
+      summary.setAttribute('aria-pressed',String(countView));
+      counts.replaceChildren();
+      counts.hidden=!countView;
+      if(countView){
+        for(const [key,name] of Object.entries(groups)){
+          const count=entries.filter(entry=>entry.group===key).length;
+          counts.append(button(name+' · '+count,()=>{
+            group=key;
+            drawView();
+          },group===key));
+        }
+      }
+      grid.replaceChildren();
+      const visibleTypes=countView?(group?types.filter(type=>type.group===group):[]):types;
+      for(const type of visibleTypes){
+        const tile=button(type.name,()=>select(type),selected===type.id);
+        tile.dataset.type=type.id;
+        grid.append(tile);
+      }
+      if(selected&&!visibleTypes.some(type=>type.id===selected)){
+        selected=null;
+        detail.hidden=true;
+        onSelect?.(null);
+      }
+    }
+    drawView();
+    const initial=types.find(x=>x.id===startingType);
+    if(initial)select(initial);
+  }
+
+  return {label,isRelatedExam,examType,render};
+})();

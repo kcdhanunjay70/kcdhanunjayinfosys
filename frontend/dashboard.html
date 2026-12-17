@@ -148,6 +148,7 @@
 </style>
 <script defer src="/student-session.js"></script>
 <link rel="stylesheet" href="/whatsapp-enquiry.css">
+<link rel="stylesheet" href="/ap-tet-dsc.css">
 </head>
 <body>
 <div class="portal" id="portal" hidden>
@@ -176,6 +177,7 @@
  <div class="exam-categories" id="examCategories" role="group" aria-label="Exam categories"></div>
  <div class="exam-category-panel hidden" id="examCategoryPanel" role="region" aria-labelledby="examCategoryTitle">
   <h3 id="examCategoryTitle"></h3>
+  <div id="dscExamHub" hidden></div>
   <div class="exam-categories" id="bankExamCategories" role="group" aria-label="Bank exam types" hidden></div>
   <div class="exam-categories exam-view" id="examViewButtons" role="group" aria-label="Exam options" hidden>
    <button type="button" id="examDetailsButton" aria-expanded="false" aria-controls="examCategoryDetails">Notification and Syllabus</button>
@@ -194,6 +196,7 @@
 </main></div>
 <div id="checking" role="status" style="max-width:500px;margin:20vh auto;padding:24px;text-align:center">Checking your student session…</div>
 <script src="/student-location.js"></script>
+<script src="/ap-tet-dsc.js"></script>
 <script>
 (function(){
 'use strict';
@@ -202,7 +205,8 @@ const checking=document.getElementById('checking');
 function goLogin(){
  localStorage.removeItem('token');
  localStorage.removeItem('user');
- location.replace('/login.html');
+ const returnTo = new URLSearchParams(location.search).has('ap-dsc') ? location.pathname+location.search+location.hash : '';
+ location.replace(returnTo ? '/login.html?redirect='+encodeURIComponent(returnTo) : '/login.html');
 }
 if(!token){goLogin();return;}
 document.getElementById('logout').addEventListener('click',async function(){
@@ -438,8 +442,7 @@ const examCategories=[
  ['RRB Station Master',/\bstation-?masters?\b|\bcen-?08-2026\b/],
  ['AP Police Constables',/\b(?:police(-[a-z0-9]+)*-constables?|constables?)\b/],
  ['AP Police SI',/\bsub-?inspectors?\b|\b(?:police|slprb|apslprb)(-[a-z0-9]+)*-si\b/],
- ['AP DSC SA',/\b(?:school-?assist(?:ant|atnt)s?|dsc-(?:\d{4}-)?sa|sa-math(?:s|ematics)?)\b/],
- ['AP DSC SGT',/\b(?:sgt|secondary-grade-teachers?)\b/],
+ ['AP TET to DSC', null],
  ['Bank Exams',/\b(?:banks?|banking|ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/],
  ['BTech Software Interviews',/^btech-software-interviews(?:-|$)/]
 ];
@@ -464,6 +467,7 @@ function gateExamType(exam){
  return gateExamCategory(fields);
 }
 function examCategoryFor(exam){
+ if(ApTetDsc.isRelatedExam(exam))return ApTetDsc.label;
  if(String(exam.type||'').startsWith('btech-software-interviews-'))return 'BTech Software Interviews';
  const fields=[exam.title,exam.type,exam.subject].map(field=>String(field||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
  if(fields.some(field=>/\b(?:ibps|sbi|rbi|nabard|sidbi|idbi|apcob|dccb)\b/.test(field)))return 'Bank Exams';
@@ -471,7 +475,7 @@ function examCategoryFor(exam){
  if(fields.some(field=>stationMaster[1].test(field)))return stationMaster[0];
  if(gateExamType(exam))return 'GATE Exams';
  for(const key of fields){
-  const category=examCategories.find(([,pattern])=>pattern.test(key));
+  const category=examCategories.find(([,pattern])=>pattern?.test(key));
   if(category)return category[0];
  }
  return 'Free Aptitude Exams';
@@ -789,6 +793,11 @@ function examCategoryFor(exam){
       if (category === 'AP Police Constables') {
         return constableNotificationMarkup();
       }
+      if (category === ApTetDsc.label) {
+        const role=ApTetDsc.examType(details)?.group;
+        if(role==='SA'||role==='SGT')return dscNotificationMarkup('AP DSC '+role, details.mockAccess);
+        return '<p><a href="https://tet2dsc.apcfss.in/" target="_blank" rel="noopener">Official AP TET to DSC portal</a></p>';
+      }
       if (category === 'AP DSC SA' || category === 'AP DSC SGT') {
         return dscNotificationMarkup(category, details.mockAccess);
       }
@@ -917,7 +926,7 @@ async function loadExamDetails(){
    ? '<p>'+escapeHtml(details.questionCount)+' questions · '+escapeHtml(details.duration)+' minutes · '+escapeHtml(syllabus.totalMarks)+' marks</p>'+
      '<table><thead><tr><th scope="col">Section</th><th scope="col">Questions</th><th scope="col">Marks</th></tr></thead><tbody>'+rows+'</tbody></table>'
    : '<p>Syllabus and pattern are unavailable for this exam.</p>';
-  const isDsc=category==='AP DSC SA'||category==='AP DSC SGT';
+  const isDsc=category===ApTetDsc.label||category==='AP DSC SA'||category==='AP DSC SGT';
   const notificationTitle=details.mockAccess&&!isDsc?'Practice Mock Details':'Exam Notification';
   const patternTitle=(isDsc||category==='AP Police Constables'||category==='AP Police SI'||category==='RRB Station Master')?'Selected Exam Syllabus and Pattern':'Syllabus and Exam Pattern';
   examDetailsContent.innerHTML='<h2>'+notificationTitle+'</h2>'+examNotificationMarkup(details,category)+
@@ -952,10 +961,21 @@ function bankExamType(exam) {
  return bankExamTypes.find(([, pattern]) => !pattern || pattern.test(identity))[0];
 }
 
-function showExamCategory(label, exams) {
+function showExamCategory(label, exams, startingType) {
  document.getElementById('examCategoryTitle').textContent = label;
  const bankButtons = document.getElementById('bankExamCategories');
  bankButtons.replaceChildren();
+ const dscHub=document.getElementById('dscExamHub');
+ dscHub.hidden=label!==ApTetDsc.label;
+ if(!dscHub.hidden){
+  bankButtons.hidden=true;
+  setExamOptions(null);
+  ApTetDsc.render(dscHub, {exams,startingType,onSelect(matching){
+   setExamOptions(matching);
+   if(matching)setExamView('list');
+  }});
+  return;
+ }
  const isInterview = label === 'BTech Software Interviews';
  const isGate = label === 'GATE Exams';
  bankButtons.hidden = label !== 'Bank Exams' && !isInterview && !isGate;
@@ -1046,11 +1066,14 @@ async function loadAvailableExams(){
     for(const category of categories.children){
      category.setAttribute('aria-expanded',String(opening&&category===button));
     }
-    if(opening)showExamCategory(label,exams);
+    if(opening)showExamCategory(label,exams,label===ApTetDsc.label?new URLSearchParams(location.search).get('ap-dsc'):null);
     else setExamOptions(null);
     panel.classList.toggle('hidden',!opening);
    });
    categories.appendChild(button);
+  }
+  if(new URLSearchParams(location.search).has('ap-dsc')){
+   Array.from(categories.children).find(button=>button.textContent===ApTetDsc.label)?.click();
   }
   status.hidden=true;
  }catch(error){status.textContent=error.message;}

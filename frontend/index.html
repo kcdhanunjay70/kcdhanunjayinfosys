@@ -3417,6 +3417,8 @@
     .kcdi-mobile-actions a { color: #fff; }
   }
 </style>
+<link rel="stylesheet" href="/ap-tet-dsc.css">
+<script src="/ap-tet-dsc.js"></script>
 </head>
 <body>
 <video autoplay="" class="bg-video" loop="" muted="" playsinline="">
@@ -4454,7 +4456,8 @@ function openWhatsAppDoubts(topic = "mock exam practice") {
         { label: "AP ICET", shiftGroups: apIcetShiftGroups },
         { label: "NEET/JEE", subsections: ["Physics", "Chemistry", "Maths", "Biology"] },
         { label: "GATE Exams", subsections: ["GATE CSE", "GATE DA"] },
-        { label: "Govt Exams", subsections: ["AP DSC", "AP TET", "RRB", "AP Police Jobs"] },
+        { label: ApTetDsc.label },
+        { label: "Govt Exams", subsections: ["RRB", "AP Police Jobs"] },
         { label: "Bank Exams", subsections: ["Bank Clerk", "Bank PO", "Bank IT Officer"] }
     ];
 
@@ -4538,6 +4541,10 @@ function openWhatsAppDoubts(topic = "mock exam practice") {
                 }
 
                 const { label, shiftGroups, subsections } = quickContent[index];
+                if (label === ApTetDsc.label) {
+                    ApTetDsc.render(panel);
+                    return;
+                }
                 const links = shiftGroups
                     ? `<div class="quick-shift-list">${shiftGroups.map((group) => `
                         <div class="quick-shift-year">

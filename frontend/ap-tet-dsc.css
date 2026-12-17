@@ -1,0 +1,17 @@
+.dsc-catalog { display: grid; gap: .75rem; min-width: 0; text-align: left; }
+.dsc-catalog [hidden] { display: none; }
+.dsc-catalog h3, .dsc-catalog h4, .dsc-catalog p { margin: 0; }
+.dsc-catalog a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+.dsc-filters, .dsc-types { display: grid; gap: .55rem; }
+.dsc-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.dsc-types { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.dsc-catalog button { min-height: 44px; padding: .55rem .6rem; border: 1px solid #9bd8e3; border-radius: .65rem; background: #eaf6fe; color: #142c49; font: inherit; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.dsc-catalog button[aria-pressed="true"] { background: #a1efd5; box-shadow: inset 0 0 0 2px #164e63; }
+.dsc-catalog button:focus-visible { outline: 2px solid #f6dd74; outline-offset: 2px; }
+.dsc-type-detail { display: grid; gap: .5rem; padding: .8rem; border: 1px solid #87bdce; border-radius: .65rem; }
+.dsc-package { font-size: .9rem; }
+#dscExamHub:not([hidden]) { margin-bottom: 1rem; }
+@media (max-width: 630px) {
+  .dsc-types, .dsc-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dsc-catalog button { font-size: .87rem; }
+}
