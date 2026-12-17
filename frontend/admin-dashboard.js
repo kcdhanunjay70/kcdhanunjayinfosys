@@ -206,8 +206,100 @@ function addAuthToTemplate(event) {
     return false;
 }
 
+const examInventory = {
+    exams: [],
+    offset: 0,
+    pageSize: 20,
+};
+
+function inventoryStatus(exam) {
+    return exam.is_archived ? "archived" : exam.is_locked ? "locked" : "active";
+}
+
+function refreshExamInventory(exams) {
+    examInventory.exams = exams;
+    const select = document.getElementById("inventoryType");
+    const selected = select.value;
+    const counts = new Map();
+    for (const exam of exams) {
+        const type = exam.type || "Unspecified";
+        counts.set(type, (counts.get(type) || 0) + 1);
+    }
+    select.replaceChildren(new Option("All types · " + counts.size, ""));
+    for (const [type, count] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
+        select.add(new Option(type + " · " + count, type));
+    }
+    if (counts.has(selected)) select.value = selected;
+    renderExamInventory();
+}
+
+function renderExamInventory() {
+    const field = id => document.getElementById(id);
+    const query = field("inventorySearch").value.trim().toLowerCase();
+    const type = field("inventoryType").value;
+    const access = field("inventoryAccess").value;
+    const status = field("inventoryStatus").value;
+    const matching = examInventory.exams.filter(exam =>
+        (!type || (exam.type || "Unspecified") === type) &&
+        (!access || exam.access_type === access) &&
+        (!status || inventoryStatus(exam) === status) &&
+        (!query || [exam.title, exam.type, exam.subject, exam.id]
+            .some(value => String(value || "").toLowerCase().includes(query)))
+    );
+    const {pageSize} = examInventory;
+    const last = Math.max(0, Math.ceil(matching.length / pageSize) - 1);
+    const offset = examInventory.offset = Math.min(examInventory.offset, last);
+    const body = field("inventoryRows");
+    body.replaceChildren();
+    for (const exam of matching.slice(offset * pageSize, (offset + 1) * pageSize)) {
+        const row = body.insertRow();
+        const name = document.createElement("th");
+        name.scope = "row";
+        name.textContent = exam.title || "Untitled exam";
+        const id = document.createElement("div");
+        id.className = "muted";
+        id.textContent = exam.id;
+        name.append(id);
+        row.append(name);
+        for (const value of [
+            exam.type || "Unspecified", exam.subject || "—", exam.question_count ?? 0,
+            exam.total_marks ?? "—", exam.duration ?? "—",
+            (exam.access_type || "—").toUpperCase(), inventoryStatus(exam).toUpperCase()
+        ]) row.insertCell().textContent = value;
+    }
+    if (!matching.length) {
+        const cell = body.insertRow().insertCell();
+        cell.colSpan = 8;
+        cell.textContent = "No exams match these filters.";
+    }
+    field("inventorySummary").textContent = matching.length + " of " + examInventory.exams.length + " exams";
+    field("inventoryPage").textContent = matching.length ? "Page " + (offset + 1) + " of " + (last + 1) : "";
+    field("inventoryPrev").disabled = offset === 0;
+    field("inventoryNext").disabled = offset >= last;
+}
+
+for (const id of ["inventorySearch", "inventoryType", "inventoryAccess", "inventoryStatus"]) {
+    document.getElementById(id).addEventListener(id === "inventorySearch" ? "input" : "change", () => {
+        examInventory.offset = 0;
+        renderExamInventory();
+    });
+}
+for (const [id, delta] of [["inventoryPrev", -1], ["inventoryNext", 1]]) {
+    document.getElementById(id).addEventListener("click", () => {
+        examInventory.offset = Math.max(0, examInventory.offset + delta);
+        renderExamInventory();
+    });
+}
+
 async function loadExams() {
-    const data = await api("/api/admin/exams");
+    let data;
+    try {
+        data = await api("/api/admin/exams?scope=all");
+    } catch (error) {
+        document.getElementById("inventorySummary").textContent = "Could not load the exam inventory.";
+        throw error;
+    }
+    refreshExamInventory(data.exams);
     document.getElementById("examCount").innerText = data.exams.length;
 
     const options = data.exams

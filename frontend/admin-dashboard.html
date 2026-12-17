@@ -226,6 +226,18 @@ button, .link-btn {
     .container, .grid-3 { grid-template-columns: 1fr; }
 }
 </style>
+<style>
+#allExamsInventory { min-width:0; }
+.exam-inventory-filters { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:10px 0; }
+.exam-inventory-filters label { display:grid;gap:4px;min-width:0; }
+.exam-inventory-filters input,.exam-inventory-filters select { margin:0;min-width:0;width:100%; }
+.exam-inventory-table { overflow-x:auto; }
+.exam-inventory-table table { width:100%;min-width:680px;border-collapse:collapse; }
+.exam-inventory-table :is(th,td) { text-align:left;padding:8px;border-bottom:1px solid #354358;overflow-wrap:anywhere; }
+.exam-inventory-table thead { background:#111827; }
+.exam-inventory-table tbody tr:nth-child(even) { background:#ffffff08; }
+.exam-inventory-pagination { display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px; }
+</style>
 </head>
 <body>
 <header>
@@ -238,13 +250,34 @@ button, .link-btn {
 <section class="card wide">
 <h3>Overview</h3>
 <div class="grid-3">
-<div class="stat"><strong id="examCount">0</strong><br/><span class="muted">Exams</span></div>
+<div class="stat"><strong id="examCount">0</strong><br/><a class="muted" href="#allExamsInventory">Exams</a></div>
 <div class="stat"><strong id="studentCount">0</strong><br/><span class="muted">Students</span></div>
 <div class="stat"><strong id="sampleLeadCount">0</strong><br/><span class="muted">Exam Leads</span></div>
 <div class="stat"><strong id="alertCount">0</strong><br/><span class="muted">Cheating Alerts</span></div>
 </div>
 <button class="secondary" onclick="sendTestResponseMail()">Send Test Response Mail</button>
 <button class="danger" onclick="clearDashboardData()">Delete All Dashboard Logs</button>
+</section>
+<section class="card wide" id="allExamsInventory" aria-labelledby="examInventoryTitle">
+<h3 id="examInventoryTitle">All Exams &amp; Types</h3>
+<div class="exam-inventory-filters">
+<label>Search exams <input id="inventorySearch" type="search" placeholder="Title, type, subject or exam ID"></label>
+<label>Exam type <select id="inventoryType"><option value="">All types</option></select></label>
+<label>Access <select id="inventoryAccess"><option value="">All access</option><option value="free">FREE</option><option value="paid">PAID</option></select></label>
+<label>Status <select id="inventoryStatus"><option value="">All statuses</option><option value="active">Active</option><option value="locked">Locked</option><option value="archived">Archived</option></select></label>
+</div>
+<p class="muted" id="inventorySummary" role="status">Loading exams…</p>
+<div class="exam-inventory-table" tabindex="0" role="region" aria-label="Exam inventory table">
+<table aria-labelledby="examInventoryTitle">
+<thead><tr><th scope="col">Exam</th><th scope="col">Type</th><th scope="col">Subject</th><th scope="col">Questions</th><th scope="col">Marks</th><th scope="col">Minutes</th><th scope="col">Access</th><th scope="col">Status</th></tr></thead>
+<tbody id="inventoryRows"></tbody>
+</table>
+</div>
+<div class="exam-inventory-pagination">
+<button id="inventoryPrev" class="secondary" type="button" disabled>Previous</button>
+<span id="inventoryPage"></span>
+<button id="inventoryNext" class="secondary" type="button" disabled>Next</button>
+</div>
 </section>
 <section class="card wide">
 <h3>Database Status</h3>
@@ -423,6 +456,6 @@ button, .link-btn {
 <div class="list" id="examCompletions"></div>
 </section>
 </main>
-<script src="admin-dashboard.js?v=43"></script>
+<script src="admin-dashboard.js?v=44"></script>
 <a href="/admin-payments.html" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Payment Approvals</a><a href="/admin-results.html" style="position:fixed;bottom:70px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Exam Results</a></body>
 </html>

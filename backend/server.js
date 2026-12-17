@@ -445,10 +445,15 @@ function isDscSocialGrandMock(exam){
 }
 const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),access_policy:isGateExam(e)?'gate-paid-policy':isDscSgtExam(e)?'dsc-sgt-free':mockAccessType(e)?'mock-01':null,...(isGateExam(e)&&{payment_mock:examPaymentMock(e)}),...(isGateDa(e)&&{gate_paper:'DA'}),...(accessType(e)==='paid'&&(isGateExam(e)?{fee_inr:gateExamFee(e,gateFeeInr),...(gateDaPricing(e)&&{gate_da_pricing:gateDaPricing(e)})}:isSoftwareInterviewType(e.type)?{fee_inr:softwareInterviewFeeInr}:{})),is_archived:e.is_archived===true,created_at:e.created_at});
 app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};e.access_type=accessType(e);await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
-secure('/api/admin/exams',async(req,res)=>res.json({exams:(await c('exams').find().sort({created_at:-1}).limit(500).toArray()).map(e=>({
+secure('/api/admin/exams',async(req,res)=>{
+  const records=c('exams').find().sort({created_at:-1,_id:-1});
+  if(req.query.scope!=='all')records.limit(500);
+  res.json({exams:(await records.toArray()).map(e=>({
   ...examPublic(e),
+  is_locked:e.is_locked===true,
   ...(isGateDaQaExam(e)&&{qa_test_access:{expires_at:e.qa_access_until?.toISOString()??null}}),
-}))}));
+}))});
+});
 app.patch('/api/admin/exams/:id/qa-test-access',auth,admin,asyncRoute(async(req,res)=>{
   const {enabled}=req.body||{};
   const id=req.params.id;
