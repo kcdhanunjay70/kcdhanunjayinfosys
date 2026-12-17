@@ -453,21 +453,6 @@
       background: #bae6fd;
       font-weight: 900;
     }
-    .prelims-a-circuit {
-      width: 100%;
-      margin: 16px 0;
-      text-align: center;
-    }
-
-    .prelims-a-circuit img {
-      display: block;
-      width: 100%;
-      max-width: 650px;
-      height: auto;
-      margin: 0 auto;
-      background: white;
-      border-radius: 6px;
-    }
 
     .prelims-a-match-row {
       display: grid;
@@ -1105,6 +1090,48 @@
 }
 </style>
 <link rel="stylesheet" href="/exam-navigation.css?v=a1570007b2c4">
+<style>
+    .question-card .media-list img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(380px, 45dvh);
+      object-fit: contain;
+    }
+    .question-card .options .media-list img {
+      max-height: min(140px, 24dvh);
+    }
+    .question-card .image-preview-button {
+      margin-top: 6px;
+    }
+    #examImageViewer {
+      width: min(70rem, calc(100% - 24px));
+      max-height: 90dvh;
+      padding: 0;
+    }
+    .exam-image-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      padding: 12px;
+      background: #fff;
+      border-bottom: 1px solid #b9ccd5;
+    }
+    .exam-image-toolbar h2 { flex: 1 1 10rem; margin: 0; font-size: 1rem; }
+    #examImageGallery { padding: 12px; }
+    #examImageGallery figure { margin: 0 0 16px; }
+    #examImageGallery figcaption { margin-bottom: 6px; font-weight: 700; }
+    #examImageGallery img { display: block; width: auto; height: auto; max-width: 100%; background: #fff; }
+    #examImageGallery.actual-size img { max-width: none; }
+    @media (max-width: 600px) {
+      .question-card .media-list img { max-height: min(260px, 38dvh); }
+      .question-card .options .media-list img { max-height: min(104px, 20dvh); }
+    }
+  </style>
 </head>
 <body class="exam-before-start">
   <header class="topbar">
@@ -1230,6 +1257,15 @@
       <button class="btn secondary" type="button" id="cbtGuideClose">Close</button>
       <button class="btn" type="button" id="cbtBegin" disabled>Begin exam</button>
     </div>
+  </dialog>
+
+  <dialog class="cbt-dialog" id="examImageViewer" aria-labelledby="examImageTitle">
+    <div class="exam-image-toolbar">
+      <h2 id="examImageTitle">Question images</h2>
+      <button class="btn secondary" id="examImageSize" type="button" aria-pressed="false">Actual size</button>
+      <form method="dialog"><button class="btn secondary" autofocus>Close images</button></form>
+    </div>
+    <div id="examImageGallery"></div>
   </dialog>
 
   <dialog class="cbt-dialog cbt-calculator" id="cbtCalculator" aria-labelledby="cbtCalcTitle">
@@ -2477,6 +2513,11 @@
             ? sanitizeQuestionHtml(question.questionHtml)
             : formatTextHtml(questionText);
 
+        const questionImages = usePrelimsSetALayout && index + 1 === 82
+          ? ['/assets/constable-2023/q82.png'] : question.questionImages;
+        const hasPreview = questionImages.some(safeImageUrl) ||
+          question.optionImages.some(images => Array.isArray(images) && images.some(safeImageUrl));
+
         return `
           ${headings}
           <article class="question-card${isGatePaper() ? " gate-question" : ""}" id="question-${index + 1}" tabindex="-1">
@@ -2487,7 +2528,8 @@
                 ${question.sourcePdf ? `<div class="source">${escapeHtml(question.sourcePdf)}</div>` : ""}
               </div>
             </div>
-            ${usePrelimsSetALayout && index + 1 === 82 ? `<div class="prelims-a-circuit"><img src="/assets/constable-2023/q82.png" alt="Question 82 circuit diagram"></div>` : renderImages(question.questionImages, `Question ${index + 1} image`)}
+            ${renderImages(questionImages, `Question ${index + 1} image`)}
+            ${hasPreview ? '<button class="btn secondary image-preview-button" type="button" data-preview-images>Enlarge images</button>' : ''}
             ${zoologyAnswerMatrix ? `<div class="zoology-answer-grid zoology-answer-heading">${zoologyAnswerCells(["A", "B", "C", "D"])}</div>` : ""}
             <div class="options${useZoologyLayout ? " zoology-pdf-options" : ""}${useBookletBLayout ? " booklet-b-options" : ""}">${['NUMERICAL','NAT'].includes(question.question_type) ? `<label>Numerical answer <input class="numerical-answer" data-numerical-id="${escapeHtml(question.id)}" type="text" inputmode="${question.question_type === 'NAT' ? 'decimal' : 'text'}" maxlength="${question.question_type === 'NAT' ? 24 : 16}" ${question.question_type === 'NAT' ? 'data-nat' : ''} autocomplete="off" value="${escapeHtml(answers[question.id] || '')}" placeholder="${question.question_type === 'NAT' ? 'Enter a number' : 'Enter integer'}"></label><div class="cbt-keypad" role="group" aria-label="Numerical keypad">${["7","8","9","-","4","5","6",".","1","2","3","0","backspace"].filter(key => question.question_type === "NAT" || key !== ".").map(key => `<button type="button" data-cbt-key="${key}"${key === "backspace" ? ' aria-label="Backspace"' : ''}>${key === "backspace" ? "⌫" : key}</button>`).join("")}</div>` : (question.question_type === "MSQ" ? '<small>Select all correct options. Click again to deselect.</small>' : "") + options}</div>
           </article>
@@ -2863,6 +2905,7 @@
 
     async function submitExam(reason = "Finished") {
       if (!examUnlocked || !questions.length || submitted || submitting) return;
+      if (imageViewer.open) imageViewer.close();
       if (checkpointQuestionTime()) queueExamAutosave();
       submitting = true;
       submissionRequested = true;
@@ -3078,7 +3121,35 @@
         selectCbtQuestion(Math.min(cbtIndex + 1, questions.length - 1));
       }
     });
+    const imageViewer = el("examImageViewer");
+    const imageGallery = el("examImageGallery");
+    const imageSize = el("examImageSize");
+    imageSize.addEventListener("click", () => {
+      const actualSize = imageGallery.classList.toggle("actual-size");
+      imageSize.setAttribute("aria-pressed", String(actualSize));
+      if (!actualSize) imageViewer.scrollLeft = 0;
+    });
+    imageViewer.addEventListener("close", () => imageGallery.replaceChildren());
     el("questionList").addEventListener("click", event => {
+      const preview = event.target.closest("[data-preview-images]");
+      if (preview) {
+        const images = preview.closest(".question-card").querySelectorAll(".media-list img");
+        imageGallery.replaceChildren(...Array.from(images, source => {
+          const figure = document.createElement("figure");
+          const caption = document.createElement("figcaption");
+          caption.textContent = source.alt;
+          const image = new Image();
+          image.src = source.src;
+          image.alt = source.alt;
+          figure.append(caption, image);
+          return figure;
+        }));
+        imageGallery.classList.remove("actual-size");
+        imageSize.setAttribute("aria-pressed", "false");
+        imageViewer.showModal();
+        imageViewer.scrollTo(0, 0);
+        return;
+      }
       const button = event.target.closest("[data-cbt-key]");
       if (button) cbtUseKey(button);
     });
