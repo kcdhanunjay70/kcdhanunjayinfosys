@@ -3376,6 +3376,47 @@
 </style>
 <script defer src="/student-session.js"></script>
 <link rel="stylesheet" href="/whatsapp-enquiry.css">
+<style>
+  .kcdi-mobile-header, .kcdi-mobile-actions, .kcdi-mobile-hero-links { display: none; }
+  @media (max-width: 767px), (max-width: 1100px) and (pointer: coarse) {
+    html { scroll-padding-top: 1rem; }
+    body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+    .container > .site-nav,
+    .container a[href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t"] { display: none; }
+    .kcdi-mobile-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem;
+      padding: .85rem 1rem; margin: 0 0 .8rem; color: #eafcff;
+      background: #102c4b; border: 1px solid #58bec5; border-radius: .9rem;
+    }
+    .kcdi-mobile-brand { color: inherit; font-weight: 800; line-height: 1.25; text-decoration: none; }
+    .kcdi-mobile-menu { flex: 0 0 auto; }
+    .kcdi-mobile-menu[open] { flex: 1 0 100%; }
+    .kcdi-mobile-menu summary {
+      display: flex; align-items: center; gap: .45rem; width: fit-content; min-height: 44px;
+      padding: .35rem .7rem; cursor: pointer; list-style: none; border-radius: .55rem;
+      background: #d9f5fa; color: #12324f; font-weight: 700;
+    }
+    .kcdi-mobile-menu summary::-webkit-details-marker { display: none; }
+    .kcdi-mobile-menu nav { display: grid; padding-top: .5rem; }
+    .kcdi-mobile-menu nav a {
+      color: #f1fcff; text-decoration: none; padding: .7rem .35rem; min-height: 44px;
+      border-bottom: 1px solid #ffffff30;
+    }
+    .kcdi-mobile-hero-links { display: grid; gap: .55rem; margin: .9rem auto 1.2rem; max-width: 32rem; }
+    .kcdi-mobile-hero-links a, .kcdi-mobile-actions a {
+      display: grid; place-items: center; min-height: 48px; padding: .55rem;
+      text-align: center; text-decoration: none; font-weight: 800; line-height: 1.2;
+    }
+    .kcdi-mobile-hero-links a { border: 1px solid #72e4de; border-radius: .65rem; background: #102c4b; color: #f1fcff; }
+    .kcdi-mobile-hero-links a:first-child, .kcdi-mobile-actions a:last-child { background: #8ce9dc; color: #0d2b45; }
+    .kcdi-mobile-actions {
+      position: fixed; inset: auto 0 0; z-index: 100; display: grid; grid-template-columns: 1fr 1fr;
+      background: #102c4b; border-top: 1px solid #72e4de; padding-bottom: env(safe-area-inset-bottom);
+    }
+    body:has(.exam-lead-modal[aria-hidden="false"]) .kcdi-mobile-actions { display: none; }
+    .kcdi-mobile-actions a { color: #fff; }
+  }
+</style>
 </head>
 <body>
 <video autoplay="" class="bg-video" loop="" muted="" playsinline="">
@@ -3383,6 +3424,21 @@
 </video>
 <div class="video-overlay"></div>
 <div class="container">
+<div class="kcdi-mobile-header">
+  <a class="kcdi-mobile-brand" href="#home">KCDhanunjay Infosys</a>
+  <details class="kcdi-mobile-menu">
+    <summary><span aria-hidden="true">☰</span> Menu</summary>
+    <nav aria-label="Mobile website sections">
+      <a data-i18n="navHome" href="#home">Home</a>
+      <a data-i18n="navCourses" href="#courses">Courses</a>
+      <a data-i18n="navProjects" href="#projects">Projects</a>
+      <a data-i18n="navMockExams" href="#examMocksHeader" onclick="scrollToExamHeader(event)">Mock Exams</a>
+      <a data-i18n="navSignup" href="register.html">Register</a>
+      <a data-i18n="navContact" href="#contact">Contact</a>
+      <a href="https://whatsapp.com/channel/0029Vb8i5dxEawdyZGnfmN1T" target="_blank" rel="noopener">WhatsApp Channel</a>
+    </nav>
+  </details>
+</div>
 <div aria-label="Select language" class="language-bar reveal">
 <button class="language-btn active" data-lang="en" type="button">English</button>
 <button class="language-btn" data-lang="te" type="button">తెలుగు</button>
@@ -3402,6 +3458,10 @@
 <div class="gov-badge reveal" data-i18n="govBadge">ISO 9001:2015 &amp; GOVT RECOGNISED Autonomous Computer INSTITUTE FRANCHISE</div>
 <h1 class="glow-header reveal">KCDHANUNJAY INFOSYS</h1>
 <p class="institute-tagline reveal" data-i18n="tagline">Computer Institute / Software Training Center / Exploring All Technologies</p>
+<div class="kcdi-mobile-hero-links">
+  <a data-i18n="navMockExams" href="#examMocksHeader" onclick="scrollToExamHeader(event)">Mock Exams</a>
+  <a href="https://whatsapp.com/channel/0029Vb8i5dxEawdyZGnfmN1T" target="_blank" rel="noopener">WhatsApp Channel</a>
+</div>
 <div class="hero-media-showcase reveal">
 <div class="hero-flyer-column">
 <a aria-label="Programming languages course flyer" class="hero-course-flyer" href="https://wa.me/919494705353?text=Hi%20sir%2C%20I%20want%20programming%20languages%20course%20details" rel="noopener" target="_blank">
@@ -5831,6 +5891,16 @@ function openWhatsAppDoubts(topic = "mock exam practice") {
         renderQuickContent();
         reveal();
     };
+</script>
+<nav class="kcdi-mobile-actions" aria-label="Quick actions">
+  <a href="tel:+919494705353">Call 9494705353</a>
+  <a href="register.html">Register</a>
+</nav>
+<script>
+  const mobileSiteMenu = document.querySelector('.kcdi-mobile-menu');
+  mobileSiteMenu.querySelector('nav').addEventListener('click', event => {
+    if (event.target.closest('a')) mobileSiteMenu.open = false;
+  });
 </script>
 </div></body>
 </html>
