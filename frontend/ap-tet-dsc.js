@@ -194,14 +194,24 @@ window.ApTetDsc = (() => {
       const matching=byType.get(type.id)||[];
       detail.hidden=false;
       detail.replaceChildren(element('h4',type.name));
-      if(mockLinks[type.id])detail.append(officialMock(type));
-      detail.append(element('h5','Uploaded KCDI Mock Exam'));
+      const actions=element('div',null,'dsc-mock-actions');
+      const officialPanel=element('div',null,'dsc-mock-source');
+      const kcdiPanel=element('div',null,'dsc-mock-source');
+      if(mockLinks[type.id])officialPanel.append(officialMock(type));
+      kcdiPanel.append(element('h5','Uploaded KCDI Mock Exam'));
       if(catalog){
-        detail.append(element('p',matching.length?'Available KCDI exams · '+matching.length:'No KCDI exams are available for this exam type yet.'));
+        if(!matching.length)kcdiPanel.append(element('p','No KCDI exams are available for this exam type yet.'));
+        for(const exam of matching){
+          const query=new URLSearchParams({exam_id:exam.id,type:exam.type||'',access:exam.access_type==='free'?'free':'paid'});
+          if(exam.mock)query.set('mock',exam.mock);
+          kcdiPanel.append(link(exam.title,'/exam.html?'+query));
+        }
         onSelect?.(matching.length?matching:null);
       }else{
-        detail.append(link('View KCDI exams and syllabus',dashboardLink(type.id)));
+        kcdiPanel.append(link('View KCDI exams and syllabus',dashboardLink(type.id)));
       }
+      actions.append(officialPanel,kcdiPanel);
+      detail.append(actions);
       for(const tile of grid.children)tile.setAttribute('aria-pressed',String(tile.dataset.type===type.id));
     }
 
@@ -210,7 +220,7 @@ window.ApTetDsc = (() => {
       const table=element('table');
       table.append(element('caption','AP DSC 2026 official mock tests'));
       const head=table.createTHead().insertRow();
-      for(const title of ['No.','Exam','Action']){
+      for(const title of ['No.','Exam','Official Mock','KCDI Mock']){
         const th=element('th',title);
         th.scope='col';
         head.append(th);
@@ -227,7 +237,7 @@ window.ApTetDsc = (() => {
         const kcdi=link('Uploaded KCDI Mock Exam',dashboardLink(type.id));
         kcdi.className='dsc-kcdi-mock';
         kcdi.setAttribute('aria-label','Uploaded KCDI Mock Exam for '+type.name);
-        actions.append(kcdi);
+        row.insertCell().append(kcdi);
       });
       tableWrap.append(table);
     }

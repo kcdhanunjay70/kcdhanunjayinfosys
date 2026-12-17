@@ -25,3 +25,7 @@
 }
 .dsc-type-detail h5 { margin: .45rem 0 0; font-size: 1rem; }
 .dsc-mock-table .dsc-kcdi-mock { display: flex; width: fit-content; }
+
+.dsc-mock-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.dsc-mock-source { display: grid; align-content: start; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.dsc-mock-source a { display: inline-block; padding: .35rem 0; }
