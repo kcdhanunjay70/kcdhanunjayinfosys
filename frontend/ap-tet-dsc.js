@@ -194,13 +194,14 @@ window.ApTetDsc = (() => {
       const matching=byType.get(type.id)||[];
       detail.hidden=false;
       detail.replaceChildren(element('h4',type.name));
+      if(mockLinks[type.id])detail.append(officialMock(type));
+      detail.append(element('h5','Uploaded KCDI Mock Exam'));
       if(catalog){
         detail.append(element('p',matching.length?'Available KCDI exams · '+matching.length:'No KCDI exams are available for this exam type yet.'));
         onSelect?.(matching.length?matching:null);
       }else{
         detail.append(link('View KCDI exams and syllabus',dashboardLink(type.id)));
       }
-      if(mockLinks[type.id])detail.append(officialMock(type));
       for(const tile of grid.children)tile.setAttribute('aria-pressed',String(tile.dataset.type===type.id));
     }
 
@@ -221,7 +222,12 @@ window.ApTetDsc = (() => {
         const heading=element('th',type.name);
         heading.scope='row';
         row.append(heading);
-        row.insertCell().append(officialMock(type));
+        const actions=row.insertCell();
+        actions.append(officialMock(type));
+        const kcdi=link('Uploaded KCDI Mock Exam',dashboardLink(type.id));
+        kcdi.className='dsc-kcdi-mock';
+        kcdi.setAttribute('aria-label','Uploaded KCDI Mock Exam for '+type.name);
+        actions.append(kcdi);
       });
       tableWrap.append(table);
     }

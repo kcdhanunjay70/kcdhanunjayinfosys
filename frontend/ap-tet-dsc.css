@@ -23,3 +23,5 @@
 @media (max-width: 630px) {
   .dsc-mock-table th, .dsc-mock-table td { padding: .4rem .25rem; font-size: .86rem; }
 }
+.dsc-type-detail h5 { margin: .45rem 0 0; font-size: 1rem; }
+.dsc-mock-table .dsc-kcdi-mock { display: flex; width: fit-content; }
