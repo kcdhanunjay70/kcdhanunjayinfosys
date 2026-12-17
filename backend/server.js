@@ -352,6 +352,7 @@ const freeGateExamId='81fca26e-6865-4193-b42f-8352bdd3ea28';
 const gateFeeInr=100;
 const gatePaymentPrefix='gate-exam:';
 const individualPaymentPrefix='exam-access:';
+const studentPaymentPrefix='student-exam-access:';
 const gateDaBundle={
   type:'gate da bundle', mock:'gate-da-bundle-10-v1', title:'GATE DA 10-Mock Bundle', amount:299,
   ids:[
@@ -415,8 +416,20 @@ function mockAccessType(exam){
 }
 const accessType=e=>e?.access_override===true?e.access_type:mockAccessType(e)||
   (e?.access_type==='free'||(!e?.access_type&&e?.id===LEGACY_FREE_EXAM_ID)?'free':'paid');
-const isFreeRegisteredExam=(exam,user)=>Boolean(exam&&
-  (accessType(exam)==='free'||(exam.access_override!==true&&!mockAccessType(exam)&&hasComplimentaryAccess(user))));
+const studentAccessMode=(exam,user)=>user?.role==='student'&&Object.hasOwn(user.exam_access_modes??{},exam.id)
+  ? user.exam_access_modes[exam.id]:null;
+const isFreeRegisteredExam=(exam,user)=>Boolean(exam&&(
+  (studentAccessMode(exam,user)??accessType(exam))==='free'||
+  (!studentAccessMode(exam,user)&&exam.access_override!==true&&!mockAccessType(exam)&&hasComplimentaryAccess(user))));
+const studentExamPaymentMock=(exam,user)=>studentAccessMode(exam,user)==='paid'&&accessType(exam)==='free'
+  ? studentPaymentPrefix+exam.id:examPaymentMock(exam);
+async function hasExamPayment(exam,user){
+  const type=examPaymentType(exam);
+  const mock=studentExamPaymentMock(exam,user);
+  if(await paid(user,type,mock))return true;
+  return studentAccessMode(exam,user)==='paid'&&mock!==studentPaymentPrefix+exam.id&&
+    await paid(user,type,studentPaymentPrefix+exam.id);
+}
 const COMPLIMENTARY_TEST_STUDENT_ID='6b113b0d068dd6b44b338b9e';
 const hasComplimentaryAccess=u=>u?.role==='student'&&uid(u)===COMPLIMENTARY_TEST_STUDENT_ID;
 const gateDaQaExams=new Map([
@@ -425,7 +438,7 @@ const gateDaQaExams=new Map([
   ['0bf8dc8a-e3a7-40d9-abb4-b2af3dc3ab71','gate da 2026'],
 ]);
 const isGateDaQaExam=e=>gateDaQaExams.has(e?.id)&&gateDaQaExams.get(e.id)===e.type;
-const hasGateDaQaAccess=(exam,user)=>hasComplimentaryAccess(user)&&isGateDaQaExam(exam)&&
+const hasGateDaQaAccess=(exam,user)=>hasComplimentaryAccess(user)&&studentAccessMode(exam,user)!=='paid'&&isGateDaQaExam(exam)&&
   exam.qa_access_until instanceof Date&&exam.qa_access_until.getTime()>Date.now();
 
 function validateRequiredLanguages(value){
@@ -447,6 +460,17 @@ function isDscSocialGrandMock(exam){
   return /^(?:AP )?DSC(?: 2026)? (?:SA|School Assistants?) Social(?: Studies)? (?:Grand )?Mock(?: Tests?| Exams?)? (?:0?[1-9]|10)(?: Trilingual)?$/i.test(title);
 }
 const examPublic=e=>({id:e.id,title:e.title,subject:e.subject,duration:e.duration,total_marks:isDscSocialGrandMock(e)?80:e.total_marks,type:e.type,mock:e.mock,question_count:e.question_count||0,required_languages:e.required_languages||['en'],access_type:accessType(e),access_policy:e.access_override===true?null:isGateExam(e)?'gate-paid-policy':isDscSgtExam(e)?'dsc-sgt-free':mockAccessType(e)?'mock-01':null,...((isGateExam(e)||e.individual_payment===true)&&{payment_mock:examPaymentMock(e)}),...(e.legacy_payment_type&&{payment_type:examPaymentType(e)}),...(isGateDa(e)&&{gate_paper:'DA'}),...(accessType(e)==='paid'&&(isGateExam(e)?{fee_inr:gateExamFee(e,gateFeeInr),...(gateDaPricing(e)&&{gate_da_pricing:gateDaPricing(e)})}:isSoftwareInterviewType(e.type)?{fee_inr:softwareInterviewFeeInr}:{})),is_archived:e.is_archived===true,created_at:e.created_at});
+function studentExamPublic(exam,user) {
+  const info=examPublic(exam);
+  const mode=studentAccessMode(exam,user);
+  if(mode)info.access_type=mode;
+  if(mode==='paid'&&accessType(exam)==='free'){
+    info.payment_mock=studentExamPaymentMock(exam,user);
+    info.fee_inr=studentPaymentFee(exam);
+    delete info.gate_da_pricing;
+  }
+  return info;
+}
 app.post('/api/admin/create-exam',auth,admin,asyncRoute(async(req,res)=>{const b=req.body||{};if(!clean(b.title)||!(Number(b.duration)>0&&Number(b.duration)<=480))return err(res,400,'Title and duration (1-480 minutes) required');if(!['free','paid'].includes(b.access_type))return err(res,400,'Choose FREE or PAID exam access');const e={id:id(),title:clean(b.title),subject:clean(b.subject),duration:Number(b.duration),total_marks:Number(b.total_marks)||0,type:clean(b.type||b.subject||b.title).toLowerCase(),mock:clean(b.mock),access_type:b.access_type,required_languages:validateRequiredLanguages(b.required_languages??['en']),question_count:0,created_at:new Date()};e.access_type=accessType(e);await c('exams').insertOne(e);res.status(201).json({success:true,exam:examPublic(e)});}));
 secure('/api/admin/exams',async(req,res)=>{
   const records=c('exams').find().sort({created_at:-1,_id:-1});
@@ -470,13 +494,32 @@ app.patch('/api/admin/exams/:id/qa-test-access',auth,admin,asyncRoute(async(req,
   if(!updated.matchedCount)return err(res,409,'Exam not available for test access');
   res.json({success:true,expires_at:expiresAt});
 }));
+const examAccessUpdate=(exam,access,actor,now)=>({
+  access_type:access,access_override:true,access_updated_at:now,access_updated_by:actor,
+  ...(exam.access_override!==true&&accessType(exam)==='free'&&!isGateExam(exam)&&{individual_payment:true})
+});
+app.patch('/api/admin/exams/access-selected',auth,admin,asyncRoute(async(req,res)=>{
+  const {exam_ids:ids,access_type:access}=req.body??{};
+  if(!['free','paid'].includes(access)||!Array.isArray(ids)||ids.length<1||ids.length>500||
+    ids.some(id=>typeof id!=='string'||!id.trim()||id.length>128)||new Set(ids).size!==ids.length)
+    return err(res,400,'Select 1–500 distinct exams and choose FREE or PAID');
+  const changed=await mongo.withSession(session=>session.withTransaction(async()=>{
+    const exams=await c('exams').find({id:{$in:ids},is_archived:{$ne:true}},{session}).toArray();
+    if(exams.length!==ids.length)
+      throw Object.assign(new Error('A selected exam is archived or missing. Refresh and try again.'),{status:409});
+    const now=new Date();
+    const updates=exams.filter(exam=>accessType(exam)!==access).map(exam=>({
+      updateOne:{filter:{id:exam.id},update:{$set:examAccessUpdate(exam,access,uid(req.user),now)}}
+    }));
+    if(!updates.length)return 0;
+    return (await c('exams').bulkWrite(updates,{session})).modifiedCount;
+  }));
+  res.json({success:true,changed,access_type:access});
+}));
 app.patch('/api/admin/exams/:id/access',auth,admin,asyncRoute(async(req,res)=>{const access=clean(req.body?.access_type).toLowerCase();if(!['free','paid'].includes(access))return err(res,400,'access_type must be free or paid');const exam=await c('exams').findOne({id:req.params.id});if(!exam)return err(res,404,'Exam not found');if(accessType(exam)===access)return res.json({success:true,exam:examPublic(exam)});
 const result=await c('exams').findOneAndUpdate({
   id:exam.id,access_updated_at:exam.access_updated_at??null
-},{$set:{
-  access_type:access,access_override:true,access_updated_at:new Date(),access_updated_by:uid(req.user),
-  ...(exam.access_override!==true&&accessType(exam)==='free'&&!isGateExam(exam)&&{individual_payment:true})
-}},{returnDocument:'after'});
+},{$set:examAccessUpdate(exam,access,uid(req.user),new Date())},{returnDocument:'after'});
 if(!result)return err(res,409,'Exam access changed. Refresh and try again.');
 res.json({success:true,exam:examPublic(result)});}));
 app.patch('/api/admin/exams/:id/edit',auth,admin,asyncRoute(async(req,res)=>{
@@ -587,9 +630,10 @@ app.get('/api/exams/catalog',auth,asyncRoute(async(req,res)=>{
   res.json({success:true,
     ...(bundleAvailable&&{gateDaBundle:{title:gateDaBundle.title,amount:gateDaBundle.amount,type:gateDaBundle.type,mock:gateDaBundle.mock,owned:Boolean(bundle)}}),
     exams:exams.map(exam=>{
-    const details=examPublic(exam);
-    if(bundle?.bundle_exam_ids?.includes(exam.id))details.bundle_unlocked=true;
-    if(complimentary&&!details.access_policy)details.access_type='free';
+    const details=studentExamPublic(exam,req.user);
+    const mode=studentAccessMode(exam,req.user);
+    if(bundle?.bundle_exam_ids?.includes(exam.id)&&!(mode==='paid'&&accessType(exam)==='free'))details.bundle_unlocked=true;
+    if(!mode&&complimentary&&isFreeRegisteredExam(exam,req.user))details.access_type='free';
     return details;
   })});
 }));
@@ -1465,8 +1509,8 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  const attempt=await c('sessions').findOne({
    user_id:uid(req.user),exam_id:exam.id,status:'active',expires_at:{$gt:new Date()},
  });
- if(!attempt&&req.user.role!=='admin'&&!isFreeRegisteredExam(exam,req.user)&&!hasGateDaQaAccess(exam,req.user)&&!await paid(req.user,examPaymentType(exam),examPaymentMock(exam)))
-   return err(res,403,'Payment approval required',{paymentRequired:true,exam:examPublic(exam)});
+ if(!attempt&&req.user.role!=='admin'&&!isFreeRegisteredExam(exam,req.user)&&!hasGateDaQaAccess(exam,req.user)&&!await hasExamPayment(exam,req.user))
+   return err(res,403,'Payment approval required',{paymentRequired:true,exam:studentExamPublic(exam,req.user)});
  const paper=await readExamPaper(exam,attempt);
  exam=paper.exam;
  const questions=paper.questions;
@@ -1474,7 +1518,7 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
  const interview=exam.interview_practice;
  res.json({
   success: true,
-  ...examPublic(exam),
+  ...studentExamPublic(exam,req.user),
   actualType: exam.type,
   questionRevision: exam.question_revision ?? 0,
   syllabus: examSyllabus(exam,questions),
@@ -1509,7 +1553,7 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
   const examId=clean(req.body.examId);
   const exam=await c('exams').findOne({id:examId});
   if(!exam || (exam.is_archived===true && req.user.role!=='admin')) return err(res,404,'Exam not found');
-  const canStart=req.user.role==='admin'||isFreeRegisteredExam(exam,req.user)||await paid(req.user,examPaymentType(exam),examPaymentMock(exam));
+  const canStart=req.user.role==='admin'||isFreeRegisteredExam(exam,req.user)||await hasExamPayment(exam,req.user);
 
   const revision=req.body.questionRevision ?? 0;
 
@@ -1819,7 +1863,21 @@ app.get('/api/results/:id/review',auth,asyncRoute(async(req,res)=>{
 const fee=()=>{const n=Number(process.env.EXAM_FEE_INR||10);return Number.isFinite(n)&&n>=0?n:10;};
 const rrbPaymentTypes=new Set(['rrb ntpc cbt-1','rrb ntpc cbt-2']);
 const legacyCbt2PaymentType='general awareness 50, maths 35, reasoning 35';
-async function paymentTerms(key){
+function studentPaymentFee(exam){
+  if(isGateExam(exam))return gateExamFee(exam,gateFeeInr)||gateFeeInr;
+  if(isSoftwareInterviewType(exam.type))return softwareInterviewFeeInr;
+  return rrbPaymentTypes.has(exam.type)&&Number.isFinite(exam.fee_inr)&&exam.fee_inr>0?exam.fee_inr:fee();
+}
+async function paymentTerms(key,user){
+  if(key.mock.startsWith(studentPaymentPrefix)){
+    const exam=await c('exams').findOne({
+      id:key.mock.slice(studentPaymentPrefix.length),is_archived:{$ne:true}
+    });
+    if(!exam||examPaymentType(exam)!==key.exam_type||studentAccessMode(exam,user)!=='paid'||
+      accessType(exam)!=='free')
+      throw Object.assign(new Error('Student-specific checkout unavailable'),{status:403});
+    return {amount:studentPaymentFee(exam),title:exam.title};
+  }
   if(bundlePayment(key)){
     const exams=await c('exams').find({id:{$in:gateDaBundle.ids}}).toArray();
     const byId=new Map(exams.filter(bundleMember).map(e=>[e.id,e]));
@@ -1875,14 +1933,16 @@ async function paymentTerms(key){
   return {amount:exam.fee_inr,title:exam.title};
 }
 app.get('/api/payment/config',asyncRoute(async(req,res)=>{
-  const {amount,title,bundleExams}=await paymentTerms(paidKey(req.query.type,req.query.mock));
+  const key=paidKey(req.query.type,req.query.mock);
+  const user=key.mock.startsWith(studentPaymentPrefix)?await getUser(bearer(req)):null;
+  const {amount,title,bundleExams}=await paymentTerms(key,user);
   res.json({amount,title,...(bundleExams&&{bundleExams}),paymentPhone:process.env.PAYMENT_PHONE||'',upiId:process.env.PAYMENT_UPI_ID||''});
 }));
 const paymentScreenshot = multer({
   storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (req,file,cb) => cb(null,['image/png','image/jpeg','image/webp'].includes(file.mimetype)),
 });
-app.post('/api/payment/notify',auth,paymentScreenshot.single('screenshot'),asyncRoute(async(req,res)=>{const reference=clean(req.body.reference).toUpperCase();if(!/^[A-Z0-9-]{8,40}$/.test(reference)||!req.file||!['image/png','image/jpeg','image/webp'].includes(req.file.mimetype))return err(res,400,'Valid UTR and image screenshot required');const key=paidKey(req.body.exam_type,req.body.mock);if(!key.exam_type)return err(res,400,'Exam type required');const {amount,title,bundleExams}=await paymentTerms(key);const p={id:id(),...(bundleExams&&{bundle_purchase_key:uid(req.user),bundle_exam_ids:bundleExams.map(e=>e.id)}),user_id:uid(req.user),name:req.user.name,email:req.user.email,exam_type:key.exam_type,mock:key.mock,exam_title:title,amount,reference_id:reference,status:'created',screenshot:{data:req.file.buffer,contentType:req.file.mimetype},created_at:new Date()};try{await c('payments').insertOne(p);}catch(e){if(e.code===11000)return err(res,409,e.keyPattern?.bundle_purchase_key?'A bundle payment is already pending or approved.':'This UTR has already been submitted');throw e;}res.status(201).json({success:true,message:'Submitted for manual verification. Exam remains locked until approval.'});}));
+app.post('/api/payment/notify',auth,paymentScreenshot.single('screenshot'),asyncRoute(async(req,res)=>{const reference=clean(req.body.reference).toUpperCase();if(!/^[A-Z0-9-]{8,40}$/.test(reference)||!req.file||!['image/png','image/jpeg','image/webp'].includes(req.file.mimetype))return err(res,400,'Valid UTR and image screenshot required');const key=paidKey(req.body.exam_type,req.body.mock);if(!key.exam_type)return err(res,400,'Exam type required');const {amount,title,bundleExams}=await paymentTerms(key,req.user);const p={id:id(),...(bundleExams&&{bundle_purchase_key:uid(req.user),bundle_exam_ids:bundleExams.map(e=>e.id)}),user_id:uid(req.user),name:req.user.name,email:req.user.email,exam_type:key.exam_type,mock:key.mock,exam_title:title,amount,reference_id:reference,status:'created',screenshot:{data:req.file.buffer,contentType:req.file.mimetype},created_at:new Date()};try{await c('payments').insertOne(p);}catch(e){if(e.code===11000)return err(res,409,e.keyPattern?.bundle_purchase_key?'A bundle payment is already pending or approved.':'This UTR has already been submitted');throw e;}res.status(201).json({success:true,message:'Submitted for manual verification. Exam remains locked until approval.'});}));
 app.get('/api/payment/status',auth,asyncRoute(async(req,res)=>{const p=await c('payments').findOne({user_id:uid(req.user),...paidKey(req.query.type,req.query.mock)},{sort:{created_at:-1},projection:{screenshot:0}});const isPaid=await paid(req.user,req.query.type,req.query.mock);res.json({isPaid,payment:p?{...p,id:p.id}:null});}));
 app.get('/api/payments/history',auth,asyncRoute(async(req,res)=>res.json({payments:await c('payments').find({user_id:uid(req.user)},{projection:{screenshot:0}}).sort({created_at:-1}).limit(100).toArray()})));
 secure('/api/admin/payment-requests',async(req,res)=>{const rows=await c('payments').find({},{projection:{screenshot:0}}).sort({created_at:-1}).limit(200).toArray();res.json({payments:rows.map(p=>({...p,screenshot_url:`/api/admin/payment-requests/${encodeURIComponent(p.id)}/screenshot`}))});});
@@ -2019,6 +2079,25 @@ app.patch('/api/admin/students/bulk-status',auth,admin,asyncRoute(async(req,res)
     modified:result.modifiedCount,
     is_active:active
   });
+}));
+app.patch('/api/admin/student-exam-access',auth,admin,asyncRoute(async(req,res)=>{
+  const {student_ids:students,exam_ids:exams,access_type:access}=req.body??{};
+  if(!['free','paid','default'].includes(access)||!Array.isArray(students)||students.length<1||
+    students.length>100||students.some(id=>typeof id!=='string'||!ObjectId.isValid(id))||
+    !Array.isArray(exams)||exams.length<1||exams.length>100||
+    exams.some(id=>typeof id!=='string'||!(/^[a-zA-Z0-9_-]{1,128}$/).test(id))||
+    new Set(exams).size!==exams.length)
+    return err(res,400,'Choose up to 100 students and 100 exams');
+  const ids=[...new Set(students.map(id=>new ObjectId(id).toHexString()))].map(id=>new ObjectId(id));
+  const updates=Object.fromEntries(exams.map(id=>['exam_access_modes.'+id,access==='default'?'':access]));
+  const filter={role:'student',_id:{$in:ids}};
+  const updated=await mongo.withSession(session=>session.withTransaction(async()=>{
+    if(await c('exams').countDocuments({id:{$in:exams},is_archived:{$ne:true}},{session})!==exams.length||
+      await c('users').countDocuments(filter,{session})!==ids.length)
+      throw Object.assign(new Error('A selected student or exam is unavailable. Refresh and retry.'),{status:409});
+    return await c('users').updateMany(filter,access==='default'?{$unset:updates}:{$set:updates},{session});
+  }));
+  res.json({success:true,students:updated.matchedCount,exams:exams.length});
 }));
 app.patch('/api/admin/students/:id',auth,admin,asyncRoute(async(req,res)=>{if(!ObjectId.isValid(req.params.id))return err(res,400,'Invalid ID');const updates={};for(const field of ['name','email','phone'])if(req.body[field]!==undefined)updates[field]=clean(req.body[field]);if(updates.email)updates.email=updates.email.toLowerCase();if(updates.email&&!validEmail(updates.email)||updates.phone&&!validPhone(updates.phone))return err(res,400,'Invalid email or phone');if(typeof req.body.is_active==='boolean')updates.is_active=req.body.is_active;if(req.body.password){if(String(req.body.password).length<8)return err(res,400,'Password must be at least 8 characters');updates.passwordHash=await bcrypt.hash(req.body.password,12);}if(!Object.keys(updates).length)return err(res,400,'No changes');const result=await c('users').updateOne({_id:new ObjectId(req.params.id),role:'student'},{$set:updates,...(updates.passwordHash?{$inc:{tokenVersion:1}}:{})});if(!result.matchedCount)return err(res,404,'Student not found');res.json({success:true});}));
 app.delete('/api/admin/students/:id',auth,admin,asyncRoute(async(req,res)=>{if(!ObjectId.isValid(req.params.id))return err(res,400,'Invalid ID');const result=await c('users').deleteOne({_id:new ObjectId(req.params.id),role:'student'});res.json({success:true,deleted:result.deletedCount});}));

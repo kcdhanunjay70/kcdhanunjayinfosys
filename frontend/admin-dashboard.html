@@ -231,6 +231,9 @@ button, .link-btn {
 .exam-inventory-filters { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:10px 0; }
 .exam-inventory-filters label { display:grid;gap:4px;min-width:0; }
 .exam-inventory-filters input,.exam-inventory-filters select { margin:0;min-width:0;width:100%; }
+.inventory-access-actions { display:flex;flex-wrap:wrap;gap:6px;margin-top:7px; }
+.exam-inventory-table input[type="checkbox"] { width:auto;margin:0; }
+.exam-inventory-table a { color:#bae6fd; }
 .exam-inventory-table { overflow-x:auto; }
 .exam-inventory-table table { width:100%;min-width:680px;border-collapse:collapse; }
 .exam-inventory-table :is(th,td) { text-align:left;padding:8px;border-bottom:1px solid #354358;overflow-wrap:anywhere; }
@@ -263,7 +266,13 @@ button, .link-btn {
 <div class="exam-inventory-filters">
 <label>Search exams <input id="inventorySearch" type="search" placeholder="Title, type, subject or exam ID"></label>
 <label>Exam type <select id="inventoryType"><option value="">All types</option></select></label>
-<label>Access <select id="inventoryAccess"><option value="">All access</option><option value="free">FREE</option><option value="paid">PAID</option></select></label>
+<div><label>Access <select id="inventoryAccess"><option value="">All access</option><option value="free">FREE</option><option value="paid">PAID</option></select></label>
+<div class="inventory-access-actions" role="group" aria-label="Change access for selected exams">
+<button id="inventorySetFree" class="secondary" type="button" disabled>Set FREE</button>
+<button id="inventorySetPaid" class="secondary" type="button" disabled>Set PAID</button>
+</div>
+<small id="inventoryAccessSelection" class="muted" role="status">0 selected</small>
+</div>
 <label>Status <select id="inventoryStatus"><option value="">All statuses</option><option value="active">Active</option><option value="locked">Locked</option><option value="archived">Archived</option></select></label>
 </div>
 <div class="exam-inventory-pagination" role="group" aria-label="Bulk exam lock controls">
@@ -275,7 +284,7 @@ button, .link-btn {
 <p class="muted" id="inventorySummary" role="status">Loading exams…</p>
 <div class="exam-inventory-table" tabindex="0" role="region" aria-label="Exam inventory table">
 <table aria-labelledby="examInventoryTitle">
-<thead><tr><th scope="col">Exam</th><th scope="col">Type</th><th scope="col">Subject</th><th scope="col">Questions</th><th scope="col">Marks</th><th scope="col">Minutes</th><th scope="col">Access</th><th scope="col">Status</th></tr></thead>
+<thead><tr><th scope="col"><input id="inventorySelectPage" type="checkbox" aria-label="Select exams on this page"></th><th scope="col">Exam</th><th scope="col">Type</th><th scope="col">Subject</th><th scope="col">Questions</th><th scope="col">Marks</th><th scope="col">Minutes</th><th scope="col">Access</th><th scope="col">Status</th></tr></thead>
 <tbody id="inventoryRows"></tbody>
 </table>
 </div>
@@ -437,6 +446,17 @@ button, .link-btn {
     <button type="button" class="danger" onclick="bulkUpdateStudents('delete')">Bulk Delete</button>
   </div>
   <p class="muted" id="selectedStudentCount">0 students selected</p>
+  <details id="studentExamAccess">
+    <summary>Exam access for selected students</summary>
+    <label>Exams <select id="studentAccessExams" multiple size="6" aria-describedby="studentAccessHelp"></select></label>
+    <p id="studentAccessHelp" class="muted">Select up to 100 exams. PAID requires approval; existing approvals still count.</p>
+    <div class="inventory-access-actions">
+      <button id="studentSetFree" type="button" disabled>Set FREE</button>
+      <button id="studentSetPaid" type="button" disabled>Set PAID</button>
+      <button id="studentSetDefault" type="button" disabled>Use exam setting</button>
+    </div>
+    <p id="studentAccessResult" role="status" class="muted"></p>
+  </details>
 </div>
 <div class="list" id="students"></div>
 </section>
@@ -462,6 +482,6 @@ button, .link-btn {
 <div class="list" id="examCompletions"></div>
 </section>
 </main>
-<script src="admin-dashboard.js?v=46"></script>
+<script src="admin-dashboard.js?v=48"></script>
 <a href="/admin-payments.html" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Payment Approvals</a><a href="/admin-results.html" style="position:fixed;bottom:70px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Exam Results</a></body>
 </html>

@@ -211,7 +211,18 @@ const examInventory = {
     offset: 0,
     pageSize: 20,
     bulkBusy: false,
+    selectedIds: new Set(),
 };
+
+function inventoryExamLink(exam) {
+    const params = new URLSearchParams({
+        access: exam.access_type === "free" ? "free" : "paid",
+        exam_id: exam.id,
+        type: exam.type || "",
+    });
+    if (exam.mock) params.set("mock", exam.mock);
+    return "/exam.html?" + params;
+}
 
 function inventoryStatus(exam) {
     return exam.is_archived ? "archived" : exam.is_locked ? "locked" : "active";
@@ -219,6 +230,10 @@ function inventoryStatus(exam) {
 
 function refreshExamInventory(exams) {
     examInventory.exams = exams;
+    const available = new Set(exams.filter(exam => !exam.is_archived).map(exam => exam.id));
+    for (const id of examInventory.selectedIds) {
+        if (!available.has(id)) examInventory.selectedIds.delete(id);
+    }
     const select = document.getElementById("inventoryType");
     const selected = select.value;
     const counts = new Map();
@@ -259,11 +274,48 @@ function renderExamInventory() {
     const offset = examInventory.offset = Math.min(examInventory.offset, last);
     const body = field("inventoryRows");
     body.replaceChildren();
-    for (const exam of matching.slice(offset * pageSize, (offset + 1) * pageSize)) {
+    const page = matching.slice(offset * pageSize, (offset + 1) * pageSize);
+    const selectable = page.filter(exam => !exam.is_archived);
+    const pageBox = field("inventorySelectPage");
+    const selectedOnPage = selectable.filter(exam => examInventory.selectedIds.has(exam.id)).length;
+    pageBox.checked = selectable.length > 0 && selectedOnPage === selectable.length;
+    pageBox.indeterminate = selectedOnPage > 0 && !pageBox.checked;
+    pageBox.disabled = !selectable.length || examInventory.bulkBusy;
+    pageBox.onchange = () => {
+        for (const exam of selectable) {
+            if (pageBox.checked) examInventory.selectedIds.add(exam.id);
+            else examInventory.selectedIds.delete(exam.id);
+        }
+        renderExamInventory();
+        pageBox.focus();
+    };
+    const selected = examInventory.exams.filter(exam => examInventory.selectedIds.has(exam.id));
+    field("inventoryAccessSelection").textContent = selected.length + " selected";
+    field("inventorySetFree").disabled = examInventory.bulkBusy || !selected.some(exam => exam.access_type !== "free");
+    field("inventorySetPaid").disabled = examInventory.bulkBusy || !selected.some(exam => exam.access_type !== "paid");
+    for (const exam of page) {
         const row = body.insertRow();
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.id = "inventory-select-" + exam.id;
+        box.setAttribute("aria-label", "Select " + (exam.title || exam.id));
+        box.checked = examInventory.selectedIds.has(exam.id);
+        box.disabled = exam.is_archived || examInventory.bulkBusy;
+        box.addEventListener("change", () => {
+            if (box.checked) examInventory.selectedIds.add(exam.id);
+            else examInventory.selectedIds.delete(exam.id);
+            renderExamInventory();
+            field(box.id)?.focus();
+        });
+        row.insertCell().append(box);
         const name = document.createElement("th");
         name.scope = "row";
-        name.textContent = exam.title || "Untitled exam";
+        const link = document.createElement("a");
+        link.textContent = exam.title || "Untitled exam";
+        link.href = inventoryExamLink(exam);
+        link.target = "_blank";
+        link.rel = "noopener";
+        name.append(link);
         const id = document.createElement("div");
         id.className = "muted";
         id.textContent = exam.id;
@@ -277,7 +329,7 @@ function renderExamInventory() {
     }
     if (!matching.length) {
         const cell = body.insertRow().insertCell();
-        cell.colSpan = 8;
+        cell.colSpan = 9;
         cell.textContent = "No exams match these filters.";
     }
     field("inventorySummary").textContent = matching.length + " of " + examInventory.exams.length + " exams";
@@ -289,6 +341,7 @@ function renderExamInventory() {
 for (const id of ["inventorySearch", "inventoryType", "inventoryAccess", "inventoryStatus"]) {
     document.getElementById(id).addEventListener(id === "inventorySearch" ? "input" : "change", () => {
         examInventory.offset = 0;
+        examInventory.selectedIds.clear();
         renderExamInventory();
     });
 }
@@ -333,6 +386,36 @@ for (const [id, locked] of [["inventoryLockType", true], ["inventoryReleaseType"
     });
 }
 
+for (const [id, access] of [["inventorySetFree", "free"], ["inventorySetPaid", "paid"]]) {
+    document.getElementById(id).addEventListener("click", async () => {
+        if (examInventory.bulkBusy) return;
+        const ids = [...examInventory.selectedIds];
+        const changed = examInventory.exams.filter(exam =>
+            examInventory.selectedIds.has(exam.id) && exam.access_type !== access
+        ).length;
+        if (!changed || !confirm(`Set ${ids.length} selected exam(s) to ${access.toUpperCase()}? ${changed} will change.`)) return;
+        const result = document.getElementById("inventoryBulkResult");
+        examInventory.bulkBusy = true;
+        renderExamInventory();
+        result.textContent = "Updating exam access…";
+        try {
+            const data = await api("/api/admin/exams/access-selected", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ exam_ids: ids, access_type: access })
+            });
+            examInventory.selectedIds.clear();
+            result.textContent = `${data.changed} exam(s) set to ${access.toUpperCase()}.`;
+            await loadExams();
+        } catch (error) {
+            result.textContent = error.message;
+        } finally {
+            examInventory.bulkBusy = false;
+            renderExamInventory();
+        }
+    });
+}
+
 async function loadExams() {
     let data;
     try {
@@ -342,6 +425,12 @@ async function loadExams() {
         throw error;
     }
     refreshExamInventory(data.exams);
+    const studentAccessExams = document.getElementById("studentAccessExams");
+    const savedSelections = new Set([...studentAccessExams.selectedOptions].map(option => option.value));
+    studentAccessExams.replaceChildren(...data.exams.filter(exam => !exam.is_archived).map(exam =>
+        new Option(exam.title + " · " + exam.access_type.toUpperCase(), exam.id, false, savedSelections.has(exam.id))
+    ));
+    updateStudentExamAccessButtons();
     document.getElementById("examCount").innerText = data.exams.length;
 
     const options = data.exams
@@ -367,7 +456,7 @@ async function loadExams() {
                 <select aria-label="Access type for ${escapeAttribute(e.title)}" id="access-${safeId(e.id)}" style="max-width:220px"><option value="paid" ${e.access_type !== 'free' ? 'selected' : ''}>PAID</option><option value="free" ${e.access_type === 'free' ? 'selected' : ''}>FREE</option></select>
                 <button class="mini-danger" onclick="deleteExam(decodeURIComponent('${safeId(e.id)}'), document.getElementById('exam-title-${safeId(e.id)}').value)">Delete Exam</button>
                 <button class="mini-btn" onclick="saveExamAccess(decodeURIComponent('${safeId(e.id)}'))">Save Access</button>
-                <a class="mini-btn" href="/exam.html?access=${e.access_type === 'free' ? 'free' : 'paid'}&exam_id=${encodeURIComponent(e.id)}&type=${encodeURIComponent(e.type || '')}" target="_blank">Open Exam</a>
+                <a class="mini-btn" href="${escapeAttribute(inventoryExamLink(e))}" target="_blank" rel="noopener">Open Exam</a>
                 ${e.qa_test_access && !e.is_archived ? qaTestAccessButton(e) : ''}
             </div>
         </div>
@@ -510,7 +599,45 @@ function selectedStudentIds() {
     ).map((checkbox) => checkbox.value);
 }
 
+let studentExamAccessBusy = false;
+function updateStudentExamAccessButtons() {
+    const students = selectedStudentIds().length;
+    const exams = document.getElementById("studentAccessExams").selectedOptions.length;
+    const disabled = studentExamAccessBusy || !students || !exams || students > 100 || exams > 100;
+    for (const id of ["studentSetFree", "studentSetPaid", "studentSetDefault"]) {
+        document.getElementById(id).disabled = disabled;
+    }
+}
+
+document.getElementById("studentAccessExams").addEventListener("change", updateStudentExamAccessButtons);
+for (const [id, access] of [["studentSetFree", "free"], ["studentSetPaid", "paid"], ["studentSetDefault", "default"]]) {
+    document.getElementById(id).addEventListener("click", async () => {
+        const studentIds = selectedStudentIds();
+        const examIds = [...document.getElementById("studentAccessExams").selectedOptions].map(option => option.value);
+        const mode = access === "default" ? "the exam setting" : access.toUpperCase();
+        if (studentExamAccessBusy || !studentIds.length || !examIds.length ||
+            !confirm(`Use ${mode} for ${studentIds.length} student(s) across ${examIds.length} exam(s)?`)) return;
+        const result = document.getElementById("studentAccessResult");
+        studentExamAccessBusy = true;
+        updateStudentExamAccessButtons();
+        try {
+            const data = await api("/api/admin/student-exam-access", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ student_ids: studentIds, exam_ids: examIds, access_type: access })
+            });
+            result.textContent = `Updated ${data.students} student(s) across ${data.exams} exam(s).`;
+        } catch (error) {
+            result.textContent = error.message;
+        } finally {
+            studentExamAccessBusy = false;
+            updateStudentExamAccessButtons();
+        }
+    });
+}
+
 function updateSelectedStudentCount() {
+    updateStudentExamAccessButtons();
     const count = selectedStudentIds().length;
     const shown = document.querySelectorAll(".bulk-student-checkbox").length;
     const selectAll = document.getElementById("selectAllStudents");
