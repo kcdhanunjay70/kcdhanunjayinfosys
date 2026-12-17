@@ -371,6 +371,31 @@ const approvedBundle=user=>c('payments').findOne(
 );
 const isGateExam=exam=>[exam?.type,exam?.subject,exam?.title].some(value=>/\bgate\b/i.test(String(value||'')));
 const examPaymentMock=exam=>isGateExam(exam)?gatePaymentPrefix+exam.id:exam.mock;
+const saMathExpansionIds = new Set([
+  '75d7d659-ae89-40d8-b5eb-3d3caba82067',
+  '9abcabe8-b847-4a28-bf72-36eaa6460cf1',
+  '6c722ab8-46b1-434a-ad11-3b0d8b3f80bf',
+  '1dbff8a1-bdb1-4d1a-a77e-e326b46fa1d5',
+  '81cf20d0-4ca9-4573-bc9e-bc763e880050',
+  '706558c7-271e-496e-afd6-38cd4c8130a4',
+  'a75c5495-2851-4218-84e3-ab383f0eac9c',
+  'bc5d431a-ad3f-4458-af9c-196e5baa70f6',
+  '11526871-0d5e-4edb-92ca-1db9a418ce23',
+  '839fdeca-90d1-409a-a7f6-8771291a2bd4',
+]);
+const saMathSectionOrder = [
+  ['General Knowledge and Current Affairs',20],
+  ['Perspective in Education',10],
+  ['Classroom Implications of Educational Psychology',10],
+  ['Mathematics Content',80],
+  ['Mathematics Methodology',40]
+].flatMap(([section,count])=>Array(count).fill(section));
+const examRankGroup = result => ({
+  exam_id:result.exam_id,
+  ...(saMathExpansionIds.has(result.exam_id)&&{total:result.total})
+});
+const examRankKey = result => JSON.stringify(examRankGroup(result));
+
 const isSaMathematicsMock2027=exam=>exam?.type==='ap dsc sa mathematics mock 2027' &&
   exam.title==='SA Mathematics Mock Exam 2027';
 function mockAccessType(exam){
@@ -793,7 +818,21 @@ function normalizeQuestion(b, examId, halfMark = false, weightedBankMarks = fals
     created_at: new Date()
   };
 }
-async function insertQuestions(examId,items,{replaceExisting=false,translationsOnly=false}={}){const e=await c('exams').findOne({id:examId});if(!e)throw Object.assign(new Error('Exam not found'),{status:404});if(!Array.isArray(items)||!items.length||items.length>1000)throw Object.assign(new Error('Provide 1-1000 questions'),{status:400});const examLanguages=e.required_languages||['en'];
+async function insertQuestions(examId,items,{replaceExisting=false,translationsOnly=false,saMathRevision}={}){const e=await c('exams').findOne({id:examId});if(!e)throw Object.assign(new Error('Exam not found'),{status:404});if(!Array.isArray(items)||!items.length||items.length>1000)throw Object.assign(new Error('Provide 1-1000 questions'),{status:400});const expandSaMath=saMathRevision!==undefined;
+if(expandSaMath){
+  if(!saMathExpansionIds.has(e.id)||e.is_archived||e.question_count!==40||e.total_marks!==40||
+    (e.question_revision??0)!==saMathRevision){
+    throw Object.assign(new Error('Original 40-question SA Maths exam or revision does not match'),{status:409});
+  }
+  if(items.length!==160||items.some((q,i)=>q?.marks!==0.5||q.sectionHeading!==saMathSectionOrder[i]||
+    (q.question_type!==undefined&&q.question_type!=='MCQ'))||
+    new Set(items.map(q=>clean(q.question))).size!==160){
+    throw Object.assign(new Error('Expected 160 distinct half-mark MCQs in SA Maths section order'),{status:400});
+  }
+}
+const examLanguages=expandSaMath
+  ? [...new Set([...(e.required_languages||['en']),'en','te'])]
+  : (e.required_languages||['en']);
 const requiredBatchLanguages=['te','hi'].filter(lang=>
   examLanguages.includes(lang) ||
   items.some(q=>
@@ -856,7 +895,7 @@ const officialOverrides = e.type === 'gate cs 2021' ? gateCS2021Overrides
   : examTitle === jeeBPlanningApr9Title && e.type === 'jee main' ? jeeBPlanningApr9Overrides
   : examTitle === jeeCombinedApr9Title && e.type === 'jee main' ? jeeCombinedApr9Overrides : undefined;
 const halfMark=june18Shift2 || clean(e.title) === 'AP DSC PGT Zoology 2018 - 30 December Shift 1' ||
-  isSaMathematicsMock2027(e) ||
+  isSaMathematicsMock2027(e) || expandSaMath || (saMathExpansionIds.has(e.id)&&e.sa_math_full_length===true) ||
   isDscSocialGrandMock(e) || e.title === 'AP DSC SGT 2025 - 19 June Shift 1' ||
   e.title === 'AP DSC SGT 2025 - 19 June Shift 2 (Telugu Medium)' ||
   e.title === 'AP DSC SGT 2025 - 13 June Shift 2 (Telugu Medium)' ||
@@ -1054,11 +1093,19 @@ try{
       }
     }
     if (replaceExisting) {
-      const updated = await c('exams').updateOne({id:examId}, {
-        $set:{question_count:qs.length},
+      const match=expandSaMath
+        ? {id:examId,question_count:40,total_marks:40,is_archived:{$ne:true},
+           question_revision:saMathRevision===0?{$in:[0,null]}:saMathRevision}
+        : {id:examId};
+      const updated = await c('exams').updateOne(match, {
+        $set:{question_count:qs.length,...(expandSaMath&&{
+          duration:150,total_marks:80,required_languages:examLanguages,sa_math_full_length:true
+        })},
         $inc:{question_revision:1}
       }, {session});
-      if (!updated.matchedCount) throw Object.assign(new Error('Exam not found'), {status:404});
+      if(!updated.matchedCount)throw Object.assign(
+        new Error(expandSaMath?'Original paper changed. Refresh before retrying.':'Exam not found'),
+        {status:expandSaMath?409:404});
       const active = await c('sessions').findOne({
         exam_id:examId, status:'active', expires_at:{$gte:new Date(Date.now()-60000)}
       }, {session, projection:{_id:1}});
@@ -1124,6 +1171,18 @@ app.post('/api/admin/add-questions',auth,admin,asyncRoute(async(req,res)=>{const
 app.post('/api/admin/bulk-questions',auth,admin,asyncRoute(async(req,res)=>{let items;try{items=JSON.parse(req.body.bulk_text||'');}catch{return err(res,400,'Bulk questions must be a JSON array');}const count=await insertQuestions(clean(req.body.exam_id),items);res.json({success:true,message:`${count} questions added`,count});}));
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:2*1024*1024},fileFilter:(req,file,cb)=>cb(null,file.mimetype==='application/json'||file.originalname.toLowerCase().endsWith('.json'))});
 app.post('/api/admin/upload-questions',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{if(!req.file)return err(res,400,'JSON file required');let items;try{items=JSON.parse(req.file.buffer.toString('utf8'));}catch{return err(res,400,'Invalid JSON file');}const replaceExisting=req.body.mode==='replace';const examId=clean(req.body.exam_id);if(replaceExisting&&examId===LEGACY_FREE_EXAM_ID)return err(res,409,'Legacy free exam is protected');const count=await insertQuestions(examId,Array.isArray(items) ? items : items?.questions,{replaceExisting});res.json({success:true,message:count+(replaceExisting?' questions replaced':' questions uploaded'),count});}));
+app.post('/api/admin/exams/:id/sa-math-full-length',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{
+  if(!req.file||!/^\d+$/.test(req.body?.revision||''))return err(res,400,'JSON file and current revision required');
+  const revision=Number(req.body.revision);
+  if(!Number.isSafeInteger(revision))return err(res,400,'Invalid revision');
+  let payload;
+  try{payload=JSON.parse(req.file.buffer.toString('utf8'));}catch{return err(res,400,'Invalid JSON file');}
+  if(payload?.exam?.existingExamId!==req.params.id||payload?.qa?.status!=='verified'){
+    return err(res,400,'A verified full-length JSON for this exam is required');
+  }
+  const count=await insertQuestions(req.params.id,payload.questions,{replaceExisting:true,saMathRevision:revision});
+  res.json({success:true,count,duration:150,total_marks:80});
+}));
 app.post('/api/admin/question-translations',auth,admin,upload.single('file'),asyncRoute(async(req,res)=>{
   if(!req.file)return err(res,400,'JSON file required');
   let items;
@@ -1491,8 +1550,8 @@ app.post('/api/results/submit', optionalAuth, asyncRoute(async (req, res) => {
   if (!s) return err(res, 409, 'Active exam session required');
   const previous = await c('results').findOne({ attempt_id: s.id, user_id: uid(req.user) }, {projection:{review:0}});
   if (previous) {
-    const participants = await c('results').countDocuments({ exam_id: exam.id });
-    const rank = 1 + await c('results').countDocuments({ exam_id: exam.id, score: { $gt: previous.score } });
+    const participants = await c('results').countDocuments(examRankGroup(previous));
+    const rank = 1 + await c('results').countDocuments({ ...examRankGroup(previous), score: { $gt: previous.score } });
     return res.json({success:true,alreadySubmitted:true,reviewId:previous.reviewAvailable?previous.id:null,score:previous.score,total:previous.total,percentage:previous.percentage,sectionScores:previous.sectionScores,rank,participants,risk:previous.risk,whatsappAdminUrl:resultWhatsAppUrl(previous,rank,participants),message:'Result already saved'});
   }
 
@@ -1576,8 +1635,8 @@ const maximumMarks = qs.reduce(
     if (e.code !== 11000) throw e;
     const existing = await c('results').findOne({attempt_id:s.id,user_id:uid(req.user)},{projection:{review:0}});
     if (!existing) throw e;
-    const participants = await c('results').countDocuments({exam_id:exam.id});
-    const rank = 1 + await c('results').countDocuments({exam_id:exam.id,score:{$gt:existing.score}});
+    const participants = await c('results').countDocuments(examRankGroup(existing));
+    const rank = 1 + await c('results').countDocuments({...examRankGroup(existing),score:{$gt:existing.score}});
     await c('sessions').updateOne({id:s.id,user_id:uid(req.user),status:'active'},{$set:{status:'finished',finished_at:new Date()}});
     return res.json({success:true,alreadySubmitted:true,reviewId:existing.reviewAvailable?existing.id:null,score:existing.score,total:existing.total,percentage:existing.percentage,sectionScores:existing.sectionScores,rank,participants,risk:existing.risk,whatsappAdminUrl:resultWhatsAppUrl(existing,rank,participants),message:'Result already saved'});
   }
@@ -1589,7 +1648,7 @@ const maximumMarks = qs.reduce(
     {$set:{status:'finished',finished_at:new Date()}}
   );
 
-  const group = { exam_id: exam.id };
+  const group = examRankGroup(result);
   const participants = await c('results').countDocuments(group);
 
   const rank = 1 + await c('results').countDocuments({
@@ -1642,18 +1701,18 @@ const maximumMarks = qs.reduce(
   });
 }));
 
-app.get('/api/results/admin/history',auth,admin,asyncRoute(async(req,res)=>{const rows=await c('results').find({},{projection:{review:0}}).sort({created_at:-1}).limit(100).toArray();const examIds=[...new Set(rows.map(r=>r.exam_id).filter(Boolean))];const scores=examIds.length?await c('results').find({exam_id:{$in:examIds}},{projection:{exam_id:1,score:1}}).toArray():[];const byExam=new Map();for(const r of scores){if(!byExam.has(r.exam_id))byExam.set(r.exam_id,[]);byExam.get(r.exam_id).push(Number(r.score)||0);}res.json({results:rows.map(r=>({id:r.id,reviewAvailable:r.reviewAvailable===true,studentId:r.studentId,exam:r.exam,score:r.score,percentage:r.percentage,rank:1+(byExam.get(r.exam_id)||[]).filter(score=>score>Number(r.score||0)).length,completedAt:r.created_at}))});}));
+app.get('/api/results/admin/history',auth,admin,asyncRoute(async(req,res)=>{const rows=await c('results').find({},{projection:{review:0}}).sort({created_at:-1}).limit(100).toArray();const examIds=[...new Set(rows.map(r=>r.exam_id).filter(Boolean))];const scores=examIds.length?await c('results').find({exam_id:{$in:examIds}},{projection:{exam_id:1,score:1,total:1}}).toArray():[];const byExam=new Map();for(const r of scores){if(!byExam.has(examRankKey(r)))byExam.set(examRankKey(r),[]);byExam.get(examRankKey(r)).push(Number(r.score)||0);}res.json({results:rows.map(r=>({id:r.id,reviewAvailable:r.reviewAvailable===true,studentId:r.studentId,exam:r.exam,score:r.score,percentage:r.percentage,rank:1+(byExam.get(examRankKey(r))||[]).filter(score=>score>Number(r.score||0)).length,completedAt:r.created_at}))});}));
 // Student-owned result history. Never trust a student ID supplied by the browser.
 app.get('/api/results/my-history',auth,asyncRoute(async(req,res)=>{
   if(req.user.role!=='student')return err(res,403,'Student access required');
   const rows=await c('results').find({user_id:uid(req.user)},{projection:{review:0}}).sort({created_at:-1}).limit(100).toArray();
   const examIds=[...new Set(rows.map(r=>r.exam_id).filter(Boolean))];
-  const all=examIds.length?await c('results').find({exam_id:{$in:examIds}},{projection:{exam_id:1,score:1}}).toArray():[];
+  const all=examIds.length?await c('results').find({exam_id:{$in:examIds}},{projection:{exam_id:1,score:1,total:1}}).toArray():[];
   const scores=new Map();
-  for(const r of all){if(!scores.has(r.exam_id))scores.set(r.exam_id,[]);scores.get(r.exam_id).push(Number(r.score)||0);}
+  for(const r of all){if(!scores.has(examRankKey(r)))scores.set(examRankKey(r),[]);scores.get(examRankKey(r)).push(Number(r.score)||0);}
   res.json({success:true,results:rows.map(r=>({
     id:r.id,exam:r.exam,score:r.score,total:r.total,percentage:r.percentage,
-    rank:1+(scores.get(r.exam_id)||[]).filter(score=>score>Number(r.score||0)).length,
+    rank:1+(scores.get(examRankKey(r))||[]).filter(score=>score>Number(r.score||0)).length,
     completedAt:r.created_at,reviewAvailable:r.reviewAvailable===true
   }))});
 }));
