@@ -230,7 +230,7 @@ function inventoryStatus(exam) {
 
 function refreshExamInventory(exams) {
     examInventory.exams = exams;
-    const available = new Set(exams.filter(exam => !exam.is_archived).map(exam => exam.id));
+    const available = new Set(exams.map(exam => exam.id));
     for (const id of examInventory.selectedIds) {
         if (!available.has(id)) examInventory.selectedIds.delete(id);
     }
@@ -275,7 +275,7 @@ function renderExamInventory() {
     const body = field("inventoryRows");
     body.replaceChildren();
     const page = matching.slice(offset * pageSize, (offset + 1) * pageSize);
-    const selectable = page.filter(exam => !exam.is_archived);
+    const selectable = page;
     const pageBox = field("inventorySelectPage");
     const selectedOnPage = selectable.filter(exam => examInventory.selectedIds.has(exam.id)).length;
     pageBox.checked = selectable.length > 0 && selectedOnPage === selectable.length;
@@ -291,8 +291,51 @@ function renderExamInventory() {
     };
     const selected = examInventory.exams.filter(exam => examInventory.selectedIds.has(exam.id));
     field("inventoryAccessSelection").textContent = selected.length + " selected";
-    field("inventorySetFree").disabled = examInventory.bulkBusy || !selected.some(exam => exam.access_type !== "free");
-    field("inventorySetPaid").disabled = examInventory.bulkBusy || !selected.some(exam => exam.access_type !== "paid");
+    field("inventorySetFree").disabled = examInventory.bulkBusy || !selected.some(exam => !exam.is_archived && exam.access_type !== "free");
+    field("inventorySetPaid").disabled = examInventory.bulkBusy || !selected.some(exam => !exam.is_archived && exam.access_type !== "paid");
+    const selectedArchived = selected.filter(exam => exam.is_archived);
+    const selectedActive = selected.filter(exam => !exam.is_archived);
+
+    field("inventoryAccessSelection").textContent =
+        `${selected.length} selected (${selectedActive.length} non-archived, ${selectedArchived.length} archived)`;
+
+    field("inventorySelectFiltered").disabled =
+        examInventory.bulkBusy || !matching.length ||
+        matching.every(exam => examInventory.selectedIds.has(exam.id));
+
+    field("inventoryClearSelection").disabled =
+        examInventory.bulkBusy || !selected.length;
+
+    field("inventoryBulkArchive").disabled =
+        examInventory.bulkBusy || !selectedActive.length;
+
+    field("inventoryBulkRestore").disabled =
+        examInventory.bulkBusy || !selectedArchived.length;
+
+    field("inventoryBulkDelete").disabled =
+        examInventory.bulkBusy || !selectedArchived.length;
+
+    field("inventorySelectFiltered").onclick = () => {
+        if (examInventory.bulkBusy) return;
+        for (const exam of matching) {
+            examInventory.selectedIds.add(exam.id);
+        }
+        renderExamInventory();
+    };
+
+    field("inventoryClearSelection").onclick = () => {
+        if (examInventory.bulkBusy) return;
+        examInventory.selectedIds.clear();
+        renderExamInventory();
+    };
+
+    for (const id of [
+        "inventorySearch", "inventoryType",
+        "inventoryAccess", "inventoryStatus"
+    ]) {
+        field(id).disabled = examInventory.bulkBusy;
+    }
+
     for (const exam of page) {
         const row = body.insertRow();
         const box = document.createElement("input");
@@ -300,7 +343,7 @@ function renderExamInventory() {
         box.id = "inventory-select-" + exam.id;
         box.setAttribute("aria-label", "Select " + (exam.title || exam.id));
         box.checked = examInventory.selectedIds.has(exam.id);
-        box.disabled = exam.is_archived || examInventory.bulkBusy;
+        box.disabled = examInventory.bulkBusy;
         box.addEventListener("change", () => {
             if (box.checked) examInventory.selectedIds.add(exam.id);
             else examInventory.selectedIds.delete(exam.id);
@@ -389,9 +432,9 @@ for (const [id, locked] of [["inventoryLockType", true], ["inventoryReleaseType"
 for (const [id, access] of [["inventorySetFree", "free"], ["inventorySetPaid", "paid"]]) {
     document.getElementById(id).addEventListener("click", async () => {
         if (examInventory.bulkBusy) return;
-        const ids = [...examInventory.selectedIds];
+        const ids = examInventory.exams.filter(exam => !exam.is_archived && examInventory.selectedIds.has(exam.id)).map(exam => exam.id);
         const changed = examInventory.exams.filter(exam =>
-            examInventory.selectedIds.has(exam.id) && exam.access_type !== access
+            !exam.is_archived && examInventory.selectedIds.has(exam.id) && exam.access_type !== access
         ).length;
         if (!changed || !confirm(`Set ${ids.length} selected exam(s) to ${access.toUpperCase()}? ${changed} will change.`)) return;
         const result = document.getElementById("inventoryBulkResult");
@@ -414,6 +457,454 @@ for (const [id, access] of [["inventorySetFree", "free"], ["inventorySetPaid", "
             renderExamInventory();
         }
     });
+}
+
+async function inventoryBulkRequest(path, body) {
+    return api(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+}
+
+function inventoryBulkReport(action, items, titles) {
+    const result = document.getElementById("inventoryBulkResult");
+
+    const success = items.filter(item => item.status === "success");
+    const skipped = items.filter(item => item.status === "skipped");
+    const failed = items.filter(item => item.status === "failed");
+    const unknown = items.filter(item => item.status === "unknown");
+
+    result.replaceChildren();
+
+    const summary = document.createElement("strong");
+    summary.textContent =
+        `${action}: ${success.length} successful, ` +
+        `${skipped.length} skipped, ${failed.length} failed, ` +
+        `${unknown.length} unverified.`;
+
+    result.append(summary);
+
+    const details = document.createElement("details");
+    const heading = document.createElement("summary");
+    heading.textContent = "View individual exam report";
+    details.append(heading);
+
+    const list = document.createElement("ul");
+
+    for (const item of items) {
+        const li = document.createElement("li");
+        li.textContent =
+            `${titles.get(item.id) || item.id}: ` +
+            `${item.status.toUpperCase()} - ${item.message || ""}`;
+
+        list.append(li);
+    }
+
+    details.append(list);
+    result.append(details);
+}
+
+function showInventoryResultPopup(action, items, refreshed) {
+    const success = items.filter(
+        x => x.status === "success"
+    ).length;
+
+    const skipped = items.filter(
+        x => x.status === "skipped"
+    ).length;
+
+    const failed = items.filter(
+        x => x.status === "failed"
+    ).length;
+
+    const unknown = items.length -
+        success - skipped - failed;
+
+    const allSuccess = items.length > 0 &&
+        success === items.length && refreshed;
+
+    const state = allSuccess ? "success" :
+        failed === items.length && items.length > 0
+            ? "error" : "warning";
+
+    const labels = {
+        archive: "Bulk Archive",
+        restore: "Bulk Restore",
+        delete: "Permanent Deletion"
+    };
+
+    const verbs = {
+        archive: "archived",
+        restore: "restored",
+        delete: "permanently deleted"
+    };
+
+    const dialog = document.getElementById(
+        "inventoryResultDialog"
+    );
+
+    dialog.dataset.state = state;
+
+    document.getElementById(
+        "inventoryPopupIcon"
+    ).textContent =
+        state === "success" ? "\u2713" :
+        state === "error" ? "\u2715" : "!";
+
+    document.getElementById(
+        "inventoryPopupTitle"
+    ).textContent =
+        labels[action] +
+        (allSuccess ? " Successful" :
+         state === "error" ? " Failed" : " Report");
+
+    document.getElementById(
+        "inventoryPopupMessage"
+    ).textContent =
+        `${success} exam(s) ${verbs[action]} successfully.`;
+
+    const details = [
+        `${skipped} skipped`,
+        `${failed} failed`,
+        `${unknown} unverified`
+    ];
+
+    if (action === "delete") {
+        details.push(
+            "Payment records and student accounts are retained."
+        );
+    }
+
+    if (!refreshed) {
+        details.push(
+            "Inventory refresh failed. Reload the page before another operation."
+        );
+    }
+
+    if (unknown > 0) {
+        details.push(
+            "Some outcomes are unverified. Check the inventory before retrying."
+        );
+    }
+
+    document.getElementById(
+        "inventoryPopupDetails"
+    ).textContent = details.join("\n");
+
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+}
+
+function validateInventoryBatch(data, ids, preview = false) {
+    const allowed = preview
+        ? ["eligible", "skipped"]
+        : ["success", "skipped", "failed"];
+
+    if (!data || data.success !== true ||
+        !Array.isArray(data.items) ||
+        data.items.length !== ids.length) {
+        throw new Error("Invalid bulk response");
+    }
+
+    const requested = new Set(ids);
+    const returned = new Set();
+
+    for (const item of data.items) {
+        if (!item ||
+            !requested.has(item.id) ||
+            returned.has(item.id) ||
+            !allowed.includes(item.status)) {
+            throw new Error("Invalid exam ID or response status");
+        }
+
+        returned.add(item.id);
+
+        if (preview && item.status === "eligible") {
+            const keys = [
+                "exams",
+                "questions",
+                "sessions",
+                "results",
+                "completions",
+                "studentAccess"
+            ];
+
+            if (!item.counts ||
+                item.counts.exams !== 1 ||
+                keys.some(key =>
+                    !Number.isSafeInteger(item.counts[key]) ||
+                    item.counts[key] < 0
+                )) {
+                throw new Error("Invalid deletion preview counts");
+            }
+        }
+    }
+
+    if (preview && data.paymentsRetained !== true) {
+        throw new Error("Payment retention could not be verified");
+    }
+
+    return data.items;
+}
+
+async function runInventoryBulkAction(action) {
+    if (examInventory.bulkBusy) return;
+
+    const selected = examInventory.exams.filter(exam =>
+        examInventory.selectedIds.has(exam.id)
+    );
+
+    const candidates = selected.filter(exam =>
+        action === "archive" ? !exam.is_archived : exam.is_archived
+    );
+
+    if (!candidates.length) return;
+
+    const titles = new Map(
+        candidates.map(exam => [exam.id, exam.title || exam.id])
+    );
+
+    const result = document.getElementById("inventoryBulkResult");
+    const items = [];
+
+    let ids = candidates.map(exam => exam.id);
+    let completed = 0;
+    let executionStarted = false;
+    let inventoryRefreshed = false;
+    const progress = document.getElementById(
+        "inventoryBulkProgress"
+    );
+
+    const batchSize = 10;
+
+    examInventory.bulkBusy = true;
+    renderExamInventory();
+
+    try {
+        if (action === "delete") {
+            const preview = [];
+
+            for (let i = 0; i < ids.length; i += batchSize) {
+                result.textContent =
+                    `Checking deletion eligibility: ${i}/${ids.length}`;
+
+                const data = await inventoryBulkRequest(
+                    "/api/admin/exams/bulk-delete-preview",
+                    { exam_ids: ids.slice(i, i + batchSize) }
+                );
+
+                preview.push(...validateInventoryBatch(
+                    data,
+                    ids.slice(i, i + batchSize),
+                    true
+                ));
+            }
+
+            const eligible = preview.filter(
+                item => item.status === "eligible"
+            );
+
+            const blocked = preview.filter(
+                item => item.status !== "eligible"
+            );
+
+            items.push(...blocked);
+
+            if (!eligible.length) {
+                inventoryBulkReport("Delete preview", items, titles);
+                alert("No selected exams are eligible for permanent deletion.");
+                return;
+            }
+
+            const totals = {
+                exams: 0,
+                questions: 0,
+                sessions: 0,
+                results: 0,
+                completions: 0,
+                studentAccess: 0
+            };
+
+            for (const item of eligible) {
+                for (const key of Object.keys(totals)) {
+                    totals[key] += Number(item.counts?.[key] || 0);
+                }
+            }
+
+            const names = eligible.slice(0, 15)
+                .map(item => "- " + (item.title || item.id))
+                .join("\n");
+
+            const extra = eligible.length > 15
+                ? `\n...and ${eligible.length - 15} more exams`
+                : "";
+
+            const warning = [
+                "PERMANENT BULK DELETE",
+                "",
+                `Exams: ${totals.exams}`,
+                `Questions: ${totals.questions}`,
+                `Attempts: ${totals.sessions}`,
+                `Results: ${totals.results}`,
+                `Completion records: ${totals.completions}`,
+                `Student access entries: ${totals.studentAccess}`,
+                `Blocked exams: ${blocked.length}`,
+                "",
+                names + extra,
+                "",
+                "Payment records and student accounts are retained.",
+                "Preview counts may change before execution.",
+                "This action cannot be undone.",
+                "",
+                "Type DELETE to permanently delete eligible exams."
+            ].join("\n");
+
+            const confirmation = prompt(warning);
+
+            if (confirmation !== "DELETE") {
+                result.textContent = "Permanent deletion cancelled.";
+                return;
+            }
+
+            ids = eligible.map(item => item.id);
+
+        } else {
+            const label = action === "archive" ? "Archive" : "Restore";
+
+            if (!confirm(
+                `${label} ${ids.length} eligible selected exam(s)?`
+            )) {
+                result.textContent = `${label} cancelled.`;
+                return;
+            }
+        }
+
+        executionStarted = true;
+        progress.max = ids.length;
+        progress.value = 0;
+        progress.hidden = false;
+
+        for (let i = 0; i < ids.length; i += batchSize) {
+            const batch = ids.slice(i, i + batchSize);
+
+            result.textContent =
+                `${action.toUpperCase()} in progress: ${i}/${ids.length}`;
+
+            try {
+                const data = action === "delete"
+                    ? await inventoryBulkRequest(
+                        "/api/admin/exams/bulk-delete",
+                        {
+                            exam_ids: batch,
+                            confirmation: "DELETE"
+                        }
+                    )
+                    : await inventoryBulkRequest(
+                        "/api/admin/exams/bulk-archive",
+                        {
+                            exam_ids: batch,
+                            is_archived: action === "archive"
+                        }
+                    );
+
+                if (!Array.isArray(data.items) ||
+                    data.items.length !== batch.length ||
+                    new Set(data.items.map(item => item.id)).size !== batch.length ||
+                    data.items.some(item => !batch.includes(item.id))) {
+                    throw new Error("Incomplete batch response");
+                }
+
+                validateInventoryBatch(data, batch);
+
+                if (action === "delete" &&
+                    data.paymentsRetained !== true) {
+                    throw new Error("Payment retention unverified");
+                }
+
+                items.push(...data.items);
+
+                for (const item of data.items) {
+                    if (item.status === "success") {
+                        examInventory.selectedIds.delete(item.id);
+                    }
+                }
+
+                completed += batch.length;
+                progress.value = completed;
+
+            } catch (error) {
+                for (const id of batch) {
+                    items.push({
+                        id,
+                        status: "unknown",
+                        message: "Request outcome unverified. Refresh before retrying."
+                    });
+                }
+
+                completed += batch.length;
+                progress.value = completed;
+
+                for (const id of ids.slice(completed)) {
+                    items.push({
+                        id,
+                        status: "skipped",
+                        message: "Not attempted after interrupted batch"
+                    });
+                }
+
+                break;
+            }
+        }
+
+        inventoryBulkReport(action.toUpperCase(), items, titles);
+
+    } catch (error) {
+        result.textContent = error.message;
+
+    } finally {
+        if (executionStarted) {
+            try {
+                await loadExams();
+                inventoryRefreshed = true;
+            } catch (error) {
+                const warning = document.createElement("p");
+                warning.textContent =
+                    "Inventory refresh failed. Reload the page before another operation.";
+                result.append(warning);
+                examInventory.selectedIds.clear();
+            }
+        }
+
+        progress.hidden = true;
+
+        if (executionStarted && !inventoryRefreshed) {
+            examInventory.selectedIds.clear();
+            examInventory.bulkBusy = true;
+        } else {
+            examInventory.bulkBusy = false;
+        }
+
+        renderExamInventory();
+
+        if (executionStarted) {
+            showInventoryResultPopup(
+                action, items, inventoryRefreshed
+            );
+        }
+    }
+}
+
+for (const [id, action] of [
+    ["inventoryBulkArchive", "archive"],
+    ["inventoryBulkRestore", "restore"],
+    ["inventoryBulkDelete", "delete"]
+]) {
+    document.getElementById(id).addEventListener(
+        "click",
+        () => runInventoryBulkAction(action)
+    );
 }
 
 async function loadExams() {

@@ -241,6 +241,94 @@ button, .link-btn {
 .exam-inventory-table tbody tr:nth-child(even) { background:#ffffff08; }
 .exam-inventory-pagination { display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px; }
 </style>
+<style>
+#inventoryResultDialog {
+    box-sizing: border-box;
+    width: min(440px, 90vw);
+    max-height: 85vh;
+    overflow: auto;
+    padding: 28px;
+    border: 1px solid #475569;
+    border-radius: 18px;
+    background: #1e293b;
+    color: #f8fafc;
+    text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,.5);
+}
+#inventoryResultDialog::backdrop {
+    background: rgba(0,0,0,.72);
+}
+#inventoryPopupIcon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 38px;
+    font-weight: bold;
+    color: white;
+    background: #16a34a;
+}
+#inventoryResultDialog[data-state="warning"]
+#inventoryPopupIcon {
+    background: #d97706;
+}
+#inventoryResultDialog[data-state="error"]
+#inventoryPopupIcon {
+    background: #dc2626;
+}
+#inventoryPopupTitle {
+    font-size: 23px;
+    margin: 12px 0;
+}
+#inventoryPopupMessage {
+    font-size: 17px;
+    line-height: 1.5;
+}
+#inventoryPopupDetails {
+    white-space: pre-line;
+    line-height: 1.7;
+    color: #cbd5e1;
+    margin: 16px 0;
+}
+#inventoryPopupClose {
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #15803d;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+#inventoryResultDialog[data-state="warning"]
+#inventoryPopupClose {
+    background: #d97706;
+}
+#inventoryResultDialog[data-state="error"]
+#inventoryPopupClose {
+    background: #dc2626;
+}
+button[id^="inventory"]:disabled {
+    opacity: .35 !important;
+    cursor: not-allowed !important;
+    filter: grayscale(.35);
+}
+#inventoryBulkResult {
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+#inventoryBulkProgress {
+    width: 100%;
+    height: 8px;
+    margin: 10px 0;
+    accent-color: #38bdf8;
+}
+#inventoryBulkProgress[hidden] {
+    display: none;
+}
+</style>
 </head>
 <body>
 <header>
@@ -280,7 +368,19 @@ button, .link-btn {
 <button id="inventoryReleaseType" class="secondary" type="button" disabled>Release exam type</button>
 <span id="inventoryBulkScope" class="muted">Select an exam type to manage its exams.</span>
 </div>
-<p id="inventoryBulkResult" class="muted" role="status"></p>
+<div class="exam-inventory-pagination" role="group" aria-label="Bulk exam management">
+<button id="inventorySelectFiltered" class="secondary" type="button" disabled>Select All Filtered</button>
+<button id="inventoryClearSelection" class="secondary" type="button" disabled>Clear Selection</button>
+<button id="inventoryBulkArchive" class="secondary" type="button" style="background:#d97706;color:white" disabled>Bulk Archive</button>
+<button id="inventoryBulkRestore" class="secondary" type="button" style="background:#15803d;color:white" disabled>Bulk Restore</button>
+<button id="inventoryBulkDelete" class="danger" type="button" disabled>Bulk Delete</button>
+</div>
+<p class="muted" id="inventoryDeleteHint">Permanent deletion requires archived exams and explicit confirmation. Payment records are retained.</p>
+<progress id="inventoryBulkProgress"
+          aria-label="Bulk operation progress"
+          hidden></progress>
+<div id="inventoryBulkResult"
+     class="muted" role="status"></div>
 <p class="muted" id="inventorySummary" role="status">Loading exams…</p>
 <div class="exam-inventory-table" tabindex="0" role="region" aria-label="Exam inventory table">
 <table aria-labelledby="examInventoryTitle">
@@ -482,6 +582,19 @@ button, .link-btn {
 <div class="list" id="examCompletions"></div>
 </section>
 </main>
-<script src="admin-dashboard.js?v=48"></script>
-<a href="/admin-payments.html" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Payment Approvals</a><a href="/admin-results.html" style="position:fixed;bottom:70px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Exam Results</a></body>
+<script src="admin-dashboard.js?v=49"></script>
+<a href="/admin-payments.html" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Payment Approvals</a><a href="/admin-results.html" style="position:fixed;bottom:70px;right:16px;z-index:9999;background:#123;color:white;padding:12px;border-radius:8px">Exam Results</a><dialog id="inventoryResultDialog"
+        aria-labelledby="inventoryPopupTitle"
+        aria-describedby="inventoryPopupMessage">
+    <div id="inventoryPopupIcon"
+         aria-hidden="true"></div>
+    <h2 id="inventoryPopupTitle"></h2>
+    <p id="inventoryPopupMessage"></p>
+    <p id="inventoryPopupDetails"></p>
+    <form method="dialog">
+        <button id="inventoryPopupClose"
+                type="submit" autofocus>OK</button>
+    </form>
+</dialog>
+</body>
 </html>

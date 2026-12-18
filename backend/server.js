@@ -586,34 +586,258 @@ app.patch('/api/admin/exams/:id/edit',auth,admin,asyncRoute(async(req,res)=>{
   res.json({success:true,exam:examPublic(result)});
 }));
 app.patch('/api/admin/exams/:id/archive',auth,admin,asyncRoute(async(req,res)=>{const archived=req.body?.is_archived;if(typeof archived!=='boolean')return err(res,400,'is_archived must be boolean');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{is_archived:archived,archive_updated_at:new Date(),archive_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,message:archived?'Exam archived':'Exam restored',exam:{...examPublic(result),is_archived:result.is_archived===true}});}));
-app.delete('/api/admin/exams/:id',auth,admin,asyncRoute(async(req,res)=>{
-  const examId=clean(req.params.id);
-  if(req.body?.confirmation!=='DELETE')return err(res,400,'Type DELETE to confirm');
-  if(examId===LEGACY_FREE_EXAM_ID)return err(res,409,'Legacy free exam is protected');
-  if(gateDaBundle.ids.includes(examId))return err(res,409,'GATE DA bundle exam is protected');
-  const fail=(status,message)=>Object.assign(new Error(message),{status});
-  const counts=await mongo.withSession(session=>session.withTransaction(async()=>{
-    const exam=await c('exams').findOneAndUpdate({id:examId,is_archived:true},
-      {$inc:{attempt_start_revision:1}},{session,returnDocument:'after'});
-    if(!exam)throw fail(409,'Exam not found or not archived');
-    const active=await c('sessions').findOne({exam_id:examId,status:'active',
-      expires_at:{$gte:new Date(Date.now()-60000)}},{session});
-    if(active)throw fail(409,'Active attempt exists. Wait until it finishes.');
+const bulkExamError=(status,message)=>
+  Object.assign(new Error(message),{status});
+
+const protectedDeleteReason=examId=>{
+  if(examId===LEGACY_FREE_EXAM_ID)
+    return 'Legacy free exam is protected';
+  if(gateDaBundle.ids.includes(examId))
+    return 'GATE DA bundle exam is protected';
+  return null;
+};
+
+const validBulkExamIds=ids=>
+  Array.isArray(ids)&&ids.length>=1&&ids.length<=25&&
+  ids.every(id=>typeof id==='string'&&
+    /^[a-zA-Z0-9_-]{1,128}$/.test(id))&&
+  new Set(ids).size===ids.length;
+
+async function permanentlyDeleteExam(examId){
+  const protection=protectedDeleteReason(examId);
+  if(protection)throw bulkExamError(409,protection);
+
+  return mongo.withSession(session=>session.withTransaction(async()=>{
+    const exam=await c('exams').findOneAndUpdate(
+      {id:examId,is_archived:true},
+      {$inc:{attempt_start_revision:1}},
+      {session,returnDocument:'after'}
+    );
+
+    if(!exam)
+      throw bulkExamError(409,'Exam not found or not archived');
+
+    const active=await c('sessions').findOne({
+      exam_id:examId,
+      status:'active',
+      expires_at:{$gte:new Date(Date.now()-60000)}
+    },{session});
+
+    if(active)
+      throw bulkExamError(409,'Active attempt exists. Wait until it finishes.');
+
     const counts={};
+
     for(const name of ['questions','results','sessions']){
-      counts[name]=(await c(name).deleteMany({exam_id:examId},{session})).deletedCount;
+      counts[name]=(await c(name).deleteMany(
+        {exam_id:examId},{session}
+      )).deletedCount;
     }
-    counts.completions=(await c('completions').deleteMany({'details.exam_id':examId},{session})).deletedCount;
+
+    counts.completions=(await c('completions').deleteMany(
+      {'details.exam_id':examId},{session}
+    )).deletedCount;
+
     if(/^[a-zA-Z0-9_-]{1,128}$/.test(examId)){
       const field='exam_access_modes.'+examId;
-      await c('users').updateMany({[field]:{$exists:true}},{$unset:{[field]:''}},{session});
+
+      await c('users').updateMany(
+        {[field]:{$exists:true}},
+        {$unset:{[field]:''}},
+        {session}
+      );
     }
-    counts.exams=(await c('exams').deleteOne({id:examId,is_archived:true},{session})).deletedCount;
-    if(counts.exams!==1)throw fail(409,'Exam could not be deleted');
+
+    counts.exams=(await c('exams').deleteOne(
+      {id:examId,is_archived:true},{session}
+    )).deletedCount;
+
+    if(counts.exams!==1)
+      throw bulkExamError(409,'Exam could not be deleted');
+
     return counts;
   }));
-  res.json({success:true,message:'Exam permanently deleted successfully',deletedQuestions:counts.questions,counts});
+}
+
+app.delete('/api/admin/exams/:id',auth,admin,asyncRoute(async(req,res)=>{
+  const examId=clean(req.params.id);
+
+  if(req.body?.confirmation!=='DELETE')
+    return err(res,400,'Type DELETE to confirm');
+
+  const counts=await permanentlyDeleteExam(examId);
+
+  res.json({
+    success:true,
+    message:'Exam permanently deleted successfully',
+    deletedQuestions:counts.questions,
+    counts
+  });
 }));
+
+app.post('/api/admin/exams/bulk-archive',auth,admin,asyncRoute(async(req,res)=>{
+  const {exam_ids:ids,is_archived:archived}=req.body??{};
+
+  if(!validBulkExamIds(ids)||typeof archived!=='boolean')
+    return err(res,400,'Select 1-25 distinct exams and a valid archive action');
+
+  const items=[];
+
+  for(const examId of ids){
+    try{
+      const filter={
+        id:examId,
+        is_archived:archived?{$ne:true}:true
+      };
+
+      const exam=await c('exams').findOneAndUpdate(
+        filter,
+        {$set:{
+          is_archived:archived,
+          archive_updated_at:new Date(),
+          archive_updated_by:uid(req.user)
+        }},
+        {returnDocument:'after'}
+      );
+
+      items.push({
+        id:examId,
+        status:exam?'success':'skipped',
+        message:exam
+          ?(archived?'Archived':'Restored')
+          :'Exam missing or already in requested state'
+      });
+
+    }catch(error){
+      console.error('Bulk archive/restore failed',examId,error);
+      items.push({
+        id:examId,
+        status:'failed',
+        message:'Archive or restore failed'
+      });
+    }
+  }
+
+  res.json({success:true,items});
+}));
+
+app.post('/api/admin/exams/bulk-delete-preview',auth,admin,asyncRoute(async(req,res)=>{
+  const ids=req.body?.exam_ids;
+
+  if(!validBulkExamIds(ids))
+    return err(res,400,'Select 1-25 distinct exams');
+
+  const items=[];
+
+  for(const examId of ids){
+    const exam=await c('exams').findOne({id:examId});
+
+    let reason=protectedDeleteReason(examId);
+
+    if(!reason&&!exam)
+      reason='Exam not found';
+
+    if(!reason&&exam.is_archived!==true)
+      reason='Archive the exam first';
+
+    if(!reason){
+      const active=await c('sessions').findOne({
+        exam_id:examId,
+        status:'active',
+        expires_at:{$gte:new Date(Date.now()-60000)}
+      },{projection:{_id:1}});
+
+      if(active)reason='Active attempt exists';
+    }
+
+    if(reason){
+      items.push({
+        id:examId,
+        title:exam?.title||examId,
+        status:'skipped',
+        message:reason
+      });
+
+      continue;
+    }
+
+    const [questions,sessions,results,completions,studentAccess]=
+      await Promise.all([
+        c('questions').countDocuments({exam_id:examId}),
+        c('sessions').countDocuments({exam_id:examId}),
+        c('results').countDocuments({exam_id:examId}),
+        c('completions').countDocuments({'details.exam_id':examId}),
+        c('users').countDocuments({
+          ['exam_access_modes.'+examId]:{$exists:true}
+        })
+      ]);
+
+    items.push({
+      id:examId,
+      title:exam.title,
+      status:'eligible',
+      counts:{
+        exams:1,questions,sessions,results,
+        completions,studentAccess
+      }
+    });
+  }
+
+  res.json({
+    success:true,
+    items,
+    paymentsRetained:true
+  });
+}));
+
+app.post('/api/admin/exams/bulk-delete',auth,admin,asyncRoute(async(req,res)=>{
+  const {exam_ids:ids,confirmation}=req.body??{};
+
+  if(!validBulkExamIds(ids))
+    return err(res,400,'Select 1-25 distinct exams');
+
+  if(confirmation!=='DELETE')
+    return err(res,400,'Type DELETE to confirm');
+
+  const items=[];
+
+  for(const examId of ids){
+    try{
+      const counts=await permanentlyDeleteExam(examId);
+
+      items.push({
+        id:examId,
+        status:'success',
+        message:'Permanently deleted',
+        counts
+      });
+
+    }catch(error){
+      if(error.status===409){
+        items.push({
+          id:examId,
+          status:'skipped',
+          message:error.message
+        });
+      }else{
+        console.error('Bulk deletion failed',examId,error);
+
+        items.push({
+          id:examId,
+          status:'failed',
+          message:'Deletion failed'
+        });
+      }
+    }
+  }
+
+  res.json({
+    success:true,
+    items,
+    paymentsRetained:true
+  });
+}));
+
 app.get('/api/exams/catalog',auth,asyncRoute(async(req,res)=>{
   if(req.user.role!=='student'&&req.user.role!=='admin')return err(res,403,'Login required');
   const visible=req.user.role==='admin'?{}:{is_archived:{$ne:true}};
