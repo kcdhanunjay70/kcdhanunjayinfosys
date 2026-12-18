@@ -149,6 +149,27 @@
 <script defer src="/student-session.js"></script>
 <link rel="stylesheet" href="/whatsapp-enquiry.css">
 <link rel="stylesheet" href="/ap-tet-dsc.css">
+<style id="kcdi-responsive-modules">
+.portal{max-width:1500px;min-width:0}
+.kcdi-module-panel{margin:22px 0;padding:clamp(12px,2.5vw,28px);background:#fff;color:#172033;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 12px 28px #00495824;min-width:0}
+.kcdi-module-heading{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.kcdi-module-heading h2{margin:0;font-size:clamp(19px,2.2vw,26px);color:#172033}
+.kcdi-module-heading p{margin:5px 0 0;color:#526174;font-size:14px;line-height:1.4}
+.kcdi-module-heading svg{flex:none;width:42px;height:42px;color:#2563eb}
+.kcdi-module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kcdi-module-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:132px;padding:16px 8px;border:1px solid #dce3eb;border-radius:15px;background:#fff;color:#172033;text-decoration:none;text-align:center;font:inherit;font-weight:650;line-height:1.35;overflow-wrap:anywhere;box-shadow:0 2px 5px #17203308;transition:box-shadow .18s,transform .18s,border-color .18s}
+.kcdi-module-card svg{width:34px;height:34px;color:var(--module-color);flex:none}
+.kcdi-module-card small{font-size:11px;font-weight:500;color:#64748b}
+.kcdi-module-card[href]:hover{border-color:var(--module-color);box-shadow:0 5px 15px #17203318;transform:translateY(-2px)}
+.kcdi-module-card:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.kcdi-module-card[aria-disabled=true]{background:#f8fafc}
+.kcdi-module-status{color:#475569;font-size:14px;margin:12px 0 0}
+@media(min-width:1024px){.kcdi-module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1440px){.kcdi-module-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:319px){.kcdi-module-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.kcdi-module-grid{gap:8px}.kcdi-module-card{min-height:116px;font-size:13px;padding:12px 6px}.kcdi-module-card svg{width:29px;height:29px}.kcdi-module-heading{gap:9px}.kcdi-module-heading svg{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.kcdi-module-card{transition:none}.kcdi-module-card[href]:hover{transform:none}}
+</style>
 </head>
 <body>
 <div class="portal" id="portal" hidden>
@@ -166,6 +187,23 @@
   <a href="https://whatsapp.com/channel/0029VbB85vYCxoAyDSoCCR2t" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
   <a href="https://wa.me/919494705353?text=HI" target="_blank" rel="noopener" title="Send HI to 9494705353">WhatsApp Enquiry</a>
  </nav>
+</section>
+<section class="kcdi-module-panel" aria-labelledby="kcdiModuleTitle">
+<div class="kcdi-module-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m2 8 10-5 10 5-10 5zM6 10v7c4 3 8 3 12 0v-7m4-2v9"/></svg><div><h2 id="kcdiModuleTitle">KCDhanunjay Infosys</h2><p>Computer Institute | Technical Learning &amp; Career Preparation</p></div></div>
+<div class="kcdi-module-grid">
+<a class="kcdi-module-card" href="/#courses" style="--module-color:#2563eb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5m-5 0h10"/></svg><span>Computer Courses</span></a>
+<div class="kcdi-module-card" aria-disabled="true" style="--module-color:#9333ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6C8 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-6-1-10 2v15"/></svg><span>Study Materials</span><small>Coming Soon</small></div>
+<div class="kcdi-module-card" aria-disabled="true" style="--module-color:#7c3aed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 5h6"/></svg><span>Topic-wise Tests</span><small>Coming Soon</small></div>
+<a class="kcdi-module-card" href="#available-exams" style="--module-color:#0891b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 2h10l4 4v16H5zM15 2v5h4M8 14l3 3 5-6"/></svg><span>Mock Exams</span></a>
+<a class="kcdi-module-card" href="#available-exams" id="kcdiInterviewCard" style="--module-color:#ea580c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h14v11H9l-5 4v-4H3zM19 8h3v13l-5-4h-5"/></svg><span>Interview Preparation</span></a>
+<a class="kcdi-module-card" href="/compiler.html" style="--module-color:#16a34a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 5-6 7 6 7m8-14 6 7-6 7m-2-17-4 20"/></svg><span>Coding Practice</span></a>
+<a class="kcdi-module-card" href="/#projects" style="--module-color:#4f46e5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 6h8l2 3h10v12H2zM9 12l-3 3 3 3m6-6 3 3-3 3"/></svg><span>Student Projects</span></a>
+<a class="kcdi-module-card" href="#exam-analytics" style="--module-color:#db2777"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h19M7 16l5-6 4 3 5-8"/></svg><span>My Learning Progress</span></a>
+<a class="kcdi-module-card" href="#my-results" style="--module-color:#ca8a04"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 3v5m-5 1h10"/></svg><span>My Results &amp; Rankings</span></a>
+<a class="kcdi-module-card" href="/my-payments.html" style="--module-color:#059669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="15" rx="2"/><path d="M2 9h20m-6 4h6v4h-6z"/></svg><span>My Payments</span></a>
+<div class="kcdi-module-card" aria-disabled="true" style="--module-color:#b45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8"/></svg><span>My Certificates</span><small>Coming Soon</small></div>
+<a class="kcdi-module-card" href="/#contact" style="--module-color:#475569"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 13v-2a9 9 0 0 1 18 0v6a4 4 0 0 1-4 4h-5"/><rect x="2" y="11" width="5" height="7" rx="2"/><rect x="17" y="11" width="5" height="7" rx="2"/></svg><span>Contact &amp; Support</span></a>
+</div><p class="kcdi-module-status" id="kcdiModuleStatus" role="status" hidden></p>
 </section>
 <section class="stats-grid" id="dashboardStats" aria-label="Student performance summary"><div class="stat-card"><span>Available Exams</span><strong id="statAvailable">-</strong></div><div class="stat-card"><span>Completed Attempts (Latest 100)</span><strong id="statCompleted">-</strong></div><div class="stat-card"><span>Average Score (Latest 100)</span><strong id="statAverage">-</strong></div><div class="stat-card"><span>Best Score (Latest 100)</span><strong id="statBest">-</strong></div></section>
 <nav class="nav" aria-label="Student navigation"><a href="#available-exams">Available Exams</a><a href="#my-profile">My Profile</a><a href="#my-results">My Results</a><a href="/my-payments.html">My Payments</a><a href="/#contact">Contact</a></nav>
@@ -1135,5 +1173,13 @@ loadAvailableExams();
 })
 .catch(()=>goLogin());
 })();
+</script>
+<script id="kcdi-module-navigation">
+document.getElementById('kcdiInterviewCard').addEventListener('click',function(){
+ const button=Array.from(document.querySelectorAll('#examCategories button')).find(b=>b.textContent==='BTech Software Interviews');
+ const status=document.getElementById('kcdiModuleStatus');
+ if(button){if(button.getAttribute('aria-expanded')!=='true')button.click();status.hidden=true;}
+ else{status.textContent='Interview categories are not ready. Please use Available Exams after the catalog loads.';status.hidden=false;}
+});
 </script>
 </body></html>
