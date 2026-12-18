@@ -1,3 +1,4 @@
+import {runCompiler} from "./compiler-runner.js";
 import {createResultWriter} from './result-writer.js';
 import {createCompletionWriter} from './completion-writer.js';
 
@@ -2333,6 +2334,103 @@ io.on('connection',socket=>{
   socket.on('cheating-detected',recordAlert);
   socket.on('cheating-alert',recordAlert);
 });
+
+// KCDI secure online compiler API
+
+const compilerIpRate = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (req, res) => {
+    return err(res, 429,
+      'Too many compiler requests. Please try again shortly.');
+  }
+});
+
+const compilerStudentRate = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: req => String(uid(req.user)),
+  handler: (req, res) => {
+    return err(res, 429,
+      'Maximum 10 compiler requests per minute. Please wait.');
+  }
+});
+
+app.post(
+  '/api/compiler/run',
+
+  compilerIpRate,
+
+  auth,
+
+  (req, res, next) => {
+    if (req.user.role !== 'student') {
+      return err(res, 403, 'Student access required');
+    }
+
+    if (!uid(req.user)) {
+      return err(res, 401, 'Invalid student identity');
+    }
+
+    next();
+  },
+
+  compilerStudentRate,
+
+  asyncRoute(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+
+    if (process.env.COMPILER_ENABLED !== 'true') {
+      return err(res, 503,
+        'Online compiler is temporarily unavailable.');
+    }
+
+    const body = req.body;
+
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      Array.isArray(body)
+    ) {
+      return err(res, 400, 'Invalid compiler request');
+    }
+
+    try {
+      const result = await runCompiler({
+        userId: uid(req.user),
+        language: body.language,
+        code: body.code,
+        stdin: body.stdin
+      });
+
+      return res.status(200).json(result);
+
+    } catch (error) {
+      const allowedStatuses = [
+        400, 401, 403, 429, 502, 503, 504
+      ];
+
+      const status = allowedStatuses.includes(error.status)
+        ? error.status
+        : 500;
+
+      return err(
+        res,
+        status,
+        status === 500
+          ? 'Compiler execution failed.'
+          : error.message
+      );
+    }
+  })
+);
+
+// End KCDI secure online compiler API
+
 app.use('/api',(req,res)=>err(res,404,'API endpoint not found'));
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../frontend');app.use(staticWithWebp(root,{index:'index.html',dotfiles:'deny'}));
 app.get('*',(req,res)=>res.sendFile(path.join(root,'index.html')));

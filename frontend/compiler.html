@@ -413,11 +413,16 @@
     }
 
     function setPreview(html) {
-      resultBody.innerHTML = '<iframe title="HTML preview" sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-scripts"></iframe>';
+      resultBody.innerHTML = '<iframe title="HTML preview" sandbox=""></iframe>';
       resultBody.querySelector("iframe").srcdoc = html;
     }
 
     function selectLanguage(language, keepCode = false) {
+      if (kcdiRunning) return;
+      if (!Object.hasOwn(languages, language)) {
+        language = "c";
+      }
+
       activeLanguage = languages[language] ? language : "c";
       const config = languages[activeLanguage];
       pageTitle.textContent = config.title;
@@ -445,38 +450,93 @@
       tabs.appendChild(button);
     });
 
+
+    let kcdiRunning = false;
+
     async function runCode() {
+      if (kcdiRunning) return;
+
       if (activeLanguage === "html") {
         setPreview(codeEditor.value);
         setStatus("Preview updated", "ok");
         return;
       }
 
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setOutput("Please log in as a student to run programs.");
+        setStatus("Login required", "error");
+        return;
+      }
+
+      kcdiRunning = true;
       runBtn.disabled = true;
+      resetBtn.disabled = true;
+      codeEditor.readOnly = true;
+      stdinEditor.readOnly = true;
+
+      const language = activeLanguage;
+
       setStatus("Running...");
       setOutput("Running program...");
 
       try {
         const response = await fetch("/api/compiler/run", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          signal: AbortSignal.timeout(35000),
           body: JSON.stringify({
-            language: activeLanguage,
+            language,
             code: codeEditor.value,
-            stdin: stdinEditor.value,
-          }),
+            stdin: stdinEditor.value
+          })
         });
+
         const data = await response.json().catch(() => ({}));
+
+        if (activeLanguage !== language) return;
+
+        if (response.status === 401) {
+          setOutput("Session expired. Please log in again.");
+          setStatus("Login required", "error");
+          return;
+        }
+
+        if (!response.ok) {
+          setOutput(data.message ||
+            "Compiler unavailable. HTTP " + response.status);
+          setStatus("Failed", "error");
+          return;
+        }
+
         const stdout = data.stdout || "";
-        const stderr = data.stderr || data.message || "";
-        const body = [stdout, stderr].filter(Boolean).join(stdout && stderr ? "\\n" : "") || "(No output)";
-        setOutput(body);
-        setStatus(data.success ? "Completed" : "Failed", data.success ? "ok" : "error");
+        const stderr = data.stderr || "";
+
+        const output = [stdout, stderr]
+          .filter(Boolean).join("\n");
+
+        setOutput(output || data.message || "(No output)");
+
+        setStatus(
+          data.success ? "Completed" : "Failed",
+          data.success ? "ok" : "error"
+        );
+
       } catch (error) {
-        setOutput(`Compiler request failed: ${error.message}`);
-        setStatus("Failed", "error");
+        if (activeLanguage === language) {
+          setOutput("Compiler request failed or timed out.");
+          setStatus("Failed", "error");
+        }
       } finally {
+        kcdiRunning = false;
         runBtn.disabled = false;
+        resetBtn.disabled = false;
+        codeEditor.readOnly = false;
+        stdinEditor.readOnly = false;
       }
     }
 
@@ -503,6 +563,28 @@
         runCode();
       }
     });
+
+
+    const embedded = new URLSearchParams(
+      window.location.search
+    ).get("embedded") === "1";
+
+    const homeLink = document.querySelector(".home-link");
+
+    if (embedded && window.parent !== window) {
+      if (homeLink) homeLink.hidden = true;
+    } else {
+      if (localStorage.getItem("token")) {
+        if (homeLink) {
+          homeLink.href = "/dashboard.html";
+          homeLink.textContent = "Student Dashboard";
+        }
+
+        const sessionScript = document.createElement("script");
+        sessionScript.src = "/student-session.js";
+        document.head.appendChild(sessionScript);
+      }
+    }
 
     const initialLanguage = new URLSearchParams(window.location.search).get("lang") || "c";
     selectLanguage(initialLanguage.toLowerCase());
