@@ -1,3 +1,7 @@
+import {createResultWriter} from './result-writer.js';
+import {createCompletionWriter} from './completion-writer.js';
+
+import {createExamStarter} from './exam-starter.js';
 import {isGateDa, gateDaPricing, gateExamFee, daStudyFields, daAnalysis} from './gate-da-study.js';
 import {registerLocations, validateLocation} from './student-locations.js';
 import {staticWithWebp} from './static-webp.js';
@@ -120,6 +124,7 @@ async function sendResultEmails(result, rank, participants) {
   }
 }
 const mongo=new MongoClient(MONGODB_URI,{serverSelectionTimeoutMS:12000});
+
 await mongo.connect();
 const db=mongo.db(process.env.DB_NAME||'kcdhanunjayinfosys');
 const c=name=>db.collection(name);
@@ -583,37 +588,31 @@ app.patch('/api/admin/exams/:id/edit',auth,admin,asyncRoute(async(req,res)=>{
 app.patch('/api/admin/exams/:id/archive',auth,admin,asyncRoute(async(req,res)=>{const archived=req.body?.is_archived;if(typeof archived!=='boolean')return err(res,400,'is_archived must be boolean');const result=await c('exams').findOneAndUpdate({id:req.params.id},{$set:{is_archived:archived,archive_updated_at:new Date(),archive_updated_by:uid(req.user)}},{returnDocument:'after'});if(!result)return err(res,404,'Exam not found');res.json({success:true,message:archived?'Exam archived':'Exam restored',exam:{...examPublic(result),is_archived:result.is_archived===true}});}));
 app.delete('/api/admin/exams/:id',auth,admin,asyncRoute(async(req,res)=>{
   const examId=clean(req.params.id);
-  const exam=await c('exams').findOne({id:examId});
-  if(!exam)return err(res,404,'Exam not found');
-
-  if(examId===LEGACY_FREE_EXAM_ID)
-    return err(res,409,'Legacy free exam is protected');
-
-  if(exam.is_archived!==true)
-    return err(res,409,'Archive the exam before deleting it');
-
-  const [result,session,payment]=await Promise.all([
-    c('results').findOne({exam_id:examId},{projection:{_id:1}}),
-    c('sessions').findOne({exam_id:examId},{projection:{_id:1}}),
-    c('payments').findOne({$or:[
-      {exam_type:examPaymentType(exam),mock:examPaymentMock(exam)||''},
-      {exam_type:examPaymentType(exam),mock:exam.mock||''}
-    ]},{projection:{_id:1}})
-  ]);
-
-  if(result||session||payment)
-    return err(res,409,'Exam has results, attempts or linked payments. Archive it instead.');
-
-  // Remove exam from catalog before deleting its questions.
-  const deleted=await c('exams').deleteOne({id:examId});
-  if(!deleted.deletedCount)return err(res,409,'Exam could not be deleted');
-
-  const questions=await c('questions').deleteMany({exam_id:examId});
-  res.json({
-    success:true,
-    message:'Exam deleted successfully',
-    deletedQuestions:questions.deletedCount
-  });
+  if(req.body?.confirmation!=='DELETE')return err(res,400,'Type DELETE to confirm');
+  if(examId===LEGACY_FREE_EXAM_ID)return err(res,409,'Legacy free exam is protected');
+  if(gateDaBundle.ids.includes(examId))return err(res,409,'GATE DA bundle exam is protected');
+  const fail=(status,message)=>Object.assign(new Error(message),{status});
+  const counts=await mongo.withSession(session=>session.withTransaction(async()=>{
+    const exam=await c('exams').findOneAndUpdate({id:examId,is_archived:true},
+      {$inc:{attempt_start_revision:1}},{session,returnDocument:'after'});
+    if(!exam)throw fail(409,'Exam not found or not archived');
+    const active=await c('sessions').findOne({exam_id:examId,status:'active',
+      expires_at:{$gte:new Date(Date.now()-60000)}},{session});
+    if(active)throw fail(409,'Active attempt exists. Wait until it finishes.');
+    const counts={};
+    for(const name of ['questions','results','sessions']){
+      counts[name]=(await c(name).deleteMany({exam_id:examId},{session})).deletedCount;
+    }
+    counts.completions=(await c('completions').deleteMany({'details.exam_id':examId},{session})).deletedCount;
+    if(/^[a-zA-Z0-9_-]{1,128}$/.test(examId)){
+      const field='exam_access_modes.'+examId;
+      await c('users').updateMany({[field]:{$exists:true}},{$unset:{[field]:''}},{session});
+    }
+    counts.exams=(await c('exams').deleteOne({id:examId,is_archived:true},{session})).deletedCount;
+    if(counts.exams!==1)throw fail(409,'Exam could not be deleted');
+    return counts;
+  }));
+  res.json({success:true,message:'Exam permanently deleted successfully',deletedQuestions:counts.questions,counts});
 }));
 app.get('/api/exams/catalog',auth,asyncRoute(async(req,res)=>{
   if(req.user.role!=='student'&&req.user.role!=='admin')return err(res,403,'Login required');
@@ -1549,6 +1548,9 @@ app.get('/api/exam/get-active',optionalAuth,asyncRoute(async(req,res)=>{
   }))
 });
 }));
+const writeResult=createResultWriter({mongo,collection:c});
+const writeCompletion=createCompletionWriter({mongo,collection:c});
+const startExam=createExamStarter({mongo,collection:c,makeId:id,previousRrbPaper,usesPreviousRrbPaper});
 app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
   const examId=clean(req.body.examId);
   const exam=await c('exams').findOne({id:examId});
@@ -1557,34 +1559,7 @@ app.post('/api/exam/session',auth,asyncRoute(async(req,res)=>{
 
   const revision=req.body.questionRevision ?? 0;
 
-  const session=mongo.startSession();
-  let attempt;
-  try {
-    await session.withTransaction(async()=>{
-      // Serialize attempt creation with question replacement on the exam document.
-      const filter={id:examId, ...(req.user.role!=='admin' && {is_archived:{$ne:true}})};
-      const current=await c('exams').findOneAndUpdate(filter,{$inc:{attempt_start_revision:1}},
-        {session,returnDocument:'after'});
-      if(!current) throw Object.assign(new Error('Exam changed. Refresh and try again.'),{status:409});
-      if(current.is_locked===true)throw Object.assign(new Error('This exam is locked for maintenance.'),{status:423});
-      const now=new Date();
-      attempt=await c('sessions').findOne({user_id:uid(req.user),exam_id:examId,status:'active',expires_at:{$gt:now}},{session});
-      const snapshot=usesPreviousRrbPaper(current,attempt)?await previousRrbPaper(examId,session):null;
-      const activePaper=snapshot?.exam||current;
-      if(revision!==(activePaper.question_revision??0))
-        throw Object.assign(new Error('Questions changed. Refresh the exam and try again.'),{status:409});
-      if(!attempt){
-        if(req.user.role!=='admin'&&(accessType(current)!==accessType(exam)||
-          examPaymentType(current)!==examPaymentType(exam)||examPaymentMock(current)!==examPaymentMock(exam)))
-          throw Object.assign(new Error('Exam access changed. Refresh and try again.'),{status:409});
-        if(!canStart&&!hasGateDaQaAccess(current,req.user))throw Object.assign(new Error('Payment approval required'),{status:403});
-        attempt={id:id(),user_id:uid(req.user),exam_id:examId,answers:{},answer_revision:0,status:'active',created_at:now,expires_at:new Date(now.getTime()+current.duration*60000)};
-        await c('sessions').insertOne(attempt,{session});
-      }
-    });
-  } finally {
-    await session.endSession();
-  }
+  const outcome=await startExam(examId,{userId:uid(req.user),isAdmin:req.user.role==='admin',revision,canStart,validateAccess:current=>{if(req.user.role!=='admin'&&(accessType(current)!==accessType(exam)||examPaymentType(current)!==examPaymentType(exam)||examPaymentMock(current)!==examPaymentMock(exam)))return {status:409,message:'Exam access changed. Refresh and try again.'};if(!canStart&&!hasGateDaQaAccess(current,req.user))return {status:403,message:'Payment approval required'};return null;}}); if(outcome.status)return err(res,outcome.status,outcome.message); const attempt=outcome.attempt;
   res.json({success:true,attemptId:attempt.id,expiresAt:iso(attempt.expires_at),answers:attempt.answers,answerRevision:attempt.answer_revision||0,
     ...(isGateDa(exam)&&isSupportedGatePaper(exam.type)&&{questionTimeMs:attempt.question_time_ms||{}})});
 }));
@@ -1717,7 +1692,7 @@ const maximumMarks = qs.reduce(
   // strand an attempt in the finished state with no result.
   // The unique results.attempt_id index arbitrates concurrent submissions.
   try {
-    await c('results').insertOne(result);
+    const outcome=await writeResult(exam.id,result); if(outcome.status)return err(res,outcome.status,outcome.message); if(outcome.alreadySubmitted)throw Object.assign(new Error('Result already exists'),{code:11000});
   } catch (e) {
     if (e.code !== 11000) throw e;
     const existing = await c('results').findOne({attempt_id:s.id,user_id:uid(req.user)},{projection:{review:0}});
@@ -1728,13 +1703,6 @@ const maximumMarks = qs.reduce(
     return res.json({success:true,alreadySubmitted:true,reviewId:existing.reviewAvailable?existing.id:null,score:existing.score,total:existing.total,percentage:existing.percentage,sectionScores:existing.sectionScores,rank,participants,risk:existing.risk,whatsappAdminUrl:resultWhatsAppUrl(existing,rank,participants),message:'Result already saved'});
   }
 
-  // If finalization fails transiently, the result is still durable and a
-  // subsequent request returns it through the existing idempotency path.
-  await c('sessions').updateOne(
-    {id:s.id,user_id:uid(req.user),status:'active'},
-    {$set:{status:'finished',finished_at:new Date()}}
-  );
-
   const group = examRankGroup(result);
   const participants = await c('results').countDocuments(group);
 
@@ -1744,16 +1712,7 @@ const maximumMarks = qs.reduce(
   });
 
   try {
-    await c('results').updateOne({id:result.id},{$set:{rank}});
-    await c('completions').insertOne({
-    id: id(),
-    name: result.name,
-    email: result.email,
-    phone: result.phone,
-    exam_title: exam.title,
-    details: { ...result, rank, participants, answered },
-    created_at: new Date()
-    });
+    await writeCompletion(exam.id,result.id,rank,{id:id(),name:result.name,email:result.email,phone:result.phone,exam_title:exam.title,details:{...result,rank,participants,answered},created_at:new Date()});
   } catch (auxError) {
     console.error('Result persisted; ancillary ranking/completion write failed',auxError);
   }
@@ -2092,7 +2051,8 @@ app.patch('/api/admin/student-exam-access',auth,admin,asyncRoute(async(req,res)=
   const updates=Object.fromEntries(exams.map(id=>['exam_access_modes.'+id,access==='default'?'':access]));
   const filter={role:'student',_id:{$in:ids}};
   const updated=await mongo.withSession(session=>session.withTransaction(async()=>{
-    if(await c('exams').countDocuments({id:{$in:exams},is_archived:{$ne:true}},{session})!==exams.length||
+    const fence=await c('exams').updateMany({id:{$in:exams},is_archived:{$ne:true}},{$inc:{attempt_start_revision:1}},{session});
+    if(fence.matchedCount!==exams.length||
       await c('users').countDocuments(filter,{session})!==ids.length)
       throw Object.assign(new Error('A selected student or exam is unavailable. Refresh and retry.'),{status:409});
     return await c('users').updateMany(filter,access==='default'?{$unset:updates}:{$set:updates},{session});

@@ -486,7 +486,7 @@ async function setQaTestAccess(button, examId, enabled) {
 
 async function deleteExam(examId, examTitle) {
     const confirmed = prompt(
-        `PERMANENT DELETE: ${examTitle}\n\nType DELETE to confirm:`
+        `PERMANENT DELETE: ${examTitle}\n\nQuestions, attempts and results will be removed. Payments are retained.\nType DELETE to confirm:`
     );
 
     if (confirmed !== "DELETE") return;
@@ -494,7 +494,7 @@ async function deleteExam(examId, examTitle) {
     try {
         const result = await api(
             `/api/admin/exams/${encodeURIComponent(examId)}`,
-            { method: "DELETE" }
+            { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmation: confirmed }) }
         );
         alert(result.message);
         await loadExams();
