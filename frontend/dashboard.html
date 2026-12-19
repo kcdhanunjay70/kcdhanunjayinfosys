@@ -1632,6 +1632,10 @@ loadAvailableExams();
 
 <script src="/c-language-syllabus.js?v=1"></script>
 <script src="/language-materials.js?v=1"></script>
+<link rel="stylesheet" href="/dbms-materials.css?v=1">
+<script src="/dbms-syllabus.js?v=1"></script>
+<script src="/dbms-materials.js?v=1"></script>
+<script src="/dbms-renderer.js?v=1"></script>
 <script id="kcdi-module-navigation">
 (() => {
   const cards = [...document.querySelectorAll(
@@ -1886,7 +1890,7 @@ loadAvailableExams();
     function renderLanguageMaterials(activeId = "", topicId = "") {
         const tabs = document.getElementById("languageMaterialTabs");
         const content = document.getElementById("languageMaterialContent");
-        const materials = window.KCD_LANGUAGE_MATERIALS || [];
+        const materials = [...(window.KCD_LANGUAGE_MATERIALS || []), {id:"dbms",title:"Database Management Systems",button:"DBMS",topics:[]}];
         if (!tabs || !content || !materials.length) return;
 
         const activeMaterial = materials.find((item) => item.id === activeId) || null;
@@ -1907,7 +1911,10 @@ loadAvailableExams();
             content.innerHTML = "";
         } else {
             content.hidden = false;
-        if (activeSyllabus) {
+        if (activeMaterial.id === "dbms") {
+            if (typeof window.renderKcdDbms === "function") window.renderKcdDbms(content);
+            else content.textContent = "DBMS materials unavailable. Please refresh.";
+        } else if (activeSyllabus) {
             const syllabusTopic = activeSyllabus.topics.find((topic) => topic.id === activeMaterialTopicId) || null;
             content.innerHTML = `
                 <h3 class="language-material-title">${escapeHtml(activeSyllabus.title)} Topic Wise Material</h3>
